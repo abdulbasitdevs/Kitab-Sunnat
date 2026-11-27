@@ -41,3 +41,24 @@ example
 # generated native folders
 /ios
 /android
+
+# Quran translation and Tafseer datasets
+# Keep unapproved content local until licensing is verified.
+/datasets/quran/translations/**
+/datasets/quran/tafseers/**
+
+# Allow source metadata files
+!/datasets/quran/translations/**/
+!/datasets/quran/translations/**/*.metadata.json
+!/datasets/quran/tafseers/**/
+!/datasets/quran/tafseers/**/*.metadata.json
+
+# Development-only Quran databases
+/assets/database/*.dev.db
+/assets/database/*.dev.*.db
+
+# Temporary database files
+/assets/database/*.tmp.db
+/assets/database/*.db-wal
+/assets/database/*.db-shm
+/assets/database/*.db-journal

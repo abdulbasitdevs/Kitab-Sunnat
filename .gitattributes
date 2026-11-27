@@ -1,0 +1,5 @@
+# Preserve original Quran dataset bytes
+/datasets/quran/** -text
+
+# Preserve binary SQLite databases
+*.db binary

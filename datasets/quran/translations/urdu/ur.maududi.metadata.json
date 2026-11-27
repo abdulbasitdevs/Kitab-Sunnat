@@ -1,0 +1,39 @@
+{
+  "id": "urdu_maududi",
+  "edition": "ur.maududi",
+  "language": "ur",
+  "languageName": "Urdu",
+  "translator": {
+    "name": "Syed Abul A'la Maududi",
+    "nameUrdu": "سید ابوالاعلیٰ مودودی"
+  },
+  "contentType": "translation",
+  "source": {
+    "provider": "Al Quran Cloud",
+    "website": "https://alquran.cloud",
+    "downloadUrl": "https://api.alquran.cloud/v1/quran/ur.maududi",
+    "termsUrl": "https://alquran.cloud/terms-and-conditions",
+    "downloadDate": "2026-11-27"
+  },
+  "dataset": {
+    "filename": "ur.maududi.json",
+    "format": "json",
+    "encoding": "UTF-8",
+    "totalSurahs": 114,
+    "totalAyahs": 6236,
+    "sha256": "9d6a5cff39fedca030ae7212239afaa5ff470c05082e64eae002ce759ff97e19"
+  },
+  "validation": {
+    "structuralValidationPassed": true,
+    "ayahNumberingVerified": true,
+    "emptyTextErrors": 0,
+    "numberingErrors": 0,
+    "originalEditionVerified": false
+  },
+  "licensing": {
+    "copyrightHolderVerified": false,
+    "redistributionPermissionVerified": false,
+    "commercialPermissionVerified": false,
+    "approvedForPublicRelease": false
+  }
+}
