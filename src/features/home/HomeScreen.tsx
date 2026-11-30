@@ -153,6 +153,25 @@ export default function HomeScreen() {
             <Text style={styles.sectionTitle}>Explore Islamic Knowledge</Text>
 
             <View style={styles.mainCardsRow}>
+              {/* HADITH */}
+              <TouchableOpacity
+                style={[styles.mainCard, { backgroundColor: COLORS.secondary }]}
+                activeOpacity={0.85}
+                onPress={() => openFeature("Hadith")}
+              >
+                <MaterialCommunityIcons
+                  name="book-open-variant"
+                  size={42}
+                  color={COLORS.lightGold}
+                />
+
+                <Text style={styles.mainCardTitle}>Hadith</Text>
+
+                <Text style={styles.mainCardArabic}>الحديث النبوي</Text>
+
+                <Text style={styles.mainCardSubtitle}>Learn the Sunnah</Text>
+              </TouchableOpacity>
+
               {/* QURAN */}
               <TouchableOpacity
                 style={[styles.mainCard, { backgroundColor: COLORS.primary }]}
@@ -171,24 +190,101 @@ export default function HomeScreen() {
 
                 <Text style={styles.mainCardSubtitle}>Read & understand</Text>
               </TouchableOpacity>
+            </View>
 
-              {/* HADITH */}
+            <View style={[styles.mainCardsRow, { marginTop: 12 }]}>
               <TouchableOpacity
-                style={[styles.mainCard, { backgroundColor: COLORS.secondary }]}
+                style={[styles.mainCard, { backgroundColor: COLORS.primary }]}
                 activeOpacity={0.85}
-                onPress={() => openFeature("Hadith")}
+                onPress={() => openFeature("Fiqh")}
               >
                 <MaterialCommunityIcons
-                  name="book-open-variant"
+                  name="scale-balance"
                   size={42}
                   color={COLORS.lightGold}
                 />
 
-                <Text style={styles.mainCardTitle}>Hadith</Text>
+                <Text style={[styles.mainCardTitle, { textAlign: "center" }]}>
+                  Fiqh
+                </Text>
 
-                <Text style={styles.mainCardArabic}>الحديث النبوي</Text>
+                <Text style={[styles.mainCardArabic, { textAlign: "center" }]}>
+                  الفقه
+                </Text>
 
-                <Text style={styles.mainCardSubtitle}>Learn the Sunnah</Text>
+                <Text style={styles.mainCardSubtitle}>
+                  Explore Islamic rulings
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.mainCard, { backgroundColor: COLORS.secondary }]}
+                activeOpacity={0.85}
+                onPress={() => openFeature("Dua & Azkar")}
+              >
+                <MaterialCommunityIcons
+                  name="hands-pray"
+                  size={42}
+                  color={COLORS.lightGold}
+                />
+
+                <Text style={[styles.mainCardTitle, { textAlign: "center" }]}>
+                  Dua & Azkar
+                </Text>
+
+                <Text style={[styles.mainCardArabic, { textAlign: "center" }]}>
+                  دعا و اذکار
+                </Text>
+
+                <Text style={styles.mainCardSubtitle}>Daily supplications</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={[styles.mainCardsRow, { marginTop: 12 }]}>
+              <TouchableOpacity
+                style={[styles.mainCard, { backgroundColor: COLORS.secondary }]}
+                activeOpacity={0.85}
+                onPress={() => openFeature("Islamic Tools")}
+              >
+                <MaterialCommunityIcons
+                  name="tools"
+                  size={42}
+                  color={COLORS.lightGold}
+                />
+
+                <Text style={[styles.mainCardTitle, { textAlign: "center" }]}>
+                  Islamic Tools
+                </Text>
+
+                <Text style={[styles.mainCardArabic, { textAlign: "center" }]}>
+                  اسلامی سہولیات
+                </Text>
+
+                <Text style={styles.mainCardSubtitle}>
+                  Useful Islamic tools
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.mainCard, { backgroundColor: COLORS.primary }]}
+                activeOpacity={0.85}
+                onPress={() => openFeature("Bookmarks")}
+              >
+                <MaterialCommunityIcons
+                  name="bookmark-outline"
+                  size={42}
+                  color={COLORS.lightGold}
+                />
+
+                <Text style={[styles.mainCardTitle, { textAlign: "center" }]}>
+                  Bookmarks
+                </Text>
+
+                <Text style={[styles.mainCardArabic, { textAlign: "center" }]}>
+                  محفوظات
+                </Text>
+
+                <Text style={styles.mainCardSubtitle}>Saved content</Text>
               </TouchableOpacity>
             </View>
 

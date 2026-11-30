@@ -1,0 +1,75 @@
+{
+  "id": "urdu_tafheem_ul_quran",
+  "edition": "qul-302",
+  "language": "ur",
+  "languageName": "Urdu",
+  "contentType": "tafseer",
+  "book": {
+    "name": "Tafheem-ul-Quran",
+    "nameUrdu": "تفہیم القرآن"
+  },
+  "author": {
+    "name": "Syed Abul A'la Maududi",
+    "nameUrdu": "سید ابوالاعلیٰ مودودی"
+  },
+  "source": {
+    "provider": "Quranic Universal Library (QUL)",
+    "resourceId": 302,
+    "website": "https://qul.tarteel.ai",
+    "resourceUrl": "https://qul.tarteel.ai/resources/translation/302",
+    "originalFilename": "translation-with-footnote-tags.json",
+    "downloadDate": "2026-11-30"
+  },
+  "dataset": {
+    "filename": "ur.tafheem-ul-quran.json",
+    "format": "qul-translation-with-footnotes-json",
+    "encoding": "UTF-8",
+    "totalSurahs": 114,
+    "totalAyahs": 6236,
+    "ayahsWithDirectNotes": 4057,
+    "ayahsWithoutDirectNotes": 2179,
+    "originalNotes": 6079,
+    "totalNoteReferences": 6080,
+    "sha256": "0ac9ae464376c47fc753002cd61f574fe3e334a3ca2b11406f0828866fe1cfab"
+  },
+  "supplementaryDataset": {
+    "filename": "ur.tafheem-ul-quran.supplementary.json",
+    "format": "json",
+    "encoding": "UTF-8",
+    "sha256": "04c546c35edb0168fd551a67460059b25a8a907c605fd4bd592d79e85e6f11f8",
+    "totalNotes": 1,
+    "notes": [
+      {
+        "noteId": "186713",
+        "ayah": "38:43",
+        "originalReferenceNumber": 44,
+        "sourceUrl": "https://tafheemulquran.net/quran/urdu/38#ref-44",
+        "retrievedDate": "2026-11-30",
+        "reason": "Referenced note missing from original QUL dataset",
+        "originalEditionVerified": false
+      }
+    ]
+  },
+  "validation": {
+    "ayahMappingVerified": true,
+    "missingAyahs": 0,
+    "unexpectedAyahs": 0,
+    "emptyNotes": 0,
+    "invalidNotes": 0,
+    "conflictingNoteIds": 0,
+    "unicodeErrors": 0,
+    "missingReferencesBeforeSupplement": 1,
+    "expectedMissingReferencesAfterSupplement": 0,
+    "expectedTotalNotesAfterSupplement": 6080,
+    "combinedDatasetValidationPassed": true,
+    "originalEditionVerified": false,
+    "completePublishedWorkVerified": false
+  },
+  "licensing": {
+    "copyrightHolderVerified": false,
+    "redistributionPermissionVerified": false,
+    "commercialPermissionVerified": false,
+    "supplementaryRedistributionVerified": false,
+    "approvedForPublicRelease": false
+  }
+}

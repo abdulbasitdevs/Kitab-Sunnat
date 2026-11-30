@@ -1,0 +1,107 @@
+{
+  "id": "urdu_abdussalam_bhutvi",
+  "edition": "bhutvi-converted-v1",
+  "language": "ur",
+  "languageName": "Urdu",
+  "translator": {
+    "name": "Abdussalam bin Muhammad Bhutvi",
+    "nameUrdu": "عبدالسلام بن محمد بھٹوی"
+  },
+  "title": "Tarjuma Quran Majeed",
+  "titleUrdu": "ترجمہ قرآن مجید",
+  "contentType": "translation",
+  "source": {
+    "provider": "Muft Urdu Kutub",
+    "website": "https://muftkutub.blogspot.com",
+    "downloadUrl": "https://muftkutub.blogspot.com/2024/10/blog-post_17.html",
+    "originalSource": "http://trueorators.com",
+    "ebookEditor": "اعجاز عبید",
+    "originalFilename": "ur.abdussalambhutvi.txt",
+    "downloadDate": "2026-11-28"
+  },
+  "originalDataset": {
+    "filename": "ur.abdussalambhutvi.txt",
+    "format": "Numbered Urdu Plain Text",
+    "encoding": "UTF-8",
+    "fileSizeBytes": 1588637,
+    "totalLines": 7429,
+    "sha256": "0dc5b1bd4cbd9c0b157319095813695078982c34d402072a35bfa2e27ff764b3",
+    "preservedUnchanged": true
+  },
+  "dataset": {
+    "filename": "ur.abdussalambhutvi.json",
+    "format": "Ayah-keyed Simple JSON",
+    "encoding": "UTF-8",
+    "totalSurahs": 114,
+    "totalAyahs": 6236,
+    "sha256": "c2dcef1960bdf0ea86896ed3c026cf3396c21b5ae1ec31509e592656b528c75c"
+  },
+  "conversion": {
+    "version": 1,
+    "script": "scripts/convert-bhutvi-translation.mjs",
+    "originalSourcePreserved": true,
+    "surahHeadingCorrections": [
+      {
+        "sourceLine": 3656,
+        "originalId": 28,
+        "correctedId": 29
+      },
+      {
+        "sourceLine": 4960,
+        "originalId": 55,
+        "correctedId": 45
+      },
+      {
+        "sourceLine": 7281,
+        "originalId": 106,
+        "correctedId": 105
+      },
+      {
+        "sourceLine": 7360,
+        "originalId": 10,
+        "correctedId": 110
+      }
+    ],
+    "surah37HeadingReview": {
+      "originalHeading": "سورۃ صف",
+      "expectedHeading": "سورۃ الصافات",
+      "sampledAyahsVerified": 5,
+      "fullContentReviewCompleted": false
+    },
+    "alFatihaMapping": {
+      "1:1": "Supplementary source",
+      "1:2": "Original entry 1",
+      "1:3": "Original entry 2",
+      "1:4": "Original entry 3",
+      "1:5": "Original entry 4",
+      "1:6": "Original entry 5",
+      "1:7": "Original entries 6 and 7 combined"
+    },
+    "supplementarySource": {
+      "filename": "ur.abdussalambhutvi.supplement.json",
+      "ayahKey": "1:1",
+      "sourceUrl": "https://aislam.org/book.php?bid=1060",
+      "independentVerificationCompleted": false,
+      "originalEditionVerified": false
+    }
+  },
+  "validation": {
+    "structuralValidationPassed": true,
+    "ayahNumberingVerified": true,
+    "alFatihaMappingInspected": true,
+    "surah37SampleMappingVerified": true,
+    "surah61SampleMappingVerified": true,
+    "missingAyahs": 0,
+    "invalidTranslations": 0,
+    "unexpectedEntries": 0,
+    "validationErrors": 0,
+    "translatorAttributionVerified": false,
+    "originalEditionVerified": false
+  },
+  "licensing": {
+    "copyrightHolderVerified": false,
+    "redistributionPermissionVerified": false,
+    "commercialPermissionVerified": false,
+    "approvedForPublicRelease": false
+  }
+}

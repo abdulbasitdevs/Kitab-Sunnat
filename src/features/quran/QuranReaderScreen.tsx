@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -8,6 +8,10 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  getTafseerByAyah,
+  type TafseerNote,
+} from "../../database/repositories/tafseerRepository";
 
 import AppHeader from "../../components/AppHeader";
 import { BrandColors } from "../../constants/theme";
@@ -16,10 +20,12 @@ import parahData from "../../data/quran/parahs.json";
 import {
   createTranslationMap,
   getAllSurahs,
+  getAyah,
   getAyahsByJuz,
   getAyahsBySurah,
   getJuzById,
   getSurahById,
+  getTranslationByAyahId,
   getTranslationsByRange,
   type QuranAyah,
   type QuranJuz,
@@ -28,14 +34,10 @@ import {
 
 import AyahCard from "./components/AyahCard";
 import AyahOptionsModal from "./components/AyahOptionsModal";
-
+import BismillahCard from "./components/BismillahCard";
 import { useQuranSession } from "./QuranSessionContext";
-import {
-  ENGLISH_TRANSLATIONS,
-  URDU_TAFSEERS,
-  URDU_TRANSLATIONS,
-  type TranslationLanguage,
-} from "./readerSources";
+
+import { type TranslationLanguage } from "./readerSources";
 
 import { styles } from "./QuranReaderScreen.styles";
 
@@ -44,6 +46,7 @@ type ReaderContent = {
   juz: QuranJuz | null;
   ayahs: QuranAyah[];
   surahs: QuranSurah[];
+  bismillah: QuranAyah;
 };
 
 type ReaderTranslationState = {
@@ -51,6 +54,7 @@ type ReaderTranslationState = {
   sourceId: string;
   language: TranslationLanguage;
   translations: Record<number, string>;
+  bismillahTranslation: string | null;
   error: string;
 };
 
@@ -58,6 +62,49 @@ type ReaderOptionsState =
   | { scope: "global" }
   | { scope: "ayah"; ayah: QuranAyah }
   | null;
+
+// Al-Fatiha already contains Bismillah as Ayah 1. At-Tawbah has no opening Bismillah.
+function hasOpeningBismillah(ayah: QuranAyah): boolean {
+  return ayah.ayah_number === 1 && ayah.surah_id !== 1 && ayah.surah_id !== 9;
+}
+
+// Comparison only: tolerate Arabic diacritics and the alef-wasla spelling.
+// Never normalize or rewrite the displayed Quran text itself.
+function normalizeOpeningWord(word: string): string {
+  return word
+    .normalize("NFC")
+    .replace(/[\u0610-\u061A\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+    .replace(/\u0671/g, "\u0627");
+}
+
+// Some Tanzil first-Ayah records include the unnumbered opening Bismillah.
+// Separate it only at a known Surah opening, using complete matching words.
+// Keep the original record intact and never remove an entire Ayah.
+function withoutOpeningBismillah(
+  ayah: QuranAyah,
+  bismillah: string,
+): QuranAyah {
+  if (!hasOpeningBismillah(ayah)) return ayah;
+
+  const openingWords = bismillah.trim().split(/\s+/u);
+  const text = ayah.text_arabic.trimStart();
+  const prefix = text.match(/^(\S+\s+){4}/u)?.[0];
+
+  if (openingWords.length !== 4 || !prefix) return ayah;
+
+  const prefixWords = prefix.trim().split(/\s+/u);
+  const matches = openingWords.every(
+    (word, index) =>
+      normalizeOpeningWord(word) === normalizeOpeningWord(prefixWords[index]),
+  );
+
+  if (!matches) return ayah;
+
+  const remainingText = text.slice(prefix.length);
+  if (!remainingText.trim()) return ayah;
+
+  return { ...ayah, text_arabic: remainingText };
+}
 
 export default function QuranReaderScreen() {
   const router = useRouter();
@@ -81,7 +128,13 @@ export default function QuranReaderScreen() {
   const {
     translationLanguage,
     translationId,
+    translationSources,
+    sourcesLoading,
+    sourcesError,
+    reloadSources,
     tafseerId,
+    tafseerSources,
+    tafseerVisible,
     setTranslation,
     setTafseer,
     resetPreferences,
@@ -90,8 +143,6 @@ export default function QuranReaderScreen() {
   const [translationState, setTranslationState] =
     useState<ReaderTranslationState | null>(null);
 
-  const translationSources =
-    translationLanguage === "en" ? ENGLISH_TRANSLATIONS : URDU_TRANSLATIONS;
   const translationAvailable = translationSources.some(
     (source) => source.id === translationId && source.available,
   );
@@ -101,6 +152,25 @@ export default function QuranReaderScreen() {
   const [expandedTafseers, setExpandedTafseers] = useState<
     Record<number, boolean>
   >({});
+
+  type TafseerResult = {
+    sourceId: string;
+    notes: TafseerNote[];
+    error: string;
+  };
+
+  const [tafseerResults, setTafseerResults] = useState<
+    Record<number, TafseerResult>
+  >({});
+
+  const [tafseerRetryCount, setTafseerRetryCount] = useState(0);
+  // Cache successful and pending Tafseer requests.
+  // Failed requests are removed so they can be retried.
+
+  const tafseerCache = useRef<Map<string, Promise<TafseerNote[]>>>(new Map());
+  const tafseerAvailable = tafseerSources.some(
+    (source) => source.id === tafseerId && source.available,
+  );
 
   // Reading options modal.
 
@@ -114,11 +184,128 @@ export default function QuranReaderScreen() {
     setOptionsState(null);
   }, [surahId, juzId]);
 
-  // Collapse expanded Tafseers when the source changes.
+  // Clear cached notes when changing Tafseer
+  // source or reading content.
 
   useEffect(() => {
-    setExpandedTafseers({});
-  }, [tafseerId]);
+    tafseerCache.current.clear();
+    setTafseerResults({});
+  }, [tafseerId, content]);
+
+  // Hide all individually expanded Tafseers
+  // when Tafseer visibility is disabled.
+
+  useEffect(() => {
+    if (!tafseerVisible) {
+      setExpandedTafseers({});
+    }
+  }, [tafseerVisible]);
+
+  // Load Tafseer only for expanded Ayahs.
+
+  // Load Tafseer only for expanded Ayahs.
+  // Reuse completed and pending SQLite requests.
+
+  useEffect(() => {
+    if (!content || !tafseerAvailable || !tafseerVisible) {
+      return;
+    }
+
+    let isActive = true;
+
+    const cache = tafseerCache.current;
+
+    const expandedAyahIds = content.ayahs
+      .filter((ayah) => expandedTafseers[ayah.id])
+      .map((ayah) => ayah.id);
+
+    function getCachedTafseer(ayahId: number): Promise<TafseerNote[]> {
+      const cacheKey = `${tafseerId}:${ayahId}`;
+
+      const cachedRequest = cache.get(cacheKey);
+
+      if (cachedRequest) {
+        return cachedRequest;
+      }
+
+      const request = getTafseerByAyah(ayahId, tafseerId);
+
+      cache.set(cacheKey, request);
+
+      // Remove failed requests to allow retry.
+      // Do not delete a newer request for the same key.
+
+      void request.catch(() => {
+        if (cache.get(cacheKey) === request) {
+          cache.delete(cacheKey);
+        }
+      });
+
+      return request;
+    }
+
+    async function loadExpandedTafseers() {
+      await Promise.all(
+        expandedAyahIds.map(async (ayahId) => {
+          try {
+            const notes = await getCachedTafseer(ayahId);
+
+            if (!isActive) return;
+
+            setTafseerResults((previous) => {
+              const existing = previous[ayahId];
+
+              if (
+                existing?.sourceId === tafseerId &&
+                existing.notes === notes &&
+                !existing.error
+              ) {
+                return previous;
+              }
+
+              return {
+                ...previous,
+
+                [ayahId]: {
+                  sourceId: tafseerId,
+                  notes,
+                  error: "",
+                },
+              };
+            });
+          } catch (error) {
+            if (!isActive) return;
+
+            setTafseerResults((previous) => ({
+              ...previous,
+
+              [ayahId]: {
+                sourceId: tafseerId,
+                notes: [],
+                error:
+                  error instanceof Error
+                    ? error.message
+                    : "Unable to load Tafseer.",
+              },
+            }));
+          }
+        }),
+      );
+    }
+
+    void loadExpandedTafseers();
+
+    return () => {
+      isActive = false;
+    };
+  }, [
+    content,
+    tafseerId,
+    tafseerAvailable,
+    tafseerVisible,
+    expandedTafseers,
+    tafseerRetryCount,
+  ]);
 
   // Load Quran content from SQLite.
 
@@ -141,7 +328,11 @@ export default function QuranReaderScreen() {
             isJuzMode ? "Invalid Parah number." : "Invalid Surah number.",
           );
         }
+        const bismillah = await getAyah(1, 1);
 
+        if (!bismillah || !bismillah.text_arabic.trim()) {
+          throw new Error("Bismillah could not be loaded.");
+        }
         if (isJuzMode) {
           const [juz, ayahs, surahs] = await Promise.all([
             getJuzById(selectedId),
@@ -158,12 +349,12 @@ export default function QuranReaderScreen() {
           }
 
           if (!isActive) return;
-
           setContent({
             surah: null,
             juz,
             ayahs,
             surahs,
+            bismillah,
           });
         } else {
           const [surah, ayahs] = await Promise.all([
@@ -186,6 +377,7 @@ export default function QuranReaderScreen() {
             juz: null,
             ayahs,
             surahs: [surah],
+            bismillah,
           });
         }
       } catch (err) {
@@ -241,13 +433,37 @@ export default function QuranReaderScreen() {
           throw new Error("Selected translation is incomplete.");
         }
 
+        // Reuse Al-Fatiha 1:1 from the selected source. Only fetch it
+        // separately when the visible range contains an opening Bismillah.
+        const bismillahAyahId = currentContent.bismillah.id;
+        const needsBismillah = currentContent.ayahs.some(hasOpeningBismillah);
+        let bismillahTranslation: string | null = map[bismillahAyahId] ?? null;
+        let bismillahError = "";
+
+        if (needsBismillah && !bismillahTranslation?.trim()) {
+          try {
+            const row = await getTranslationByAyahId(
+              bismillahAyahId,
+              translationId,
+            );
+            bismillahTranslation = row?.text_translation ?? null;
+            if (!bismillahTranslation?.trim()) {
+              bismillahError =
+                "Bismillah translation is missing from the selected source.";
+            }
+          } catch {
+            bismillahError = "Unable to load Bismillah translation.";
+          }
+        }
+
         if (isActive) {
           setTranslationState({
             content: currentContent,
             sourceId: translationId,
             language: translationLanguage,
             translations: map,
-            error: "",
+            bismillahTranslation,
+            error: bismillahError,
           });
         }
       } catch (err) {
@@ -257,6 +473,7 @@ export default function QuranReaderScreen() {
             sourceId: translationId,
             language: translationLanguage,
             translations: {},
+            bismillahTranslation: null,
             error:
               err instanceof Error
                 ? err.message
@@ -347,10 +564,21 @@ export default function QuranReaderScreen() {
 
     const success = setTafseer(sourceId);
 
-    if (success) {
+    if (!success) return;
+
+    setTafseerResults({});
+
+    setTafseerRetryCount((previous) => previous + 1);
+
+    if (optionsState.scope === "ayah") {
+      setExpandedTafseers({
+        [optionsState.ayah.id]: true,
+      });
+    } else {
       setExpandedTafseers({});
-      handleCloseOptions();
     }
+
+    handleCloseOptions();
   };
 
   // Restore default Quran session preferences.
@@ -369,15 +597,20 @@ export default function QuranReaderScreen() {
   // Show or hide individual Ayah Tafseer.
 
   const handleToggleTafseer = (ayah: QuranAyah) => {
-    const source = URDU_TAFSEERS.find((item) => item.id === tafseerId);
-
-    if (!source?.available) {
+    if (!tafseerAvailable) {
       return;
+    }
+
+    if (!tafseerVisible) {
+      const success = setTafseer(tafseerId);
+
+      if (!success) return;
     }
 
     setExpandedTafseers((previous) => ({
       ...previous,
-      [ayah.id]: !previous[ayah.id],
+
+      [ayah.id]: !tafseerVisible || !previous[ayah.id],
     }));
   };
 
@@ -389,6 +622,14 @@ export default function QuranReaderScreen() {
   // Render individual Ayah.
 
   const renderAyah = ({ item, index }: { item: QuranAyah; index: number }) => {
+    const isTafseerExpanded =
+      tafseerAvailable && tafseerVisible && Boolean(expandedTafseers[item.id]);
+
+    const storedTafseer = tafseerResults[item.id];
+
+    const currentTafseer =
+      storedTafseer?.sourceId === tafseerId ? storedTafseer : null;
+
     const currentSurah = content?.surahs.find(
       (surah) => surah.id === item.surah_id,
     );
@@ -397,6 +638,13 @@ export default function QuranReaderScreen() {
 
     const showSurahDivider =
       isJuzMode && (index === 0 || previousAyah?.surah_id !== item.surah_id);
+
+    const openingArabic = content?.bismillah.text_arabic;
+    const showBismillah = Boolean(openingArabic) && hasOpeningBismillah(item);
+    const displayAyah =
+      openingArabic && showBismillah
+        ? withoutOpeningBismillah(item, openingArabic)
+        : item;
 
     return (
       <View>
@@ -412,8 +660,16 @@ export default function QuranReaderScreen() {
           </View>
         )}
 
+        {showBismillah && openingArabic ? (
+          <BismillahCard
+            arabicText={openingArabic}
+            translation={currentTranslation?.bismillahTranslation ?? null}
+            translationLanguage={translationLanguage === "en" ? "en" : "ur"}
+          />
+        ) : null}
+
         <AyahCard
-          ayah={item}
+          ayah={displayAyah}
           urduTranslation={
             translationLanguage === "ur"
               ? (currentTranslation?.translations[item.id] ?? null)
@@ -424,11 +680,26 @@ export default function QuranReaderScreen() {
               ? (currentTranslation?.translations[item.id] ?? null)
               : null
           }
-          tafseerText={null}
-          tafseerVisible={expandedTafseers[item.id] ?? false}
-          tafseerAvailable={false}
-          onOpenOptions={handleOpenAyahOptions}
-          onToggleTafseer={handleToggleTafseer}
+          tafseerNotes={currentTafseer?.notes ?? []}
+          tafseerLoading={isTafseerExpanded && !currentTafseer}
+          tafseerError={currentTafseer?.error ?? ""}
+          tafseerVisible={isTafseerExpanded}
+          tafseerAvailable={tafseerAvailable}
+          onRetryTafseer={() => {
+            tafseerCache.current.delete(`${tafseerId}:${item.id}`);
+
+            setTafseerResults((previous) => {
+              const next = { ...previous };
+
+              delete next[item.id];
+
+              return next;
+            });
+
+            setTafseerRetryCount((previous) => previous + 1);
+          }}
+          onOpenOptions={() => handleOpenAyahOptions(item)}
+          onToggleTafseer={() => handleToggleTafseer(item)}
         />
       </View>
     );
@@ -487,9 +758,31 @@ export default function QuranReaderScreen() {
   const renderListHeader = () => (
     <View>
       {renderReaderHeader()}
-      {translationAvailable && !currentTranslation ? (
+
+      {sourcesLoading ? (
         <View style={styles.centerState}>
           <ActivityIndicator size="small" color={BrandColors.primary} />
+
+          <Text style={styles.loadingText}>Loading translation sources...</Text>
+        </View>
+      ) : sourcesError ? (
+        <View style={styles.centerState}>
+          <Text style={styles.errorText}>
+            Unable to load translation sources.
+          </Text>
+
+          <TouchableOpacity
+            style={styles.retryButton}
+            onPress={reloadSources}
+            accessibilityRole="button"
+          >
+            <Text style={styles.retryButtonText}>Try Again</Text>
+          </TouchableOpacity>
+        </View>
+      ) : translationAvailable && !currentTranslation ? (
+        <View style={styles.centerState}>
+          <ActivityIndicator size="small" color={BrandColors.primary} />
+
           <Text style={styles.loadingText}>
             Loading {translationLanguage === "ur" ? "Urdu" : "English"}{" "}
             translation...
@@ -498,6 +791,7 @@ export default function QuranReaderScreen() {
       ) : currentTranslation?.error ? (
         <View style={styles.centerState}>
           <Text style={styles.errorText}>{currentTranslation.error}</Text>
+
           <TouchableOpacity
             style={styles.retryButton}
             onPress={handleRetry}
@@ -589,7 +883,14 @@ export default function QuranReaderScreen() {
             keyExtractor={(item) => String(item.id)}
             renderItem={renderAyah}
             ListHeaderComponent={renderListHeader}
-            extraData={currentTranslation}
+            extraData={{
+              currentTranslation,
+              expandedTafseers,
+              tafseerResults,
+              tafseerId,
+              tafseerVisible,
+              tafseerAvailable,
+            }}
             ListFooterComponent={renderSource}
             showsVerticalScrollIndicator={false}
             initialNumToRender={8}
@@ -609,7 +910,6 @@ export default function QuranReaderScreen() {
               : undefined
           }
           translations={translationSources}
-          tafseers={URDU_TAFSEERS}
           selectedTranslationId={translationId}
           selectedTafseerId={tafseerId}
           onClose={handleCloseOptions}

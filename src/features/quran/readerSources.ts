@@ -1,13 +1,16 @@
+import type { QuranTranslationSource } from "../../database/repositories/quranRepository";
+
+import type { TafseerSource } from "../../database/repositories/tafseerRepository";
+
 import type { ReaderSourceOption } from "./components/AyahOptionsModal";
-// Supported Quran translation languages.
+
+// --------------------------------------------------
+// SUPPORTED TRANSLATION LANGUAGES
+// --------------------------------------------------
 
 export type TranslationLanguage = "ur" | "en";
 
-// Default translation language.
-
 export const DEFAULT_TRANSLATION_LANGUAGE: TranslationLanguage = "ur";
-
-// Available translation languages.
 
 export const TRANSLATION_LANGUAGES: {
   id: TranslationLanguage;
@@ -19,7 +22,7 @@ export const TRANSLATION_LANGUAGES: {
     id: "ur",
     name: "Urdu",
     nativeName: "اردو",
-    available: true,
+    available: false,
   },
   {
     id: "en",
@@ -29,16 +32,23 @@ export const TRANSLATION_LANGUAGES: {
   },
 ];
 
-// English translators will be added after dataset verification.
-
-export const ENGLISH_TRANSLATIONS: ReaderSourceOption[] = [];
-// Default reading sources.
+// --------------------------------------------------
+// DEFAULT READING SOURCES
+// --------------------------------------------------
 
 export const DEFAULT_TRANSLATION_ID = "urdu_maududi";
 
-export const DEFAULT_TAFSEER_ID = "tafseer_maududi";
+export const DEFAULT_TAFSEER_ID = "urdu_tafheem_ul_quran";
 
-// Finalized 7 Urdu translations.
+// --------------------------------------------------
+// ENGLISH TRANSLATION CATALOG
+// --------------------------------------------------
+
+export const ENGLISH_TRANSLATIONS: ReaderSourceOption[] = [];
+
+// --------------------------------------------------
+// URDU TRANSLATION CATALOG
+// --------------------------------------------------
 
 export const URDU_TRANSLATIONS: ReaderSourceOption[] = [
   {
@@ -54,9 +64,7 @@ export const URDU_TRANSLATIONS: ReaderSourceOption[] = [
   {
     id: "urdu_maududi",
     name: "ابوالاعلیٰ مودودی",
-
-    // Development only until public release approval.
-    available: __DEV__,
+    available: false,
   },
   {
     id: "urdu_taqi_usmani",
@@ -80,7 +88,9 @@ export const URDU_TRANSLATIONS: ReaderSourceOption[] = [
   },
 ];
 
-// Planned 8 Urdu Tafseer sources.
+// --------------------------------------------------
+// URDU TAFSEER CATALOG
+// --------------------------------------------------
 
 export const URDU_TAFSEERS: ReaderSourceOption[] = [
   {
@@ -97,7 +107,7 @@ export const URDU_TAFSEERS: ReaderSourceOption[] = [
     available: false,
   },
   {
-    id: "tafseer_maududi",
+    id: "urdu_tafheem_ul_quran",
     name: "تفہیم القرآن",
     author: "ابوالاعلیٰ مودودی",
     available: false,
@@ -132,4 +142,207 @@ export const URDU_TAFSEERS: ReaderSourceOption[] = [
     author: "حافظ ابن کثیر",
     available: false,
   },
+  {
+    id: "tafseer_wahiduddin_khan",
+    name: "تذکیر القرآن",
+    author: "وحید الدین خان",
+    available: false,
+  },
 ];
+
+// --------------------------------------------------
+// LEGACY TAFSEER ID COMPATIBILITY
+// --------------------------------------------------
+
+const LEGACY_TAFSEER_IDS: Readonly<Record<string, string>> = {
+  tafseer_maududi: "urdu_tafheem_ul_quran",
+};
+
+// Preserve compatibility with previously saved
+// Tafseer preferences.
+
+export function normalizeTafseerId(sourceId: string): string {
+  return LEGACY_TAFSEER_IDS[sourceId] ?? sourceId;
+}
+
+// --------------------------------------------------
+// DYNAMIC TRANSLATION SOURCE RESOLUTION
+// --------------------------------------------------
+
+export function resolveTranslationSources(
+  language: TranslationLanguage,
+  databaseSources: readonly QuranTranslationSource[],
+): ReaderSourceOption[] {
+  const catalog = language === "en" ? ENGLISH_TRANSLATIONS : URDU_TRANSLATIONS;
+
+  const matchingSources = databaseSources.filter(
+    (source) => source.language === language,
+  );
+
+  const availableIds = new Set(matchingSources.map((source) => source.id));
+
+  const catalogIds = new Set(catalog.map((source) => source.id));
+
+  // Preserve finalized scholar names
+  // and display order.
+
+  const resolvedSources: ReaderSourceOption[] = catalog.map((source) => ({
+    ...source,
+    available: availableIds.has(source.id),
+  }));
+
+  // Automatically include additional verified
+  // translation sources from the database.
+
+  for (const source of matchingSources) {
+    if (catalogIds.has(source.id)) {
+      continue;
+    }
+
+    resolvedSources.push({
+      id: source.id,
+
+      name:
+        language === "ur"
+          ? source.translator_name_urdu || source.translator_name
+          : source.translator_name,
+
+      available: true,
+    });
+
+    catalogIds.add(source.id);
+  }
+
+  return resolvedSources;
+}
+
+// --------------------------------------------------
+// DYNAMIC TRANSLATION LANGUAGE AVAILABILITY
+// --------------------------------------------------
+
+export function resolveTranslationLanguages(
+  databaseSources: readonly QuranTranslationSource[],
+): typeof TRANSLATION_LANGUAGES {
+  return TRANSLATION_LANGUAGES.map((language) => ({
+    ...language,
+
+    available: databaseSources.some(
+      (source) => source.language === language.id,
+    ),
+  }));
+}
+
+// --------------------------------------------------
+// DEFAULT AVAILABLE TRANSLATION
+// --------------------------------------------------
+
+export function resolveDefaultTranslation(
+  language: TranslationLanguage,
+  sources: readonly ReaderSourceOption[],
+): string | null {
+  const availableSources = sources.filter((source) => source.available);
+
+  if (language === "ur") {
+    const preferredSource = availableSources.find(
+      (source) => source.id === DEFAULT_TRANSLATION_ID,
+    );
+
+    if (preferredSource) {
+      return preferredSource.id;
+    }
+  }
+
+  return availableSources[0]?.id ?? null;
+}
+
+// --------------------------------------------------
+// DYNAMIC TAFSEER SOURCE RESOLUTION
+// --------------------------------------------------
+
+export function resolveTafseerSources(
+  databaseSources: readonly TafseerSource[],
+): ReaderSourceOption[] {
+  // Current reader catalog contains Urdu Tafseers.
+
+  const matchingSources = databaseSources.filter(
+    (source) => source.language === "ur",
+  );
+
+  const availableIds = new Set(matchingSources.map((source) => source.id));
+
+  const catalogIds = new Set(URDU_TAFSEERS.map((source) => source.id));
+
+  // Preserve the planned Tafseer catalog and
+  // determine availability from the database.
+
+  const resolvedSources: ReaderSourceOption[] = URDU_TAFSEERS.map((source) => ({
+    ...source,
+    available: availableIds.has(source.id),
+  }));
+
+  // Automatically include additional verified
+  // Urdu Tafseer sources from the database.
+
+  for (const source of matchingSources) {
+    if (catalogIds.has(source.id)) {
+      continue;
+    }
+
+    resolvedSources.push({
+      id: source.id,
+
+      name: source.bookNameUrdu || source.bookName,
+
+      author: source.authorNameUrdu || source.authorName,
+
+      available: true,
+    });
+
+    catalogIds.add(source.id);
+  }
+
+  return resolvedSources;
+}
+
+// --------------------------------------------------
+// DEFAULT AVAILABLE TAFSEER
+// --------------------------------------------------
+
+export function resolveDefaultTafseer(
+  sources: readonly ReaderSourceOption[],
+): string | null {
+  const availableSources = sources.filter((source) => source.available);
+
+  const preferredSource = availableSources.find(
+    (source) => source.id === DEFAULT_TAFSEER_ID,
+  );
+
+  if (preferredSource) {
+    return preferredSource.id;
+  }
+
+  return availableSources[0]?.id ?? null;
+}
+
+// --------------------------------------------------
+// RESOLVE PREVIOUSLY SELECTED TAFSEER
+// --------------------------------------------------
+
+export function resolveSelectedTafseer(
+  selectedSourceId: string | null | undefined,
+  sources: readonly ReaderSourceOption[],
+): string | null {
+  if (selectedSourceId) {
+    const normalizedId = normalizeTafseerId(selectedSourceId);
+
+    const selectedSource = sources.find(
+      (source) => source.id === normalizedId && source.available,
+    );
+
+    if (selectedSource) {
+      return selectedSource.id;
+    }
+  }
+
+  return resolveDefaultTafseer(sources);
+}

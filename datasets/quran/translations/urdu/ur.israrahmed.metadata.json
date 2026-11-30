@@ -1,0 +1,57 @@
+{
+  "id": "urdu_israr_ahmed",
+  "edition": "qul-183",
+  "language": "ur",
+  "languageName": "Urdu",
+  "translator": {
+    "name": "Dr. Israr Ahmed",
+    "nameUrdu": "ڈاکٹر اسرار احمد"
+  },
+  "title": "Bayan-ul-Quran",
+  "titleUrdu": "بیان القرآن",
+  "contentType": "translation",
+  "source": {
+    "provider": "Quranic Universal Library (QUL)",
+    "website": "https://qul.tarteel.ai",
+    "resourceId": 183,
+    "downloadUrl": "https://qul.tarteel.ai/resources/translation/183",
+    "originalFilename": "simple.json",
+    "downloadDate": "2026-11-28"
+  },
+  "dataset": {
+    "filename": "ur.israrahmed.json",
+    "format": "QUL Simple JSON",
+    "encoding": "UTF-8",
+    "totalSurahs": 114,
+    "totalAyahs": 6236,
+    "sha256": "0561932327c02d5a9b3601cae5dd5ab86bc6dfed16fa810e89b4e3a2ae3cf5d4"
+  },
+  "validation": {
+    "structuralValidationPassed": true,
+    "ayahNumberingVerified": true,
+    "missingAyahs": 0,
+    "invalidTranslations": 0,
+    "unexpectedEntries": 0,
+    "validationErrors": 0,
+    "translatorAttributionVerified": false,
+    "translatorAttributionStatus": "strongly-corroborated",
+    "translatorAttributionEvidence": {
+      "verificationMethod": "Cross-source sample text comparison",
+      "verifiedDate": "2026-11-28",
+      "referenceUrls": [
+        "https://quran.com/ur/al-fatihah/translation/bayan-ul-quran",
+        "https://www.equranlibrary.com/translation/israr/1",
+        "https://muftkutub.com/tag/ڈاکٹر-اسرار-احمد/"
+      ],
+      "sampleTextMatched": true,
+      "fullOriginalEditionComparisonCompleted": false
+    },
+    "originalEditionVerified": false
+  },
+  "licensing": {
+    "copyrightHolderVerified": false,
+    "redistributionPermissionVerified": false,
+    "commercialPermissionVerified": false,
+    "approvedForPublicRelease": false
+  }
+}

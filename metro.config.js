@@ -11,20 +11,24 @@ for (const extension of ["wasm", "db"]) {
   }
 }
 
-// Production Quran database.
+// Approved production Quran database.
 const productionDatabase = path.resolve(
   __dirname,
   "assets/database/quran-content-v2.db",
 );
 
+// Match versioned development-only Quran databases.
+const developmentDatabasePattern =
+  /(^|[/\\])quran-content(?:-v\d+)?\.dev(?:\.[^/\\]+)?\.db$/i;
+
 // Preserve the existing Expo resolver.
 const originalResolver = config.resolver.resolveRequest;
 
-// Protect development-only Quran database.
+// Protect development-only Quran databases.
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   let resolvedModule = moduleName;
 
-  if (!context.dev && /(^|[/\\])quran-content-v3\.dev\.db$/.test(moduleName)) {
+  if (!context.dev && developmentDatabasePattern.test(moduleName)) {
     resolvedModule = productionDatabase;
   }
 

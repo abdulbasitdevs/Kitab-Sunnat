@@ -1,9 +1,13 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { memo } from "react";
-import { Pressable, Text, View } from "react-native";
+
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { BrandColors } from "../../../constants/theme";
+
 import type { QuranAyah } from "../../../database/repositories/quranRepository";
+
+import type { TafseerNote } from "../../../database/repositories/tafseerRepository";
 
 import { styles } from "./AyahCard.styles";
 
@@ -13,23 +17,36 @@ type AyahCardProps = {
   urduTranslation?: string | null;
   englishTranslation?: string | null;
 
-  tafseerText?: string | null;
+  tafseerNotes?: readonly TafseerNote[];
+  tafseerLoading?: boolean;
+  tafseerError?: string;
+
   tafseerVisible?: boolean;
   tafseerAvailable?: boolean;
 
   onOpenOptions: (ayah: QuranAyah) => void;
+
   onToggleTafseer: (ayah: QuranAyah) => void;
+
+  onRetryTafseer?: () => void;
 };
 
 function AyahCard({
   ayah,
+
   urduTranslation,
   englishTranslation,
-  tafseerText,
+
+  tafseerNotes = [],
+  tafseerLoading = false,
+  tafseerError = "",
+
   tafseerVisible = false,
   tafseerAvailable = false,
+
   onOpenOptions,
   onToggleTafseer,
+  onRetryTafseer,
 }: AyahCardProps) {
   const hasUrduTranslation =
     typeof urduTranslation === "string" && urduTranslation.trim().length > 0;
@@ -38,8 +55,7 @@ function AyahCard({
     typeof englishTranslation === "string" &&
     englishTranslation.trim().length > 0;
 
-  const hasTafseer =
-    typeof tafseerText === "string" && tafseerText.trim().length > 0;
+  const hasTafseerNotes = tafseerNotes.length > 0;
 
   const handleOpenOptions = () => {
     onOpenOptions(ayah);
@@ -120,10 +136,12 @@ function AyahCard({
           <Pressable
             style={[
               styles.tafseerButton,
+
               tafseerVisible && styles.tafseerButtonActive,
             ]}
             onPress={(event) => {
               event.stopPropagation();
+
               onToggleTafseer(ayah);
             }}
             accessibilityRole="button"
@@ -151,13 +169,62 @@ function AyahCard({
 
       {tafseerAvailable && tafseerVisible && (
         <View style={styles.tafseerContainer}>
-          {hasTafseer ? (
-            <Text style={styles.tafseerText} selectable>
-              {tafseerText}
-            </Text>
+          {tafseerLoading ? (
+            <View style={styles.tafseerStatus}>
+              <ActivityIndicator size="small" color={BrandColors.primary} />
+
+              <Text style={styles.tafseerLoadingText}>Loading Tafseer...</Text>
+            </View>
+          ) : tafseerError ? (
+            <View style={styles.tafseerStatus}>
+              <Text style={styles.tafseerErrorText}>
+                Unable to load Tafseer.
+              </Text>
+
+              {onRetryTafseer && (
+                <Pressable
+                  style={[styles.tafseerButton, styles.tafseerRetryButton]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Retry loading Tafseer"
+                  onPress={(event) => {
+                    event.stopPropagation();
+
+                    onRetryTafseer();
+                  }}
+                >
+                  <MaterialCommunityIcons
+                    name="refresh"
+                    size={18}
+                    color={BrandColors.primary}
+                  />
+
+                  <Text style={styles.tafseerButtonText}>Try Again</Text>
+                </Pressable>
+              )}
+            </View>
+          ) : hasTafseerNotes ? (
+            tafseerNotes.map((note, index) => (
+              <View
+                key={`${note.sourceId}:${note.ayahId}:${note.noteId}`}
+                style={styles.tafseerNote}
+              >
+                {index > 0 && <View style={styles.tafseerDivider} />}
+
+                {note.referenceLabel ? (
+                  <Text style={styles.tafseerReference} selectable>
+                    {"حاشیہ نمبر "}
+                    {note.referenceLabel}
+                  </Text>
+                ) : null}
+
+                <Text style={styles.tafseerText} selectable>
+                  {note.text}
+                </Text>
+              </View>
+            ))
           ) : (
             <Text style={styles.unavailableText}>
-              Tafseer is unavailable for this Ayah.
+              اس آیت کے لیے براہ راست تفسیری حاشیہ موجود نہیں ہے۔
             </Text>
           )}
         </View>

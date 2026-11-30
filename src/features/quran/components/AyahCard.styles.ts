@@ -2,6 +2,10 @@ import { StyleSheet } from "react-native";
 import { BrandColors } from "../../../constants/theme";
 
 export const styles = StyleSheet.create({
+  // ==========================================
+  // AYAH CARD
+  // ==========================================
+
   card: {
     backgroundColor: BrandColors.white,
     borderWidth: 1,
@@ -10,6 +14,10 @@ export const styles = StyleSheet.create({
     padding: 18,
     marginBottom: 12,
   },
+
+  // ==========================================
+  // AYAH HEADER
+  // ==========================================
 
   header: {
     flexDirection: "row",
@@ -53,6 +61,10 @@ export const styles = StyleSheet.create({
     borderRadius: 8,
   },
 
+  // ==========================================
+  // ORIGINAL ARABIC QURAN
+  // ==========================================
+
   arabicText: {
     fontFamily: "AmiriQuran_400Regular",
     fontSize: 30,
@@ -68,6 +80,10 @@ export const styles = StyleSheet.create({
     marginVertical: 16,
   },
 
+  // ==========================================
+  // URDU TRANSLATION
+  // ==========================================
+
   urduTranslation: {
     fontFamily: "NotoNastaliqUrdu_400Regular",
     fontSize: 18,
@@ -77,12 +93,20 @@ export const styles = StyleSheet.create({
     writingDirection: "rtl",
   },
 
+  // ==========================================
+  // ENGLISH TRANSLATION
+  // ==========================================
+
   englishTranslation: {
     fontSize: 16,
     lineHeight: 28,
     color: BrandColors.text,
     textAlign: "left",
   },
+
+  // ==========================================
+  // TAFSEER ACTIONS
+  // ==========================================
 
   actions: {
     flexDirection: "row",
@@ -115,12 +139,38 @@ export const styles = StyleSheet.create({
     color: BrandColors.primary,
   },
 
+  // ==========================================
+  // TAFSEER CONTAINER
+  // ==========================================
+
   tafseerContainer: {
     backgroundColor: BrandColors.softGold,
     borderRadius: 10,
     padding: 16,
     marginTop: 14,
   },
+
+  tafseerNote: {
+    width: "100%",
+  },
+
+  // ==========================================
+  // ORIGINAL TAFSEER REFERENCE NUMBER
+  // ==========================================
+
+  tafseerReference: {
+    fontFamily: "NotoNastaliqUrdu_400Regular",
+    fontSize: 15,
+    lineHeight: 34,
+    color: BrandColors.primary,
+    textAlign: "right",
+    writingDirection: "rtl",
+    marginBottom: 8,
+  },
+
+  // ==========================================
+  // ORIGINAL TAFSEER TEXT
+  // ==========================================
 
   tafseerText: {
     fontFamily: "NotoNastaliqUrdu_400Regular",
@@ -131,10 +181,54 @@ export const styles = StyleSheet.create({
     writingDirection: "rtl",
   },
 
-  unavailableText: {
+  tafseerDivider: {
+    height: 1,
+    backgroundColor: BrandColors.border,
+    marginVertical: 18,
+  },
+
+  // ==========================================
+  // TAFSEER LOADING AND ERROR STATES
+  // ==========================================
+
+  tafseerStatus: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+    gap: 10,
+  },
+
+  tafseerLoadingText: {
     fontSize: 13,
     lineHeight: 22,
     color: BrandColors.muted,
     textAlign: "center",
+  },
+
+  tafseerErrorText: {
+    fontSize: 13,
+    lineHeight: 22,
+    color: "#B45309",
+    textAlign: "center",
+  },
+
+  tafseerRetryButton: {
+    alignSelf: "center",
+    backgroundColor: BrandColors.white,
+    marginTop: 6,
+  },
+
+  // ==========================================
+  // NO DIRECT TAFSEER NOTE
+  // ==========================================
+
+  unavailableText: {
+    fontFamily: "NotoNastaliqUrdu_400Regular",
+    fontSize: 15,
+    lineHeight: 36,
+    color: BrandColors.muted,
+    textAlign: "center",
+    writingDirection: "rtl",
+    paddingVertical: 6,
   },
 });

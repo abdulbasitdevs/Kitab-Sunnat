@@ -1,0 +1,112 @@
+{
+  "registryVersion": 1,
+  "schemaVersion": 5,
+  "contentRevision": 8,
+  "arabic": {
+    "datasetPath": "datasets/quran/quran-uthmani.txt",
+    "baseDatabasePath": "assets/database/quran-content-v2.db",
+    "sha256": "7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326",
+    "expectedSurahs": 114,
+    "expectedAyahs": 6236,
+    "expectedJuzs": 30
+  },
+  "translations": [
+    {
+      "id": "urdu_maududi",
+      "language": "ur",
+      "edition": "ur.maududi",
+      "format": "alquran-cloud-json",
+      "datasetPath": "datasets/quran/translations/urdu/ur.maududi.json",
+      "metadataPath": "datasets/quran/translations/urdu/ur.maududi.metadata.json",
+      "sha256": "9d6a5cff39fedca030ae7212239afaa5ff470c05082e64eae002ce759ff97e19",
+      "expectedAyahs": 6236,
+      "expectedFootnotes": 0
+    },
+    {
+      "id": "urdu_junagarhi",
+      "language": "ur",
+      "edition": "urdu_junagarhi",
+      "version": "1.1.3",
+      "format": "quranenc-sqlite",
+      "datasetPath": "datasets/quran/translations/urdu/urdu_junagarhi_v1.1.3.sqlite",
+      "metadataPath": "datasets/quran/translations/urdu/urdu_junagarhi.metadata.json",
+      "sha256": "20ccc96bd25e481ca248e8a02d354a316bda2b6fc325fd2aeb5cdd26f7fb11bb",
+      "expectedAyahs": 6236,
+      "expectedFootnotes": 4813
+    },
+    {
+      "id": "urdu_jalandhry",
+      "language": "ur",
+      "edition": "ur.jalandhry",
+      "format": "alquran-cloud-json",
+      "datasetPath": "datasets/quran/translations/urdu/ur.jalandhry.json",
+      "metadataPath": "datasets/quran/translations/urdu/ur.jalandhry.metadata.json",
+      "sha256": "0fb319f2f22931b9aa773221710d0c6e03ca078b24e6822591987a33147a67f7",
+      "expectedAyahs": 6236,
+      "expectedFootnotes": 0
+    },
+    {
+      "id": "urdu_israr_ahmed",
+      "language": "ur",
+      "edition": "qul-183",
+      "format": "qul-simple-json",
+      "datasetPath": "datasets/quran/translations/urdu/ur.israrahmed.json",
+      "metadataPath": "datasets/quran/translations/urdu/ur.israrahmed.metadata.json",
+      "sha256": "0561932327c02d5a9b3601cae5dd5ab86bc6dfed16fa810e89b4e3a2ae3cf5d4",
+      "expectedAyahs": 6236,
+      "expectedFootnotes": 0
+    },
+    {
+      "id": "urdu_wahiduddin_khan",
+      "language": "ur",
+      "edition": "qul-284",
+      "format": "qul-simple-json",
+      "datasetPath": "datasets/quran/translations/urdu/ur.wahiduddinkhan.json",
+      "metadataPath": "datasets/quran/translations/urdu/ur.wahiduddinkhan.metadata.json",
+      "sha256": "40525a8abf7c62530a52519f6f6f4c1eeece450d28597d7a31d3e5991cc619b3",
+      "expectedAyahs": 6236,
+      "expectedFootnotes": 0
+    },
+    {
+      "id": "urdu_abdussalam_bhutvi",
+      "language": "ur",
+      "edition": "bhutvi-converted-v1",
+      "format": "ayah-keyed-json",
+      "datasetPath": "datasets/quran/translations/urdu/ur.abdussalambhutvi.json",
+      "metadataPath": "datasets/quran/translations/urdu/ur.abdussalambhutvi.metadata.json",
+      "sha256": "c2dcef1960bdf0ea86896ed3c026cf3396c21b5ae1ec31509e592656b528c75c",
+      "expectedAyahs": 6236,
+      "expectedFootnotes": 0
+    },
+    {
+      "id": "english_pickthall",
+      "language": "en",
+      "edition": "en.pickthall",
+      "format": "alquran-cloud-json",
+      "datasetPath": "datasets/quran/translations/english/en.pickthall.json",
+      "metadataPath": "datasets/quran/translations/english/en.pickthall.metadata.json",
+      "sha256": "e731d9bce22575faba22b1f3de21c18b647711c33de074b89fe8d6f8384b01c5",
+      "expectedAyahs": 6236,
+      "expectedFootnotes": 0
+    }
+  ],
+
+  "tafseers": [
+    {
+      "id": "urdu_tafheem_ul_quran",
+      "language": "ur",
+      "edition": "qul-302",
+      "format": "qul-translation-with-footnotes-json",
+      "datasetPath": "datasets/quran/tafseers/urdu/ur.tafheem-ul-quran.json",
+      "metadataPath": "datasets/quran/tafseers/urdu/ur.tafheem-ul-quran.metadata.json",
+      "supplementaryDatasetPath": "datasets/quran/tafseers/urdu/ur.tafheem-ul-quran.supplementary.json",
+      "sha256": "0ac9ae464376c47fc753002cd61f574fe3e334a3ca2b11406f0828866fe1cfab",
+      "supplementarySha256": "04c546c35edb0168fd551a67460059b25a8a907c605fd4bd592d79e85e6f11f8",
+      "expectedAyahs": 6236,
+      "expectedNotes": 6080,
+      "expectedLinks": 6080,
+      "expectedAyahsWithNotes": 4057,
+      "expectedSupplementaryNotes": 1
+    }
+  ]
+}

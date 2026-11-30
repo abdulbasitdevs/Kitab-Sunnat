@@ -1,0 +1,43 @@
+{
+  "id": "urdu_wahiduddin_khan",
+  "edition": "qul-284",
+  "language": "ur",
+  "languageName": "Urdu",
+  "translator": {
+    "name": "Maulana Wahiduddin Khan",
+    "nameUrdu": "مولانا وحید الدین خان"
+  },
+  "contentType": "translation",
+  "source": {
+    "provider": "Quranic Universal Library (QUL)",
+    "website": "https://qul.tarteel.ai",
+    "resourceId": 284,
+    "downloadUrl": "https://qul.tarteel.ai/resources/translation/284",
+    "originalFilename": "simple.json",
+    "downloadDate": "2026-11-28"
+  },
+  "dataset": {
+    "filename": "ur.wahiduddinkhan.json",
+    "format": "QUL Simple JSON",
+    "encoding": "UTF-8",
+    "totalSurahs": 114,
+    "totalAyahs": 6236,
+    "sha256": "40525a8abf7c62530a52519f6f6f4c1eeece450d28597d7a31d3e5991cc619b3"
+  },
+  "validation": {
+    "structuralValidationPassed": true,
+    "ayahNumberingVerified": true,
+    "missingAyahs": 0,
+    "invalidTranslations": 0,
+    "unexpectedEntries": 0,
+    "validationErrors": 0,
+    "translatorAttributionVerified": false,
+    "originalEditionVerified": false
+  },
+  "licensing": {
+    "copyrightHolderVerified": false,
+    "redistributionPermissionVerified": false,
+    "commercialPermissionVerified": false,
+    "approvedForPublicRelease": false
+  }
+}

@@ -11,7 +11,6 @@ import {
 
 import { BrandColors } from "../../../constants/theme";
 import { useQuranSession } from "../QuranSessionContext";
-import { ENGLISH_TRANSLATIONS, TRANSLATION_LANGUAGES } from "../readerSources";
 import { styles } from "./AyahOptionsModal.styles";
 
 export type ReaderSourceOption = {
@@ -28,7 +27,6 @@ type AyahOptionsModalProps = {
   ayahReference?: string;
 
   translations: ReaderSourceOption[];
-  tafseers: ReaderSourceOption[];
 
   selectedTranslationId: string;
   selectedTafseerId: string;
@@ -39,18 +37,10 @@ type AyahOptionsModalProps = {
   onReset: () => void;
 };
 
-function toUrduDigits(value: string) {
-  const digits = "۰۱۲۳۴۵۶۷۸۹";
-
-  return value.replace(/[0-9]/g, (digit) => digits[Number(digit)]);
-}
-
 export default function AyahOptionsModal({
   visible,
   scope = "ayah",
-  ayahReference,
   translations,
-  tafseers,
   selectedTranslationId,
   selectedTafseerId,
   onClose,
@@ -58,7 +48,14 @@ export default function AyahOptionsModal({
   onSelectTafseer,
   onReset,
 }: AyahOptionsModalProps) {
-  const { translationLanguage, setTranslationLanguage } = useQuranSession();
+  const {
+    translationLanguage,
+    translationLanguages,
+    setTranslationLanguage,
+    tafseerVisible,
+    tafseerSources,
+    hideTafseer,
+  } = useQuranSession();
   const [page, setPage] = useState<ModalPage>("options");
 
   const isGlobal = scope === "global";
@@ -96,35 +93,20 @@ export default function AyahOptionsModal({
     onReset();
   };
 
-  // Bilingual modal headings.
-
+  // Keep headings on the source selection pages only.
   const title =
-    page === "translation"
-      ? "Select Translation"
-      : page === "tafseer"
-        ? "Select Tafseer"
-        : isGlobal
-          ? "Reading Settings"
-          : "Ayah Options";
-
+    page === "translation" ? "Select Translation" : "Select Tafseer";
   const urduTitle =
-    page === "translation"
-      ? "ترجمہ منتخب کریں"
-      : page === "tafseer"
-        ? "تفسیر منتخب کریں"
-        : isGlobal
-          ? "مطالعہ کی ترتیبات"
-          : "آیت کے اختیارات";
+    page === "translation" ? "ترجمہ منتخب کریں" : "تفسیر منتخب کریں";
 
-  const selectionItems =
-    page === "translation"
-      ? translationLanguage === "en"
-        ? ENGLISH_TRANSLATIONS
-        : translations
-      : tafseers;
+  const selectionItems = page === "translation" ? translations : tafseerSources;
 
   const selectedId =
-    page === "translation" ? selectedTranslationId : selectedTafseerId;
+    page === "translation"
+      ? selectedTranslationId
+      : tafseerVisible
+        ? selectedTafseerId
+        : null;
 
   return (
     <Modal
@@ -141,12 +123,17 @@ export default function AyahOptionsModal({
           accessible={false}
         />
 
-        <View style={styles.sheet} accessibilityViewIsModal>
-          <View style={styles.handle} />
+        <View
+          style={[styles.sheet, compactStyles.sheet]}
+          accessibilityViewIsModal
+        >
+          <View style={[styles.handle, compactStyles.handle]} />
 
           {/* MODAL HEADER */}
 
-          <View style={styles.header}>
+          <View
+            style={[styles.header, page === "options" && compactStyles.header]}
+          >
             {page !== "options" ? (
               <Pressable
                 style={styles.backButton}
@@ -160,21 +147,14 @@ export default function AyahOptionsModal({
                   color={BrandColors.primary}
                 />
               </Pressable>
-            ) : (
-              <View style={styles.headerIcon}>
-                <Ionicons
-                  name={isGlobal ? "settings-outline" : "book-outline"}
-                  size={23}
-                  color={BrandColors.primary}
-                />
+            ) : null}
+
+            {page !== "options" && (
+              <View style={styles.headerTitles}>
+                <Text style={styles.title}>{title}</Text>
+                <Text style={styles.urduTitle}>{urduTitle}</Text>
               </View>
             )}
-
-            <View style={styles.headerTitles}>
-              <Text style={styles.title}>{title}</Text>
-
-              <Text style={styles.urduTitle}>{urduTitle}</Text>
-            </View>
 
             <Pressable
               style={styles.closeButton}
@@ -190,18 +170,6 @@ export default function AyahOptionsModal({
             </Pressable>
           </View>
 
-          {/* INDIVIDUAL AYAH REFERENCE */}
-
-          {!isGlobal && ayahReference ? (
-            <View style={styles.referenceCard}>
-              <Text style={styles.referenceEnglish}>Ayah {ayahReference}</Text>
-
-              <Text style={styles.referenceUrdu}>
-                آیت {toUrduDigits(ayahReference)}
-              </Text>
-            </View>
-          ) : null}
-
           <ScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollContent}
@@ -210,87 +178,101 @@ export default function AyahOptionsModal({
               <>
                 {/* TRANSLATION LANGUAGE */}
                 <View style={languageStyles.container}>
-                  <View style={styles.optionContent}>
-                    <Text style={styles.optionTitle}>Translation Language</Text>
-                    <Text style={styles.optionUrdu}>ترجمے کی زبان</Text>
-                  </View>
                   <View style={languageStyles.buttons}>
-                    {TRANSLATION_LANGUAGES.map((language) => {
-                      const selected = translationLanguage === language.id;
-                      const disabled = !language.available;
-                      return (
-                        <Pressable
-                          key={language.id}
-                          disabled={disabled}
-                          onPress={() => setTranslationLanguage(language.id)}
-                          accessibilityRole="radio"
-                          accessibilityLabel={language.name}
-                          accessibilityState={{ checked: selected, disabled }}
-                          style={[
-                            languageStyles.button,
-                            selected && languageStyles.selected,
-                            disabled && languageStyles.disabled,
-                          ]}
-                        >
-                          <Text
+                    {[...translationLanguages]
+                      .sort((a, b) =>
+                        a.id === b.id ? 0 : a.id === "en" ? -1 : 1,
+                      )
+                      .map((language) => {
+                        const selected =
+                          language.available &&
+                          translationLanguage === language.id;
+                        const disabled = !language.available;
+                        return (
+                          <Pressable
+                            key={language.id}
+                            disabled={disabled}
+                            onPress={() => {
+                              const success = setTranslationLanguage(
+                                language.id,
+                              );
+                              if (success && language.id === "en") {
+                                handleClose();
+                              }
+                            }}
+                            accessibilityRole="radio"
+                            accessibilityLabel={language.name}
+                            accessibilityState={{ checked: selected, disabled }}
                             style={[
-                              languageStyles.label,
-                              selected && languageStyles.selectedLabel,
+                              languageStyles.button,
+                              selected && languageStyles.selected,
+                              disabled && languageStyles.disabled,
                             ]}
                           >
-                            {language.id === "ur" ? "Urdu · اردو" : "English"}
-                          </Text>
-                          {disabled && (
-                            <Text style={languageStyles.note}>
-                              Not available yet
+                            <Text
+                              style={[
+                                languageStyles.label,
+                                selected && languageStyles.selectedLabel,
+                              ]}
+                            >
+                              {language.id === "ur" ? "Urdu · اردو" : "English"}
                             </Text>
-                          )}
-                        </Pressable>
-                      );
-                    })}
+                            {disabled && (
+                              <Text style={languageStyles.note}>
+                                Not available yet
+                              </Text>
+                            )}
+                          </Pressable>
+                        );
+                      })}
                   </View>
                 </View>
                 <View style={styles.divider} />
 
-                {/* TRANSLATION OPTION */}
+                {/* TRANSLATION OPTION — Urdu scholar selection only */}
+                {translationLanguage === "ur" && (
+                  <>
+                    <Pressable
+                      style={({ pressed }) => [
+                        styles.optionRow,
+                        pressed && styles.pressedRow,
+                      ]}
+                      onPress={() => setPage("translation")}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        isGlobal ? "Default Translation" : "Change Translation"
+                      }
+                    >
+                      <View style={[styles.optionIcon, styles.translationIcon]}>
+                        <Ionicons
+                          name="language-outline"
+                          size={25}
+                          color={BrandColors.primary}
+                        />
+                      </View>
 
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.optionRow,
-                    pressed && styles.pressedRow,
-                  ]}
-                  onPress={() => setPage("translation")}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    isGlobal ? "Default Translation" : "Change Translation"
-                  }
-                >
-                  <View style={[styles.optionIcon, styles.translationIcon]}>
-                    <Ionicons
-                      name="language-outline"
-                      size={25}
-                      color={BrandColors.primary}
-                    />
-                  </View>
+                      <View style={styles.optionContent}>
+                        <Text style={styles.optionTitle}>
+                          {isGlobal
+                            ? "Default Translation"
+                            : "Change Translation"}
+                        </Text>
 
-                  <View style={styles.optionContent}>
-                    <Text style={styles.optionTitle}>
-                      {isGlobal ? "Default Translation" : "Change Translation"}
-                    </Text>
+                        <Text style={styles.optionUrdu}>
+                          {isGlobal ? "بنیادی ترجمہ" : "ترجمہ تبدیل کریں"}
+                        </Text>
+                      </View>
 
-                    <Text style={styles.optionUrdu}>
-                      {isGlobal ? "بنیادی ترجمہ" : "ترجمہ تبدیل کریں"}
-                    </Text>
-                  </View>
+                      <Ionicons
+                        name="chevron-forward"
+                        size={17}
+                        color={BrandColors.muted}
+                      />
+                    </Pressable>
 
-                  <Ionicons
-                    name="chevron-forward"
-                    size={17}
-                    color={BrandColors.muted}
-                  />
-                </Pressable>
-
-                <View style={styles.divider} />
+                    <View style={styles.divider} />
+                  </>
+                )}
 
                 {/* TAFSEER OPTION */}
 
@@ -301,22 +283,16 @@ export default function AyahOptionsModal({
                   ]}
                   onPress={() => setPage("tafseer")}
                   accessibilityRole="button"
-                  accessibilityLabel={
-                    isGlobal ? "Default Tafseer" : "Select Tafseer"
-                  }
+                  accessibilityLabel="Select Tafseer"
                 >
                   <View style={[styles.optionIcon, styles.tafseerIcon]}>
                     <Ionicons name="book-outline" size={25} color="#967523" />
                   </View>
 
                   <View style={styles.optionContent}>
-                    <Text style={styles.optionTitle}>
-                      {isGlobal ? "Default Tafseer" : "Select Tafseer"}
-                    </Text>
+                    <Text style={styles.optionTitle}>Select Tafseer</Text>
 
-                    <Text style={styles.optionUrdu}>
-                      {isGlobal ? "بنیادی تفسیر" : "تفسیر منتخب کریں"}
-                    </Text>
+                    <Text style={styles.optionUrdu}>تفسیر منتخب کریں</Text>
                   </View>
 
                   <Ionicons
@@ -327,6 +303,41 @@ export default function AyahOptionsModal({
                 </Pressable>
 
                 <View style={styles.divider} />
+
+                {tafseerVisible && (
+                  <>
+                    <Pressable
+                      style={({ pressed }) => [
+                        styles.optionRow,
+                        pressed && styles.pressedRow,
+                      ]}
+                      onPress={() => {
+                        hideTafseer();
+                        handleClose();
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel="Hide Tafseer"
+                    >
+                      <View style={[styles.optionIcon, styles.tafseerIcon]}>
+                        <Ionicons
+                          name="eye-off-outline"
+                          size={25}
+                          color="#967523"
+                        />
+                      </View>
+                      <View style={styles.optionContent}>
+                        <Text style={styles.optionTitle}>Hide Tafseer</Text>
+                        <Text style={styles.optionUrdu}>تفسیر چھپائیں</Text>
+                      </View>
+                      <Ionicons
+                        name="chevron-forward"
+                        size={17}
+                        color={BrandColors.muted}
+                      />
+                    </Pressable>
+                    <View style={styles.divider} />
+                  </>
+                )}
 
                 {/* RESET TO DEFAULT */}
 
@@ -365,7 +376,7 @@ export default function AyahOptionsModal({
                 {/* TRANSLATION OR TAFSEER LIST */}
 
                 {selectionItems.map((item) => {
-                  const isSelected = item.id === selectedId;
+                  const isSelected = item.id === selectedId && item.available;
                   const isTafseer = page === "tafseer";
 
                   return (
@@ -452,7 +463,7 @@ export default function AyahOptionsModal({
 }
 
 const languageStyles = StyleSheet.create({
-  container: { paddingVertical: 12, paddingHorizontal: 8, gap: 12 },
+  container: { paddingTop: 0, paddingBottom: 12, paddingHorizontal: 8 },
   buttons: { flexDirection: "row", gap: 10 },
   button: {
     flex: 1,
@@ -466,11 +477,27 @@ const languageStyles = StyleSheet.create({
     backgroundColor: BrandColors.white,
   },
   selected: {
-    backgroundColor: BrandColors.primary,
+    backgroundColor: BrandColors.lightGreen,
     borderColor: BrandColors.primary,
   },
   disabled: { opacity: 0.55 },
   label: { color: BrandColors.primary, fontSize: 15, fontWeight: "600" },
-  selectedLabel: { color: BrandColors.white },
+  selectedLabel: { color: BrandColors.primary },
   note: { color: BrandColors.muted, fontSize: 11, marginTop: 4 },
+});
+
+const compactStyles = StyleSheet.create({
+  sheet: {
+    marginBottom: 16,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+  },
+  handle: {
+    marginBottom: 6,
+  },
+  header: {
+    justifyContent: "flex-end",
+    paddingBottom: 4,
+    borderBottomWidth: 0,
+  },
 });

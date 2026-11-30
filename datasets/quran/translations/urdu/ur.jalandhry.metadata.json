@@ -1,0 +1,38 @@
+{
+  "id": "urdu_jalandhry",
+  "edition": "ur.jalandhry",
+  "language": "ur",
+  "languageName": "Urdu",
+  "translator": {
+    "name": "Fateh Muhammad Jalandhry",
+    "nameUrdu": "فتح محمد جالندھری"
+  },
+  "contentType": "translation",
+  "source": {
+    "provider": "Al Quran Cloud",
+    "website": "https://alquran.cloud",
+    "downloadUrl": "https://api.alquran.cloud/v1/quran/ur.jalandhry",
+    "termsUrl": "https://alquran.cloud/terms-and-conditions",
+    "downloadDate": "2026-11-28"
+  },
+  "dataset": {
+    "filename": "ur.jalandhry.json",
+    "format": "JSON",
+    "encoding": "UTF-8",
+    "totalSurahs": 114,
+    "totalAyahs": 6236,
+    "sha256": "0fb319f2f22931b9aa773221710d0c6e03ca078b24e6822591987a33147a67f7"
+  },
+  "validation": {
+    "structuralValidationPassed": true,
+    "ayahNumberingVerified": true,
+    "validationErrors": 0,
+    "originalEditionVerified": false
+  },
+  "licensing": {
+    "copyrightHolderVerified": false,
+    "redistributionPermissionVerified": false,
+    "commercialPermissionVerified": false,
+    "approvedForPublicRelease": false
+  }
+}
