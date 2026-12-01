@@ -1,38 +1,72 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+
 import { memo } from "react";
 
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
-
-import { BrandColors } from "../../../constants/theme";
 
 import type { QuranAyah } from "../../../database/repositories/quranRepository";
 
 import type { TafseerNote } from "../../../database/repositories/tafseerRepository";
 
-import { styles } from "./AyahCard.styles";
+import {
+  DEFAULT_READER_APPEARANCE,
+  getReaderAppearanceColors,
+  type ReaderAppearance,
+} from "../readerAppearance";
+
+import { getAyahCardStyles } from "./AyahCard.styles";
+
+// ==========================================
+// AYAH CARD TYPES
+// ==========================================
+
+export type AyahOptionsMode = "tafseer" | "translation" | "actions";
 
 type AyahCardProps = {
   ayah: QuranAyah;
 
+  appearance?: ReaderAppearance;
+
   urduTranslation?: string | null;
+
   englishTranslation?: string | null;
 
   tafseerNotes?: readonly TafseerNote[];
+
   tafseerLoading?: boolean;
+
   tafseerError?: string;
 
   tafseerVisible?: boolean;
+
   tafseerAvailable?: boolean;
 
-  onOpenOptions: (ayah: QuranAyah) => void;
+  onOpenOptions: (ayah: QuranAyah, mode: AyahOptionsMode) => void;
 
   onToggleTafseer: (ayah: QuranAyah) => void;
 
   onRetryTafseer?: () => void;
 };
 
+// ==========================================
+// BUTTON TOUCH AREA
+// ==========================================
+
+const BUTTON_HIT_SLOP = {
+  top: 8,
+  bottom: 8,
+  left: 3,
+  right: 3,
+};
+
+// ==========================================
+// AYAH CARD
+// ==========================================
+
 function AyahCard({
   ayah,
+
+  appearance = DEFAULT_READER_APPEARANCE,
 
   urduTranslation,
   englishTranslation,
@@ -48,6 +82,18 @@ function AyahCard({
   onToggleTafseer,
   onRetryTafseer,
 }: AyahCardProps) {
+  // ========================================
+  // CURRENT READING APPEARANCE
+  // ========================================
+
+  const colors = getReaderAppearanceColors(appearance);
+
+  const styles = getAyahCardStyles(appearance);
+
+  // ========================================
+  // CONTENT AVAILABILITY
+  // ========================================
+
   const hasUrduTranslation =
     typeof urduTranslation === "string" && urduTranslation.trim().length > 0;
 
@@ -57,24 +103,58 @@ function AyahCard({
 
   const hasTafseerNotes = tafseerNotes.length > 0;
 
-  const handleOpenOptions = () => {
-    onOpenOptions(ayah);
-  };
+  // ========================================
+  // AYAH CARD UI
+  // ========================================
 
   return (
-    <Pressable
-      style={styles.card}
-      onPress={handleOpenOptions}
-      onLongPress={handleOpenOptions}
-      delayLongPress={500}
-      accessible={false}
-    >
+    <View style={styles.card}>
       {/* AYAH HEADER */}
 
       <View style={styles.header}>
-        <View style={styles.ayahNumberBadge}>
-          <Text style={styles.ayahNumber}>{ayah.ayah_number}</Text>
+        {/* LEFT SIDE ACTIONS */}
+
+        <View style={styles.headerLeft}>
+          {/* AYAH NUMBER */}
+
+          <View style={styles.ayahNumberBadge}>
+            <Text style={styles.ayahNumber}>{ayah.ayah_number}</Text>
+          </View>
+
+          {/* TAFSEER SELECTION */}
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.sourceButton,
+
+              pressed && styles.buttonPressed,
+            ]}
+            hitSlop={BUTTON_HIT_SLOP}
+            accessibilityRole="button"
+            accessibilityLabel="Select Tafseer"
+            onPress={() => onOpenOptions(ayah, "tafseer")}
+          >
+            <Text style={styles.sourceButtonText}>Tafseer</Text>
+          </Pressable>
+
+          {/* TRANSLATION SELECTION */}
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.sourceButton,
+
+              pressed && styles.buttonPressed,
+            ]}
+            hitSlop={BUTTON_HIT_SLOP}
+            accessibilityRole="button"
+            accessibilityLabel="Select Translation"
+            onPress={() => onOpenOptions(ayah, "translation")}
+          >
+            <Text style={styles.sourceButtonText}>Translation</Text>
+          </Pressable>
         </View>
+
+        {/* RIGHT SIDE ACTIONS */}
 
         <View style={styles.headerActions}>
           <Text style={styles.reference}>
@@ -82,18 +162,20 @@ function AyahCard({
           </Text>
 
           <Pressable
-            style={styles.menuButton}
-            onPress={(event) => {
-              event.stopPropagation();
-              handleOpenOptions();
-            }}
+            style={({ pressed }) => [
+              styles.menuButton,
+
+              pressed && styles.buttonPressed,
+            ]}
+            hitSlop={BUTTON_HIT_SLOP}
+            onPress={() => onOpenOptions(ayah, "actions")}
             accessibilityRole="button"
             accessibilityLabel={`Options for Ayah ${ayah.ayah_number}`}
           >
             <MaterialCommunityIcons
               name="dots-vertical"
-              size={24}
-              color={BrandColors.primary}
+              size={22}
+              color={colors.primary}
             />
           </Pressable>
         </View>
@@ -129,21 +211,20 @@ function AyahCard({
         </>
       )}
 
-      {/* TAFSEER TOGGLE */}
+      {/* COMPACT TAFSEER TOGGLE */}
 
       {tafseerAvailable && (
         <View style={styles.actions}>
           <Pressable
-            style={[
+            style={({ pressed }) => [
               styles.tafseerButton,
 
               tafseerVisible && styles.tafseerButtonActive,
-            ]}
-            onPress={(event) => {
-              event.stopPropagation();
 
-              onToggleTafseer(ayah);
-            }}
+              pressed && styles.buttonPressed,
+            ]}
+            hitSlop={BUTTON_HIT_SLOP}
+            onPress={() => onToggleTafseer(ayah)}
             accessibilityRole="button"
             accessibilityLabel={
               tafseerVisible ? "Hide Tafseer" : "Show Tafseer"
@@ -154,8 +235,8 @@ function AyahCard({
           >
             <MaterialCommunityIcons
               name={tafseerVisible ? "book-open-variant" : "book-outline"}
-              size={18}
-              color={BrandColors.primary}
+              size={15}
+              color={colors.buttonText}
             />
 
             <Text style={styles.tafseerButtonText}>
@@ -169,13 +250,17 @@ function AyahCard({
 
       {tafseerAvailable && tafseerVisible && (
         <View style={styles.tafseerContainer}>
+          {/* LOADING STATE */}
+
           {tafseerLoading ? (
             <View style={styles.tafseerStatus}>
-              <ActivityIndicator size="small" color={BrandColors.primary} />
+              <ActivityIndicator size="small" color={colors.primary} />
 
               <Text style={styles.tafseerLoadingText}>Loading Tafseer...</Text>
             </View>
           ) : tafseerError ? (
+            /* ERROR STATE */
+
             <View style={styles.tafseerStatus}>
               <Text style={styles.tafseerErrorText}>
                 Unable to load Tafseer.
@@ -184,18 +269,15 @@ function AyahCard({
               {onRetryTafseer && (
                 <Pressable
                   style={[styles.tafseerButton, styles.tafseerRetryButton]}
+                  hitSlop={BUTTON_HIT_SLOP}
                   accessibilityRole="button"
                   accessibilityLabel="Retry loading Tafseer"
-                  onPress={(event) => {
-                    event.stopPropagation();
-
-                    onRetryTafseer();
-                  }}
+                  onPress={onRetryTafseer}
                 >
                   <MaterialCommunityIcons
                     name="refresh"
                     size={18}
-                    color={BrandColors.primary}
+                    color={colors.primary}
                   />
 
                   <Text style={styles.tafseerButtonText}>Try Again</Text>
@@ -203,6 +285,8 @@ function AyahCard({
               )}
             </View>
           ) : hasTafseerNotes ? (
+            /* ORIGINAL TAFSEER NOTES */
+
             tafseerNotes.map((note, index) => (
               <View
                 key={`${note.sourceId}:${note.ayahId}:${note.noteId}`}
@@ -223,13 +307,15 @@ function AyahCard({
               </View>
             ))
           ) : (
+            /* NO DIRECT TAFSEER NOTE */
+
             <Text style={styles.unavailableText}>
               اس آیت کے لیے براہ راست تفسیری حاشیہ موجود نہیں ہے۔
             </Text>
           )}
         </View>
       )}
-    </Pressable>
+    </View>
   );
 }
 

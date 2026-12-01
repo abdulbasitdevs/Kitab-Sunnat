@@ -2,337 +2,506 @@ import { StyleSheet } from "react-native";
 
 import { BrandColors } from "../../../constants/theme";
 
+import {
+  DEFAULT_READER_APPEARANCE,
+  getReaderAppearanceColors,
+  type ReaderAppearance,
+} from "../readerAppearance";
+
 const URDU_FONT = "NotoNastaliqUrdu_400Regular";
 
-export const styles = StyleSheet.create({
-  // MODAL BACKGROUND
+// ==========================================
+// DYNAMIC MODAL STYLES
+// ==========================================
 
-  overlay: {
-    flex: 1,
-    justifyContent: "flex-end",
-    alignItems: "center",
-    backgroundColor: "rgba(10, 30, 22, 0.48)",
-  },
+export function createAyahOptionsModalStyles(
+  appearance: ReaderAppearance = DEFAULT_READER_APPEARANCE,
+) {
+  const colors = getReaderAppearanceColors(appearance);
 
-  backdrop: {
-    ...StyleSheet.absoluteFill,
-  },
+  const isLight = appearance === "light";
 
-  // BOTTOM SHEET
+  return StyleSheet.create({
+    // ========================================
+    // MODAL BACKGROUND
+    // ========================================
 
-  sheet: {
-    width: "100%",
-    maxWidth: 620,
-    maxHeight: "88%",
-    backgroundColor: BrandColors.white,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 28,
-    elevation: 12,
-    shadowColor: "#000000",
-    shadowOpacity: 0.12,
-    shadowRadius: 20,
-    shadowOffset: {
-      width: 0,
-      height: -5,
+    overlay: {
+      flex: 1,
+      justifyContent: "flex-end",
+      alignItems: "center",
+      backgroundColor: colors.overlay,
     },
-  },
 
-  handle: {
-    width: 38,
-    height: 4,
-    borderRadius: 10,
-    backgroundColor: "#CFD8D1",
-    alignSelf: "center",
-    marginBottom: 20,
-  },
+    backdrop: {
+      ...StyleSheet.absoluteFill,
+    },
 
-  // HEADER
+    // ========================================
+    // BOTTOM SHEET
+    // ========================================
 
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: BrandColors.border,
-  },
+    sheet: {
+      width: "100%",
+      maxWidth: 620,
+      maxHeight: "88%",
+      flexShrink: 1,
 
-  headerIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: BrandColors.lightGreen,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+      backgroundColor: colors.card,
 
-  headerTitles: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
+      borderTopLeftRadius: 24,
+      borderTopRightRadius: 24,
 
-  title: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: "700",
-    color: BrandColors.primary,
-    textAlign: "left",
-  },
+      paddingHorizontal: 16,
+      paddingTop: 10,
+      paddingBottom: 24,
 
-  urduTitle: {
-    flex: 1,
-    fontFamily: URDU_FONT,
-    fontSize: 16,
-    lineHeight: 34,
-    color: BrandColors.primary,
-    textAlign: "right",
-    writingDirection: "rtl",
-  },
+      elevation: 12,
 
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: BrandColors.lightGreen,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+      shadowColor: "#000000",
+      shadowOpacity: 0.12,
+      shadowRadius: 20,
 
-  closeButton: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: BrandColors.background,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+      shadowOffset: {
+        width: 0,
+        height: -5,
+      },
+    },
 
-  // AYAH REFERENCE
+    handle: {
+      width: 36,
+      height: 4,
 
-  referenceCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: BrandColors.background,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    marginTop: 14,
-    gap: 12,
-  },
+      borderRadius: 10,
 
-  referenceEnglish: {
-    flex: 1,
-    fontSize: 13,
-    fontWeight: "500",
-    color: BrandColors.muted,
-  },
+      backgroundColor: isLight ? "#CFD8D1" : colors.border,
 
-  referenceUrdu: {
-    flex: 1,
-    fontFamily: URDU_FONT,
-    fontSize: 15,
-    lineHeight: 30,
-    color: BrandColors.primary,
-    textAlign: "right",
-  },
+      alignSelf: "center",
+      marginBottom: 14,
+    },
 
-  // SCROLLABLE CONTENT
+    // ========================================
+    // MODAL HEADER
+    // ========================================
 
-  scrollContent: {
-    paddingTop: 10,
-    paddingBottom: 4,
-  },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
 
-  // OPTION ROWS
+      gap: 10,
 
-  optionRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    minHeight: 76,
-    paddingVertical: 12,
-    paddingHorizontal: 2,
-    borderRadius: 12,
-  },
+      paddingBottom: 12,
 
-  pressedRow: {
-    backgroundColor: BrandColors.background,
-  },
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
 
-  optionIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 13,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+    headerTitles: {
+      flex: 1,
+      minWidth: 0,
 
-  translationIcon: {
-    backgroundColor: BrandColors.lightGreen,
-  },
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
 
-  tafseerIcon: {
-    backgroundColor: BrandColors.softGold,
-  },
+      gap: 8,
+    },
 
-  resetIcon: {
-    backgroundColor: BrandColors.background,
-  },
+    title: {
+      flex: 1,
 
-  optionContent: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 10,
-  },
+      fontSize: 16,
+      lineHeight: 23,
+      fontWeight: "700",
 
-  optionTitle: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: "600",
-    color: BrandColors.text,
-    textAlign: "left",
-    lineHeight: 21,
-  },
+      color: colors.primary,
 
-  optionUrdu: {
-    flex: 1,
-    fontFamily: URDU_FONT,
-    fontSize: 15,
-    lineHeight: 32,
-    color: BrandColors.secondary,
-    textAlign: "right",
-    writingDirection: "rtl",
-  },
+      textAlign: "left",
+    },
 
-  divider: {
-    height: 1,
-    backgroundColor: BrandColors.border,
-  },
+    urduTitle: {
+      flex: 1,
 
-  // SOURCE SELECTION LIST
+      fontFamily: URDU_FONT,
+      fontSize: 15,
+      lineHeight: 34,
 
-  // SOURCE SELECTION LIST
+      color: colors.primary,
 
-  selectionRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    minHeight: 76,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    marginBottom: 10,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: BrandColors.border,
-    backgroundColor: BrandColors.white,
-  },
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
 
-  selectedRow: {
-    backgroundColor: BrandColors.lightGreen,
-    borderColor: BrandColors.primary,
-  },
+    backButton: {
+      width: 34,
+      height: 34,
 
-  disabledRow: {
-    opacity: 0.75,
-  },
+      borderRadius: 9,
 
-  selectionCircle: {
-    width: 21,
-    height: 21,
-    borderRadius: 11,
-    borderWidth: 1.5,
-    borderColor: "#B4BDB6",
-    backgroundColor: "transparent",
-    flexShrink: 0,
-  },
+      backgroundColor: colors.buttonBackground,
 
-  selectionCircleActive: {
-    backgroundColor: BrandColors.primary,
-    borderColor: BrandColors.primary,
-  },
+      alignItems: "center",
+      justifyContent: "center",
+    },
 
-  selectionContent: {
-    flex: 1,
-  },
+    closeButton: {
+      width: 32,
+      height: 32,
 
-  sourceNameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-  },
+      borderRadius: 16,
 
-  selectionName: {
-    fontFamily: URDU_FONT,
-    fontSize: 17,
-    lineHeight: 38,
-    color: BrandColors.text,
-    writingDirection: "rtl",
-  },
+      backgroundColor: isLight ? BrandColors.background : colors.surface,
 
-  translatorName: {
-    flex: 1,
-    textAlign: "right",
-  },
+      alignItems: "center",
+      justifyContent: "center",
+    },
 
-  tafseerBookName: {
-    flex: 1,
-    textAlign: "left",
-    fontSize: 16,
-  },
+    // ========================================
+    // AYAH REFERENCE
+    // ========================================
 
-  authorName: {
-    flex: 1,
-    fontFamily: URDU_FONT,
-    fontSize: 14,
-    lineHeight: 34,
-    textAlign: "right",
-    writingDirection: "rtl",
-    color: BrandColors.secondary,
-  },
+    referenceCard: {
+      flexDirection: "row",
+      alignItems: "center",
 
-  selectedText: {
-    color: BrandColors.primary,
-  },
+      backgroundColor: isLight ? BrandColors.background : colors.surface,
 
-  availabilityRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
+      borderRadius: 8,
 
-  availabilityText: {
-    flex: 1,
-    fontSize: 10,
-    color: BrandColors.muted,
-    textAlign: "left",
-  },
+      paddingHorizontal: 12,
+      paddingVertical: 7,
 
-  availabilityUrdu: {
-    flex: 1,
-    fontFamily: URDU_FONT,
-    fontSize: 11,
-    lineHeight: 26,
-    color: BrandColors.muted,
-    textAlign: "right",
-  },
+      marginTop: 10,
+    },
 
-  // INFORMATION FOOTER
+    referenceEnglish: {
+      fontSize: 12,
+      fontWeight: "500",
 
-  footerNote: {
-    textAlign: "center",
-    color: BrandColors.muted,
-    fontSize: 13,
-    paddingVertical: 16,
-  },
-});
+      color: colors.muted,
+    },
+
+    // ========================================
+    // SCROLLABLE CONTENT
+    // ========================================
+
+    scroll: {
+      flexGrow: 0,
+      flexShrink: 1,
+    },
+
+    scrollContent: {
+      paddingTop: 12,
+      paddingBottom: 4,
+    },
+
+    // ========================================
+    // OPTIONS AND SHARE ACTIONS
+    // ========================================
+
+    optionRow: {
+      flexDirection: "row",
+      alignItems: "center",
+
+      gap: 12,
+
+      minHeight: 52,
+
+      paddingVertical: 9,
+      paddingHorizontal: 4,
+
+      borderRadius: 9,
+    },
+
+    optionIcon: {
+      width: 36,
+      height: 36,
+
+      borderRadius: 9,
+
+      backgroundColor: isLight ? BrandColors.background : colors.surface,
+
+      alignItems: "center",
+      justifyContent: "center",
+    },
+
+    optionTitle: {
+      flex: 1,
+
+      fontSize: 14,
+      fontWeight: "500",
+      lineHeight: 21,
+
+      color: colors.text,
+    },
+
+    pressedRow: {
+      opacity: 0.7,
+    },
+
+    divider: {
+      height: 1,
+
+      backgroundColor: colors.divider,
+    },
+
+    // ========================================
+    // SOURCE SELECTION
+    // ========================================
+
+    selectionRow: {
+      flexDirection: "row",
+      alignItems: "center",
+
+      gap: 12,
+
+      minHeight: 48,
+
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+
+      marginBottom: 8,
+
+      borderRadius: 10,
+
+      borderWidth: 1,
+      borderColor: colors.border,
+
+      backgroundColor: colors.card,
+    },
+
+    selectedRow: {
+      backgroundColor: colors.selectedBackground,
+
+      borderColor: colors.selectedBorder,
+    },
+
+    disabledRow: {
+      opacity: 0.5,
+    },
+
+    // ========================================
+    // RADIO INDICATOR
+    // ========================================
+
+    selectionCircle: {
+      width: 19,
+      height: 19,
+
+      borderRadius: 10,
+
+      borderWidth: 1.5,
+
+      borderColor: isLight ? "#B4BDB6" : colors.muted,
+
+      backgroundColor: "transparent",
+
+      alignItems: "center",
+      justifyContent: "center",
+
+      flexShrink: 0,
+    },
+
+    selectionCircleActive: {
+      backgroundColor: colors.primary,
+
+      borderColor: colors.primary,
+    },
+
+    // ========================================
+    // SOURCE INFORMATION
+    // ========================================
+
+    selectionContent: {
+      flex: 1,
+      minWidth: 0,
+    },
+
+    sourceNameRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "flex-end",
+    },
+
+    selectionName: {
+      flex: 1,
+
+      fontFamily: URDU_FONT,
+
+      fontSize: 16,
+      lineHeight: 35,
+
+      color: colors.text,
+
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+
+    authorName: {
+      fontFamily: URDU_FONT,
+
+      fontSize: 13,
+      lineHeight: 29,
+
+      textAlign: "right",
+      writingDirection: "rtl",
+
+      color: colors.secondary,
+    },
+
+    selectedText: {
+      color: colors.primary,
+    },
+
+    defaultLabel: {
+      alignSelf: "flex-end",
+
+      fontSize: 10,
+      fontWeight: "600",
+
+      color: colors.primary,
+
+      marginTop: 2,
+      marginBottom: 4,
+    },
+
+    // ========================================
+    // SOURCE AVAILABILITY
+    // ========================================
+
+    availabilityRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+
+      gap: 8,
+    },
+
+    availabilityText: {
+      flex: 1,
+
+      fontSize: 10,
+      lineHeight: 16,
+
+      color: colors.muted,
+
+      textAlign: "left",
+    },
+
+    availabilityUrdu: {
+      flex: 1,
+
+      fontFamily: URDU_FONT,
+
+      fontSize: 11,
+      lineHeight: 26,
+
+      color: colors.muted,
+
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+
+    // ========================================
+    // ENGLISH TRANSLATION SECTION
+    // ========================================
+
+    languageHeader: {
+      marginTop: 8,
+      marginBottom: 10,
+
+      paddingTop: 12,
+
+      borderTopWidth: 1,
+
+      borderTopColor: colors.border,
+    },
+
+    languageTitle: {
+      fontSize: 12,
+      fontWeight: "600",
+
+      color: colors.muted,
+    },
+
+    englishSourceName: {
+      fontSize: 14,
+      lineHeight: 22,
+      fontWeight: "500",
+
+      color: colors.text,
+    },
+
+    // ========================================
+    // SET TO DEFAULT
+    // ========================================
+
+    resetButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+
+      gap: 8,
+
+      backgroundColor: isLight ? BrandColors.background : colors.surface,
+
+      borderWidth: 1,
+      borderColor: colors.border,
+
+      borderRadius: 9,
+
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+
+      marginTop: 10,
+    },
+
+    resetText: {
+      fontSize: 13,
+      fontWeight: "600",
+
+      color: colors.primary,
+    },
+
+    // ========================================
+    // EMPTY STATE
+    // ========================================
+
+    footerNote: {
+      textAlign: "center",
+
+      color: colors.muted,
+
+      fontSize: 13,
+      lineHeight: 20,
+
+      paddingVertical: 16,
+    },
+  });
+}
+
+// ==========================================
+// PRE-CREATED APPEARANCE STYLES
+// ==========================================
+
+const appearanceStyles = {
+  light: createAyahOptionsModalStyles("light"),
+
+  sepia: createAyahOptionsModalStyles("sepia"),
+
+  dark: createAyahOptionsModalStyles("dark"),
+};
+
+// ==========================================
+// GET MODAL STYLES
+// ==========================================
+
+export function getAyahOptionsModalStyles(
+  appearance: ReaderAppearance = DEFAULT_READER_APPEARANCE,
+) {
+  return appearanceStyles[appearance] ?? appearanceStyles.light;
+}
+
+// Preserve existing component compatibility.
+
+export const styles = appearanceStyles.light;

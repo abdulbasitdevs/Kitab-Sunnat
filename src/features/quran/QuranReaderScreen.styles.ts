@@ -1,172 +1,293 @@
 import { StyleSheet } from "react-native";
+
 import { BrandColors } from "../../constants/theme";
 
-export const styles = StyleSheet.create({
-  // MAIN SCREEN
+import {
+  DEFAULT_READER_APPEARANCE,
+  getReaderAppearanceColors,
+  type ReaderAppearance,
+} from "./readerAppearance";
 
-  safeArea: {
-    flex: 1,
-    backgroundColor: BrandColors.primary,
-  },
+// ==========================================
+// DYNAMIC QURAN READER STYLES
+// ==========================================
 
-  container: {
-    flex: 1,
-    backgroundColor: BrandColors.background,
-  },
+export function createQuranReaderStyles(
+  appearance: ReaderAppearance = DEFAULT_READER_APPEARANCE,
+) {
+  const colors = getReaderAppearanceColors(appearance);
 
-  header: {
-    backgroundColor: BrandColors.primary,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
+  const isLight = appearance === "light";
 
-  // QURAN READING LIST
+  return StyleSheet.create({
+    // ========================================
+    // MAIN SCREEN
+    // ========================================
 
-  list: {
-    flex: 1,
-  },
+    safeArea: {
+      flex: 1,
 
-  listContent: {
-    padding: 16,
-    paddingBottom: 30,
-  },
+      backgroundColor: colors.headerBackground,
+    },
 
-  // SURAH AND PARAH INFORMATION
+    container: {
+      flex: 1,
 
-  surahInfoCard: {
-    backgroundColor: BrandColors.primary,
-    borderRadius: 16,
-    padding: 24,
-    marginBottom: 20,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: BrandColors.gold,
-  },
+      backgroundColor: colors.background,
+    },
 
-  surahArabic: {
-    fontFamily: "AmiriQuran_400Regular",
-    fontSize: 36,
-    lineHeight: 65,
-    color: BrandColors.lightGold,
-    textAlign: "center",
-    writingDirection: "rtl",
-  },
+    header: {
+      backgroundColor: colors.headerBackground,
 
-  surahEnglish: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: BrandColors.white,
-    marginTop: 4,
-    textAlign: "center",
-  },
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+    },
 
-  surahMeaning: {
-    fontSize: 14,
-    color: BrandColors.lightGold,
-    marginTop: 6,
-    textAlign: "center",
-  },
+    // ========================================
+    // QURAN READING LIST
+    // ========================================
 
-  surahMeta: {
-    fontSize: 13,
-    color: BrandColors.white,
-    marginTop: 14,
-    textAlign: "center",
-  },
+    list: {
+      flex: 1,
+    },
 
-  parahRange: {
-    fontSize: 13,
-    color: BrandColors.lightGold,
-    textAlign: "center",
-    marginTop: 10,
-    lineHeight: 22,
-  },
+    listContent: {
+      padding: 16,
+      paddingBottom: 30,
+    },
 
-  // SURAH DIVIDER INSIDE PARAH
+    // ========================================
+    // SURAH AND PARAH INFORMATION
+    // ========================================
 
-  surahDivider: {
-    backgroundColor: BrandColors.lightGreen,
-    borderWidth: 1,
-    borderColor: BrandColors.border,
-    borderRadius: 12,
-    padding: 18,
-    marginBottom: 12,
-    marginTop: 8,
-    alignItems: "center",
-  },
+    surahInfoCard: {
+      backgroundColor: colors.headerBackground,
 
-  surahDividerArabic: {
-    fontFamily: "AmiriQuran_400Regular",
-    fontSize: 28,
-    lineHeight: 50,
-    color: BrandColors.primary,
-    textAlign: "center",
-    writingDirection: "rtl",
-  },
+      borderRadius: 16,
 
-  surahDividerEnglish: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: BrandColors.primary,
-    textAlign: "center",
-  },
+      padding: 24,
+      marginBottom: 20,
 
-  // LOADING AND ERROR STATES
+      alignItems: "center",
 
-  centerState: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 24,
-    gap: 12,
-  },
+      borderWidth: 1,
 
-  loadingText: {
-    fontSize: 14,
-    color: BrandColors.muted,
-    textAlign: "center",
-  },
+      borderColor: isLight ? BrandColors.gold : colors.headerAccent,
+    },
 
-  errorTitle: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: BrandColors.error,
-    textAlign: "center",
-  },
+    surahArabic: {
+      fontFamily: "AmiriQuran_400Regular",
 
-  errorText: {
-    fontSize: 14,
-    color: BrandColors.muted,
-    textAlign: "center",
-    lineHeight: 22,
-  },
+      fontSize: 36,
+      lineHeight: 65,
 
-  retryButton: {
-    backgroundColor: BrandColors.primary,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 10,
-    marginTop: 8,
-  },
+      color: colors.headerAccent,
 
-  retryButtonText: {
-    color: BrandColors.white,
-    fontSize: 14,
-    fontWeight: "600",
-  },
+      textAlign: "center",
+      writingDirection: "rtl",
+    },
 
-  // SOURCES AND CREDITS
+    surahEnglish: {
+      fontSize: 22,
+      fontWeight: "700",
 
-  sourceContainer: {
-    paddingVertical: 20,
-    paddingHorizontal: 10,
-    alignItems: "center",
-  },
+      color: colors.headerText,
 
-  sourceLink: {
-    fontSize: 12,
-    color: BrandColors.primary,
-    textDecorationLine: "underline",
-    marginTop: 6,
-  },
-});
+      marginTop: 4,
+
+      textAlign: "center",
+    },
+
+    surahMeaning: {
+      fontSize: 14,
+
+      color: colors.headerAccent,
+
+      marginTop: 6,
+
+      textAlign: "center",
+    },
+
+    surahMeta: {
+      fontSize: 13,
+
+      color: colors.headerText,
+
+      marginTop: 14,
+
+      textAlign: "center",
+    },
+
+    parahRange: {
+      fontSize: 13,
+
+      color: colors.headerAccent,
+
+      textAlign: "center",
+
+      marginTop: 10,
+
+      lineHeight: 22,
+    },
+
+    // ========================================
+    // SURAH DIVIDER INSIDE PARAH
+    // ========================================
+
+    surahDivider: {
+      backgroundColor: isLight ? BrandColors.lightGreen : colors.surface,
+
+      borderWidth: 1,
+
+      borderColor: colors.border,
+
+      borderRadius: 12,
+
+      padding: 18,
+
+      marginBottom: 12,
+      marginTop: 8,
+
+      alignItems: "center",
+    },
+
+    surahDividerArabic: {
+      fontFamily: "AmiriQuran_400Regular",
+
+      fontSize: 28,
+      lineHeight: 50,
+
+      color: colors.primary,
+
+      textAlign: "center",
+      writingDirection: "rtl",
+    },
+
+    surahDividerEnglish: {
+      fontSize: 15,
+      fontWeight: "600",
+
+      color: colors.primary,
+
+      textAlign: "center",
+    },
+
+    // ========================================
+    // LOADING AND ERROR STATES
+    // ========================================
+
+    centerState: {
+      flex: 1,
+
+      alignItems: "center",
+      justifyContent: "center",
+
+      padding: 24,
+
+      gap: 12,
+    },
+
+    loadingText: {
+      fontSize: 14,
+
+      color: colors.muted,
+
+      textAlign: "center",
+    },
+
+    errorTitle: {
+      fontSize: 20,
+      fontWeight: "700",
+
+      color: isLight ? BrandColors.error : colors.error,
+
+      textAlign: "center",
+    },
+
+    errorText: {
+      fontSize: 14,
+
+      color: colors.muted,
+
+      textAlign: "center",
+
+      lineHeight: 22,
+    },
+
+    // ========================================
+    // RETRY BUTTON
+    // ========================================
+
+    retryButton: {
+      backgroundColor: isLight ? BrandColors.primary : colors.badgeBackground,
+
+      paddingHorizontal: 24,
+      paddingVertical: 12,
+
+      borderRadius: 10,
+
+      marginTop: 8,
+    },
+
+    retryButtonText: {
+      color: isLight ? BrandColors.white : colors.badgeText,
+
+      fontSize: 14,
+      fontWeight: "600",
+    },
+
+    // ========================================
+    // SOURCES AND CREDITS
+    // ========================================
+
+    sourceContainer: {
+      paddingVertical: 20,
+      paddingHorizontal: 10,
+
+      alignItems: "center",
+    },
+
+    sourceLink: {
+      fontSize: 12,
+
+      color: colors.primary,
+
+      textDecorationLine: "underline",
+
+      marginTop: 6,
+    },
+  });
+}
+
+// ==========================================
+// PRE-CREATED APPEARANCE STYLES
+// ==========================================
+
+// Create each stylesheet only once.
+// Reuse styles whenever appearance changes.
+
+const appearanceStyles = {
+  light: createQuranReaderStyles("light"),
+
+  sepia: createQuranReaderStyles("sepia"),
+
+  dark: createQuranReaderStyles("dark"),
+};
+
+// ==========================================
+// GET QURAN READER STYLES
+// ==========================================
+
+export function getQuranReaderStyles(
+  appearance: ReaderAppearance = DEFAULT_READER_APPEARANCE,
+) {
+  return appearanceStyles[appearance] ?? appearanceStyles.light;
+}
+
+// ==========================================
+// DEFAULT LIGHT STYLES
+// ==========================================
+
+// Preserve compatibility with existing imports.
+
+export const styles = appearanceStyles.light;

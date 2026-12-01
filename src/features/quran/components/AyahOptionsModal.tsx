@@ -1,17 +1,29 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useState } from "react";
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
 
-import { BrandColors } from "../../../constants/theme";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+
 import { useQuranSession } from "../QuranSessionContext";
-import { styles } from "./AyahOptionsModal.styles";
+
+import {
+  DEFAULT_ENGLISH_TRANSLATION_ID,
+  DEFAULT_TAFSEER_ID,
+  DEFAULT_TRANSLATION_ID,
+} from "../readerSources";
+
+import {
+  DEFAULT_READER_APPEARANCE,
+  getReaderAppearanceColors,
+  type ReaderAppearance,
+} from "../readerAppearance";
+
+import type { AyahOptionsMode } from "./AyahCard";
+
+import { getAyahOptionsModalStyles } from "./AyahOptionsModal.styles";
+
+// ==========================================
+// TYPES
+// ==========================================
 
 export type ReaderSourceOption = {
   id: string;
@@ -19,11 +31,18 @@ export type ReaderSourceOption = {
   author?: string;
   available: boolean;
 };
-type ModalPage = "options" | "translation" | "tafseer";
+
+export type AyahShareAction = "copy" | "whatsapp" | "facebook" | "share";
+
+type ModalPage = "options" | AyahOptionsMode;
+
+type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
 type AyahOptionsModalProps = {
   visible: boolean;
+  appearance?: ReaderAppearance;
   scope?: "ayah" | "global";
+  mode?: AyahOptionsMode;
   ayahReference?: string;
 
   translations: ReaderSourceOption[];
@@ -34,79 +53,402 @@ type AyahOptionsModalProps = {
   onClose: () => void;
   onSelectTranslation: (id: string) => void;
   onSelectTafseer: (id: string) => void;
-  onReset: () => void;
+
+  onResetTranslation?: () => void;
+  onResetTafseer?: () => void;
+  onSelectEnglish?: () => void;
+
+  onAction?: (action: AyahShareAction) => void | Promise<void>;
 };
+
+// ==========================================
+// SOURCE ORDERING
+// ==========================================
+
+function sortSources(
+  sources: readonly ReaderSourceOption[],
+  defaultId: string,
+): ReaderSourceOption[] {
+  return [...sources].sort((a, b) => {
+    if (a.id === b.id) return 0;
+    if (a.id === defaultId) return -1;
+    if (b.id === defaultId) return 1;
+
+    return 0;
+  });
+}
+
+// ==========================================
+// MODAL COMPONENT
+// ==========================================
 
 export default function AyahOptionsModal({
   visible,
+  appearance = DEFAULT_READER_APPEARANCE,
   scope = "ayah",
+  mode,
+  ayahReference,
   translations,
   selectedTranslationId,
   selectedTafseerId,
   onClose,
   onSelectTranslation,
   onSelectTafseer,
-  onReset,
+  onResetTranslation,
+  onResetTafseer,
+  onSelectEnglish,
+  onAction,
 }: AyahOptionsModalProps) {
+  const colors = getReaderAppearanceColors(appearance);
+
+  const styles = getAyahOptionsModalStyles(appearance);
+
+  const selectedCheckColor =
+    appearance === "dark" ? colors.background : "#FFFFFF";
+
+  // ========================================
+  // QURAN SESSION
+  // ========================================
+
   const {
     translationLanguage,
     translationLanguages,
-    setTranslationLanguage,
-    tafseerVisible,
+    englishTranslationSources,
+    setTranslation,
     tafseerSources,
-    hideTafseer,
   } = useQuranSession();
-  const [page, setPage] = useState<ModalPage>("options");
+
+  const [page, setPage] = useState<ModalPage>(mode ?? "options");
 
   const isGlobal = scope === "global";
 
-  useEffect(() => {
-    if (!visible) {
-      setPage("options");
-    }
-  }, [visible]);
+  // ========================================
+  // POPUP PAGE CONTROL
+  // ========================================
 
-  const handleBack = () => {
-    if (page !== "options") {
-      setPage("options");
-    } else {
-      onClose();
+  useEffect(() => {
+    if (visible) {
+      setPage(mode ?? "options");
     }
-  };
+  }, [visible, mode]);
 
   const handleClose = () => {
-    setPage("options");
     onClose();
   };
+
+  const handleBack = () => {
+    if (!mode && page !== "options") {
+      setPage("options");
+      return;
+    }
+
+    handleClose();
+  };
+
+  // ========================================
+  // ENGLISH SOURCE AVAILABILITY
+  // ========================================
+
+  const englishSource = englishTranslationSources.find(
+    (source) => source.id === DEFAULT_ENGLISH_TRANSLATION_ID,
+  );
+
+  const englishAvailable = englishSource?.available === true;
+
+  const englishSelected =
+    englishAvailable &&
+    translationLanguage === "en" &&
+    selectedTranslationId === DEFAULT_ENGLISH_TRANSLATION_ID;
+
+  // ========================================
+  // URDU SOURCE AVAILABILITY
+  // ========================================
+
+  const urduAvailable = translationLanguages.some(
+    (language) => language.id === "ur" && language.available,
+  );
+
+  const orderedTranslations = sortSources(translations, DEFAULT_TRANSLATION_ID);
+
+  const orderedTafseers = sortSources(tafseerSources, DEFAULT_TAFSEER_ID);
+
+  const selectionItems =
+    page === "translation" ? orderedTranslations : orderedTafseers;
+
+  const defaultSourceId =
+    page === "translation" ? DEFAULT_TRANSLATION_ID : DEFAULT_TAFSEER_ID;
+
+  const defaultSourceAvailable = selectionItems.some(
+    (source) => source.id === defaultSourceId && source.available,
+  );
+
+  const resetDisabled =
+    !defaultSourceAvailable || (page === "translation" && !urduAvailable);
+
+  // ========================================
+  // SELECT TRANSLATION OR TAFSEER
+  // ========================================
 
   const handleSelection = (item: ReaderSourceOption) => {
     if (!item.available) return;
 
     if (page === "translation") {
       onSelectTranslation(item.id);
-    } else if (page === "tafseer") {
+      return;
+    }
+
+    if (page === "tafseer") {
       onSelectTafseer(item.id);
     }
   };
 
-  const handleReset = () => {
-    onReset();
+  // ========================================
+  // SELECT ENGLISH INTERNATIONAL
+  // ========================================
+
+  const handleSelectEnglish = () => {
+    if (!englishAvailable) return;
+
+    if (onSelectEnglish) {
+      onSelectEnglish();
+      return;
+    }
+
+    if (setTranslation(DEFAULT_ENGLISH_TRANSLATION_ID)) {
+      handleClose();
+    }
   };
 
-  // Keep headings on the source selection pages only.
-  const title =
-    page === "translation" ? "Select Translation" : "Select Tafseer";
-  const urduTitle =
-    page === "translation" ? "ترجمہ منتخب کریں" : "تفسیر منتخب کریں";
+  // ========================================
+  // INDEPENDENT DEFAULT RESET
+  // ========================================
 
-  const selectionItems = page === "translation" ? translations : tafseerSources;
+  const handleSetDefault = () => {
+    if (resetDisabled) return;
 
-  const selectedId =
-    page === "translation"
-      ? selectedTranslationId
-      : tafseerVisible
-        ? selectedTafseerId
-        : null;
+    if (page === "translation") {
+      if (onResetTranslation) {
+        onResetTranslation();
+      } else {
+        onSelectTranslation(DEFAULT_TRANSLATION_ID);
+      }
+
+      return;
+    }
+
+    if (page === "tafseer") {
+      if (onResetTafseer) {
+        onResetTafseer();
+      } else {
+        onSelectTafseer(DEFAULT_TAFSEER_ID);
+      }
+    }
+  };
+
+  // ========================================
+  // SHARE ACTIONS
+  // ========================================
+
+  const handleAction = (action: AyahShareAction) => {
+    if (!onAction) return;
+
+    void onAction(action);
+  };
+
+  // ========================================
+  // POPUP TITLES
+  // ========================================
+
+  const titles: Record<ModalPage, { english: string; urdu: string }> = {
+    options: {
+      english: "Reader Settings",
+      urdu: "ترتیبات",
+    },
+
+    translation: {
+      english: "Select Translation",
+      urdu: "ترجمہ منتخب کریں",
+    },
+
+    tafseer: {
+      english: "Select Tafseer",
+      urdu: "تفسیر منتخب کریں",
+    },
+
+    actions: {
+      english: "Ayah Options",
+      urdu: "آیت کے اختیارات",
+    },
+  };
+
+  // ========================================
+  // REUSABLE ACTION ROW
+  // ========================================
+
+  const renderAction = (
+    title: string,
+    icon: IconName,
+    onPress: () => void,
+    color: string = colors.primary,
+    disabled = false,
+  ) => (
+    <Pressable
+      disabled={disabled}
+      style={({ pressed }) => [
+        styles.optionRow,
+        pressed && styles.pressedRow,
+        disabled && styles.disabledRow,
+      ]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled }}
+    >
+      <View style={styles.optionIcon}>
+        <Ionicons name={icon} size={23} color={color} />
+      </View>
+
+      <Text style={styles.optionTitle}>{title}</Text>
+
+      <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+    </Pressable>
+  );
+
+  // ========================================
+  // SOURCE SELECTION ROW
+  // ========================================
+
+  const renderSource = (item: ReaderSourceOption) => {
+    const isTafseer = page === "tafseer";
+
+    const isSelected =
+      item.available &&
+      (isTafseer
+        ? selectedTafseerId === item.id
+        : translationLanguage === "ur" && selectedTranslationId === item.id);
+
+    const isDefault = item.id === defaultSourceId;
+
+    return (
+      <Pressable
+        key={item.id}
+        disabled={!item.available}
+        onPress={() => handleSelection(item)}
+        style={({ pressed }) => [
+          styles.selectionRow,
+          isSelected && styles.selectedRow,
+          !item.available && styles.disabledRow,
+          pressed && styles.pressedRow,
+        ]}
+        accessibilityRole="radio"
+        accessibilityLabel={
+          item.author ? `${item.name} — ${item.author}` : item.name
+        }
+        accessibilityState={{
+          checked: isSelected,
+          disabled: !item.available,
+        }}
+      >
+        <View
+          style={[
+            styles.selectionCircle,
+            isSelected && styles.selectionCircleActive,
+          ]}
+        >
+          {isSelected && (
+            <Ionicons name="checkmark" size={13} color={selectedCheckColor} />
+          )}
+        </View>
+
+        <View style={styles.selectionContent}>
+          <View style={styles.sourceNameRow}>
+            <Text
+              style={[styles.selectionName, isSelected && styles.selectedText]}
+            >
+              {item.name}
+            </Text>
+          </View>
+
+          {isTafseer && item.author && (
+            <Text style={styles.authorName}>{item.author}</Text>
+          )}
+
+          {isDefault && <Text style={styles.defaultLabel}>Default</Text>}
+
+          {!item.available && (
+            <View style={styles.availabilityRow}>
+              <Text style={styles.availabilityText}>Not available yet</Text>
+
+              <Text style={styles.availabilityUrdu}>ابھی دستیاب نہیں</Text>
+            </View>
+          )}
+        </View>
+      </Pressable>
+    );
+  };
+
+  // ========================================
+  // ENGLISH INTERNATIONAL ROW
+  // ========================================
+
+  const renderEnglishTranslation = () => (
+    <Pressable
+      disabled={!englishAvailable}
+      onPress={handleSelectEnglish}
+      accessibilityRole="radio"
+      accessibilityLabel="English International"
+      accessibilityState={{
+        checked: englishSelected,
+        disabled: !englishAvailable,
+      }}
+      style={({ pressed }) => [
+        styles.selectionRow,
+        englishSelected && styles.selectedRow,
+        !englishAvailable && styles.disabledRow,
+        pressed && styles.pressedRow,
+      ]}
+    >
+      <View
+        style={[
+          styles.selectionCircle,
+          englishSelected && styles.selectionCircleActive,
+        ]}
+      >
+        {englishSelected && (
+          <Ionicons name="checkmark" size={13} color={selectedCheckColor} />
+        )}
+      </View>
+
+      <View style={styles.selectionContent}>
+        <Text
+          style={[
+            styles.englishSourceName,
+            {
+              textAlign: "right",
+              writingDirection: "ltr",
+              lineHeight: 35,
+              fontSize: 16,
+            },
+            englishSelected && styles.selectedText,
+          ]}
+        >
+          {englishSource?.name ?? "English International"}
+        </Text>
+
+        {!englishAvailable && (
+          <View style={styles.availabilityRow}>
+            <Text style={styles.availabilityText}>Not available yet</Text>
+
+            <Text style={styles.availabilityUrdu}>ابھی دستیاب نہیں</Text>
+          </View>
+        )}
+      </View>
+    </Pressable>
+  );
+
+  // ========================================
+  // MODAL UI
+  // ========================================
 
   return (
     <Modal
@@ -123,18 +465,13 @@ export default function AyahOptionsModal({
           accessible={false}
         />
 
-        <View
-          style={[styles.sheet, compactStyles.sheet]}
-          accessibilityViewIsModal
-        >
-          <View style={[styles.handle, compactStyles.handle]} />
+        <View style={styles.sheet} accessibilityViewIsModal>
+          <View style={styles.handle} />
 
           {/* MODAL HEADER */}
 
-          <View
-            style={[styles.header, page === "options" && compactStyles.header]}
-          >
-            {page !== "options" ? (
+          <View style={styles.header}>
+            {!mode && page !== "options" && (
               <Pressable
                 style={styles.backButton}
                 onPress={handleBack}
@@ -143,18 +480,17 @@ export default function AyahOptionsModal({
               >
                 <Ionicons
                   name="arrow-back-outline"
-                  size={22}
-                  color={BrandColors.primary}
+                  size={21}
+                  color={colors.primary}
                 />
               </Pressable>
-            ) : null}
-
-            {page !== "options" && (
-              <View style={styles.headerTitles}>
-                <Text style={styles.title}>{title}</Text>
-                <Text style={styles.urduTitle}>{urduTitle}</Text>
-              </View>
             )}
+
+            <View style={styles.headerTitles}>
+              <Text style={styles.title}>{titles[page].english}</Text>
+
+              <Text style={styles.urduTitle}>{titles[page].urdu}</Text>
+            </View>
 
             <Pressable
               style={styles.closeButton}
@@ -162,296 +498,108 @@ export default function AyahOptionsModal({
               accessibilityRole="button"
               accessibilityLabel="Close options"
             >
-              <Ionicons
-                name="close-outline"
-                size={24}
-                color={BrandColors.primary}
-              />
+              <Ionicons name="close-outline" size={23} color={colors.primary} />
             </Pressable>
           </View>
 
+          {/* AYAH REFERENCE */}
+
+          {!isGlobal && ayahReference && (
+            <View style={styles.referenceCard}>
+              <Text style={styles.referenceEnglish}>
+                Ayah · {ayahReference}
+              </Text>
+            </View>
+          )}
+
           <ScrollView
+            style={styles.scroll}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollContent}
           >
-            {page === "options" ? (
+            {/* TRANSLATION AND TAFSEER SOURCES */}
+
+            {(page === "translation" || page === "tafseer") && (
               <>
-                {/* TRANSLATION LANGUAGE */}
-                <View style={languageStyles.container}>
-                  <View style={languageStyles.buttons}>
-                    {[...translationLanguages]
-                      .sort((a, b) =>
-                        a.id === b.id ? 0 : a.id === "en" ? -1 : 1,
-                      )
-                      .map((language) => {
-                        const selected =
-                          language.available &&
-                          translationLanguage === language.id;
-                        const disabled = !language.available;
-                        return (
-                          <Pressable
-                            key={language.id}
-                            disabled={disabled}
-                            onPress={() => {
-                              const success = setTranslationLanguage(
-                                language.id,
-                              );
-                              if (success && language.id === "en") {
-                                handleClose();
-                              }
-                            }}
-                            accessibilityRole="radio"
-                            accessibilityLabel={language.name}
-                            accessibilityState={{ checked: selected, disabled }}
-                            style={[
-                              languageStyles.button,
-                              selected && languageStyles.selected,
-                              disabled && languageStyles.disabled,
-                            ]}
-                          >
-                            <Text
-                              style={[
-                                languageStyles.label,
-                                selected && languageStyles.selectedLabel,
-                              ]}
-                            >
-                              {language.id === "ur" ? "Urdu · اردو" : "English"}
-                            </Text>
-                            {disabled && (
-                              <Text style={languageStyles.note}>
-                                Not available yet
-                              </Text>
-                            )}
-                          </Pressable>
-                        );
-                      })}
-                  </View>
-                </View>
-                <View style={styles.divider} />
-
-                {/* TRANSLATION OPTION — Urdu scholar selection only */}
-                {translationLanguage === "ur" && (
-                  <>
-                    <Pressable
-                      style={({ pressed }) => [
-                        styles.optionRow,
-                        pressed && styles.pressedRow,
-                      ]}
-                      onPress={() => setPage("translation")}
-                      accessibilityRole="button"
-                      accessibilityLabel={
-                        isGlobal ? "Default Translation" : "Change Translation"
-                      }
-                    >
-                      <View style={[styles.optionIcon, styles.translationIcon]}>
-                        <Ionicons
-                          name="language-outline"
-                          size={25}
-                          color={BrandColors.primary}
-                        />
-                      </View>
-
-                      <View style={styles.optionContent}>
-                        <Text style={styles.optionTitle}>
-                          {isGlobal
-                            ? "Default Translation"
-                            : "Change Translation"}
-                        </Text>
-
-                        <Text style={styles.optionUrdu}>
-                          {isGlobal ? "بنیادی ترجمہ" : "ترجمہ تبدیل کریں"}
-                        </Text>
-                      </View>
-
-                      <Ionicons
-                        name="chevron-forward"
-                        size={17}
-                        color={BrandColors.muted}
-                      />
-                    </Pressable>
-
-                    <View style={styles.divider} />
-                  </>
-                )}
-
-                {/* TAFSEER OPTION */}
-
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.optionRow,
-                    pressed && styles.pressedRow,
-                  ]}
-                  onPress={() => setPage("tafseer")}
-                  accessibilityRole="button"
-                  accessibilityLabel="Select Tafseer"
-                >
-                  <View style={[styles.optionIcon, styles.tafseerIcon]}>
-                    <Ionicons name="book-outline" size={25} color="#967523" />
-                  </View>
-
-                  <View style={styles.optionContent}>
-                    <Text style={styles.optionTitle}>Select Tafseer</Text>
-
-                    <Text style={styles.optionUrdu}>تفسیر منتخب کریں</Text>
-                  </View>
-
-                  <Ionicons
-                    name="chevron-forward"
-                    size={17}
-                    color={BrandColors.muted}
-                  />
-                </Pressable>
-
-                <View style={styles.divider} />
-
-                {tafseerVisible && (
-                  <>
-                    <Pressable
-                      style={({ pressed }) => [
-                        styles.optionRow,
-                        pressed && styles.pressedRow,
-                      ]}
-                      onPress={() => {
-                        hideTafseer();
-                        handleClose();
-                      }}
-                      accessibilityRole="button"
-                      accessibilityLabel="Hide Tafseer"
-                    >
-                      <View style={[styles.optionIcon, styles.tafseerIcon]}>
-                        <Ionicons
-                          name="eye-off-outline"
-                          size={25}
-                          color="#967523"
-                        />
-                      </View>
-                      <View style={styles.optionContent}>
-                        <Text style={styles.optionTitle}>Hide Tafseer</Text>
-                        <Text style={styles.optionUrdu}>تفسیر چھپائیں</Text>
-                      </View>
-                      <Ionicons
-                        name="chevron-forward"
-                        size={17}
-                        color={BrandColors.muted}
-                      />
-                    </Pressable>
-                    <View style={styles.divider} />
-                  </>
-                )}
-
-                {/* RESET TO DEFAULT */}
-
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.optionRow,
-                    pressed && styles.pressedRow,
-                  ]}
-                  onPress={handleReset}
-                  accessibilityRole="button"
-                  accessibilityLabel="Reset to Default"
-                >
-                  <View style={[styles.optionIcon, styles.resetIcon]}>
-                    <Ionicons
-                      name="refresh-outline"
-                      size={24}
-                      color={BrandColors.muted}
-                    />
-                  </View>
-
-                  <View style={styles.optionContent}>
-                    <Text style={styles.optionTitle}>Reset to Default</Text>
-
-                    <Text style={styles.optionUrdu}>اصل ترتیبات بحال کریں</Text>
-                  </View>
-
-                  <Ionicons
-                    name="chevron-forward"
-                    size={17}
-                    color={BrandColors.muted}
-                  />
-                </Pressable>
-              </>
-            ) : (
-              <>
-                {/* TRANSLATION OR TAFSEER LIST */}
-
-                {selectionItems.map((item) => {
-                  const isSelected = item.id === selectedId && item.available;
-                  const isTafseer = page === "tafseer";
-
-                  return (
-                    <Pressable
-                      key={item.id}
-                      disabled={!item.available}
-                      onPress={() => handleSelection(item)}
-                      style={[
-                        styles.selectionRow,
-                        !item.available && styles.disabledRow,
-                        isSelected && styles.selectedRow,
-                      ]}
-                      accessibilityRole="radio"
-                      accessibilityLabel={
-                        item.author
-                          ? `${item.name} — ${item.author}`
-                          : item.name
-                      }
-                      accessibilityState={{
-                        checked: isSelected,
-                        disabled: !item.available,
-                      }}
-                    >
-                      {/* SELECTION CIRCLE */}
-
-                      <View
-                        style={[
-                          styles.selectionCircle,
-                          isSelected && styles.selectionCircleActive,
-                        ]}
-                      />
-
-                      <View style={styles.selectionContent}>
-                        {/* BOOK AND AUTHOR NAMES */}
-
-                        <View style={styles.sourceNameRow}>
-                          <Text
-                            style={[
-                              styles.selectionName,
-                              isTafseer
-                                ? styles.tafseerBookName
-                                : styles.translatorName,
-                              isSelected && styles.selectedText,
-                            ]}
-                          >
-                            {item.name}
-                          </Text>
-
-                          {isTafseer && item.author && (
-                            <Text style={styles.authorName}>{item.author}</Text>
-                          )}
-                        </View>
-
-                        {/* SOURCE AVAILABILITY */}
-
-                        {!item.available && (
-                          <View style={styles.availabilityRow}>
-                            <Text style={styles.availabilityText}>
-                              Not available yet
-                            </Text>
-
-                            <Text style={styles.availabilityUrdu}>
-                              ابھی دستیاب نہیں
-                            </Text>
-                          </View>
-                        )}
-                      </View>
-                    </Pressable>
-                  );
-                })}
+                {selectionItems.map(renderSource)}
 
                 {selectionItems.length === 0 && (
                   <Text style={styles.footerNote}>
                     No sources are available yet.
                   </Text>
+                )}
+
+                {/* ENGLISH INTERNATIONAL */}
+
+                {page === "translation" && renderEnglishTranslation()}
+
+                {/* SET TO DEFAULT */}
+
+                <Pressable
+                  disabled={resetDisabled}
+                  onPress={handleSetDefault}
+                  accessibilityRole="button"
+                  accessibilityLabel="Set to Default"
+                  accessibilityState={{
+                    disabled: resetDisabled,
+                  }}
+                  style={({ pressed }) => [
+                    styles.resetButton,
+                    pressed && styles.pressedRow,
+                    resetDisabled && styles.disabledRow,
+                  ]}
+                >
+                  <Ionicons
+                    name="refresh-outline"
+                    size={19}
+                    color={colors.primary}
+                  />
+
+                  <Text style={styles.resetText}>Set to Default</Text>
+                </Pressable>
+              </>
+            )}
+
+            {/* COPY AND SHARE ACTIONS */}
+
+            {page === "actions" && (
+              <>
+                {renderAction(
+                  "Copy Ayah & Translation",
+                  "copy-outline",
+                  () => handleAction("copy"),
+                  colors.primary,
+                  !onAction,
+                )}
+
+                <View style={styles.divider} />
+
+                {renderAction(
+                  "Share on WhatsApp",
+                  "logo-whatsapp",
+                  () => handleAction("whatsapp"),
+                  appearance === "dark" ? "#70D9A2" : "#168A50",
+                  !onAction,
+                )}
+
+                <View style={styles.divider} />
+
+                {renderAction(
+                  "Share on Facebook",
+                  "logo-facebook",
+                  () => handleAction("facebook"),
+                  appearance === "dark" ? "#83B6FF" : "#1877F2",
+                  !onAction,
+                )}
+
+                <View style={styles.divider} />
+
+                {renderAction(
+                  "More sharing options",
+                  "share-social-outline",
+                  () => handleAction("share"),
+                  colors.primary,
+                  !onAction,
                 )}
               </>
             )}
@@ -461,43 +609,3 @@ export default function AyahOptionsModal({
     </Modal>
   );
 }
-
-const languageStyles = StyleSheet.create({
-  container: { paddingTop: 0, paddingBottom: 12, paddingHorizontal: 8 },
-  buttons: { flexDirection: "row", gap: 10 },
-  button: {
-    flex: 1,
-    minHeight: 52,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: BrandColors.border,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: BrandColors.white,
-  },
-  selected: {
-    backgroundColor: BrandColors.lightGreen,
-    borderColor: BrandColors.primary,
-  },
-  disabled: { opacity: 0.55 },
-  label: { color: BrandColors.primary, fontSize: 15, fontWeight: "600" },
-  selectedLabel: { color: BrandColors.primary },
-  note: { color: BrandColors.muted, fontSize: 11, marginTop: 4 },
-});
-
-const compactStyles = StyleSheet.create({
-  sheet: {
-    marginBottom: 16,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-  },
-  handle: {
-    marginBottom: 6,
-  },
-  header: {
-    justifyContent: "flex-end",
-    paddingBottom: 4,
-    borderBottomWidth: 0,
-  },
-});

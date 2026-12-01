@@ -1,20 +1,21 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
+  Platform,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+
 import { SafeAreaView } from "react-native-safe-area-context";
-import {
-  getTafseerByAyah,
-  type TafseerNote,
-} from "../../database/repositories/tafseerRepository";
 
 import AppHeader from "../../components/AppHeader";
-import { BrandColors } from "../../constants/theme";
+
 import parahData from "../../data/quran/parahs.json";
 
 import {
@@ -32,14 +33,49 @@ import {
   type QuranSurah,
 } from "../../database/repositories/quranRepository";
 
-import AyahCard from "./components/AyahCard";
-import AyahOptionsModal from "./components/AyahOptionsModal";
+import {
+  getTafseerByAyah,
+  type TafseerNote,
+} from "../../database/repositories/tafseerRepository";
+
+import AyahCard, { type AyahOptionsMode } from "./components/AyahCard";
+
+import AyahOptionsModal, {
+  type AyahShareAction,
+} from "./components/AyahOptionsModal";
+
 import BismillahCard from "./components/BismillahCard";
+
+import ReaderAppearanceModal from "./components/ReaderAppearanceModal";
+
 import { useQuranSession } from "./QuranSessionContext";
 
-import { type TranslationLanguage } from "./readerSources";
+import {
+  DEFAULT_TRANSLATION_ID,
+  DEFAULT_ENGLISH_TRANSLATION_ID,
+  type TranslationLanguage,
+} from "./readerSources";
 
-import { styles } from "./QuranReaderScreen.styles";
+import {
+  DEFAULT_READER_APPEARANCE,
+  getReaderAppearanceColors,
+  type ReaderAppearance,
+} from "./readerAppearance";
+
+import {
+  copyAyah,
+  openFacebook,
+  prepareAyahForFacebook,
+  shareAyah,
+  shareAyahOnWhatsApp,
+  type AyahSharingContent,
+} from "./ayahSharing";
+
+import { getQuranReaderStyles } from "./QuranReaderScreen.styles";
+
+// ==========================================
+// READER TYPES
+// ==========================================
 
 type ReaderContent = {
   surah: QuranSurah | null;
@@ -58,18 +94,41 @@ type ReaderTranslationState = {
   error: string;
 };
 
-type ReaderOptionsState =
-  | { scope: "global" }
-  | { scope: "ayah"; ayah: QuranAyah }
-  | null;
+type ReaderOptionsState = {
+  ayah: QuranAyah;
+  mode: AyahOptionsMode;
+} | null;
 
-// Al-Fatiha already contains Bismillah as Ayah 1. At-Tawbah has no opening Bismillah.
+type TafseerResult = {
+  sourceId: string;
+  notes: TafseerNote[];
+  error: string;
+};
+
+// ==========================================
+// USER FEEDBACK
+// ==========================================
+
+function showMessage(title: string, message: string): void {
+  if (Platform.OS === "web" && typeof window !== "undefined") {
+    window.alert(`${title}\n\n${message}`);
+    return;
+  }
+
+  Alert.alert(title, message);
+}
+
+// ==========================================
+// OPENING BISMILLAH
+// ==========================================
+
 function hasOpeningBismillah(ayah: QuranAyah): boolean {
   return ayah.ayah_number === 1 && ayah.surah_id !== 1 && ayah.surah_id !== 9;
 }
 
-// Comparison only: tolerate Arabic diacritics and the alef-wasla spelling.
-// Never normalize or rewrite the displayed Quran text itself.
+// Comparison only.
+// Never rewrite original Quran text.
+
 function normalizeOpeningWord(word: string): string {
   return word
     .normalize("NFC")
@@ -77,22 +136,26 @@ function normalizeOpeningWord(word: string): string {
     .replace(/\u0671/g, "\u0627");
 }
 
-// Some Tanzil first-Ayah records include the unnumbered opening Bismillah.
-// Separate it only at a known Surah opening, using complete matching words.
-// Keep the original record intact and never remove an entire Ayah.
 function withoutOpeningBismillah(
   ayah: QuranAyah,
   bismillah: string,
 ): QuranAyah {
-  if (!hasOpeningBismillah(ayah)) return ayah;
+  if (!hasOpeningBismillah(ayah)) {
+    return ayah;
+  }
 
   const openingWords = bismillah.trim().split(/\s+/u);
+
   const text = ayah.text_arabic.trimStart();
+
   const prefix = text.match(/^(\S+\s+){4}/u)?.[0];
 
-  if (openingWords.length !== 4 || !prefix) return ayah;
+  if (openingWords.length !== 4 || !prefix) {
+    return ayah;
+  }
 
   const prefixWords = prefix.trim().split(/\s+/u);
+
   const matches = openingWords.every(
     (word, index) =>
       normalizeOpeningWord(word) === normalizeOpeningWord(prefixWords[index]),
@@ -101,10 +164,20 @@ function withoutOpeningBismillah(
   if (!matches) return ayah;
 
   const remainingText = text.slice(prefix.length);
-  if (!remainingText.trim()) return ayah;
 
-  return { ...ayah, text_arabic: remainingText };
+  if (!remainingText.trim()) {
+    return ayah;
+  }
+
+  return {
+    ...ayah,
+    text_arabic: remainingText,
+  };
 }
+
+// ==========================================
+// QURAN READER
+// ==========================================
 
 export default function QuranReaderScreen() {
   const router = useRouter();
@@ -115,30 +188,71 @@ export default function QuranReaderScreen() {
   }>();
 
   const isJuzMode = juzId !== undefined;
+
   const selectedId = Number(isJuzMode ? juzId : surahId);
+
+  // ========================================
+  // LOCAL READING APPEARANCE
+  // ========================================
+
+  // Appearance belongs only to the
+  // currently opened Surah or Parah.
+  //
+  // No AsyncStorage.
+  // No Quran session preference changes.
+
+  const [appearance, setAppearance] = useState<ReaderAppearance>(
+    DEFAULT_READER_APPEARANCE,
+  );
+
+  const [appearanceModalVisible, setAppearanceModalVisible] = useState(false);
+
+  const colors = getReaderAppearanceColors(appearance);
+
+  const styles = getQuranReaderStyles(appearance);
+
+  // ========================================
+  // QURAN CONTENT STATE
+  // ========================================
 
   const [content, setContent] = useState<ReaderContent | null>(null);
 
   const [loading, setLoading] = useState(true);
+
   const [error, setError] = useState("");
+
   const [retryCount, setRetryCount] = useState(0);
 
-  // Shared Quran reading session preferences.
+  // ========================================
+  // SHARED QURAN SESSION
+  // ========================================
 
   const {
     translationLanguage,
     translationId,
     translationSources,
+
+    urduTranslationSources,
+    englishTranslationSources,
+
     sourcesLoading,
     sourcesError,
     reloadSources,
+
     tafseerId,
     tafseerSources,
     tafseerVisible,
+
     setTranslation,
     setTafseer,
-    resetPreferences,
+
+    resetTranslation,
+    resetTafseer,
   } = useQuranSession();
+
+  // ========================================
+  // TRANSLATION STATE
+  // ========================================
 
   const [translationState, setTranslationState] =
     useState<ReaderTranslationState | null>(null);
@@ -147,53 +261,84 @@ export default function QuranReaderScreen() {
     (source) => source.id === translationId && source.available,
   );
 
-  // Individual Ayah Tafseer visibility.
+  // ========================================
+  // TAFSEER STATE AND CACHE
+  // ========================================
 
   const [expandedTafseers, setExpandedTafseers] = useState<
     Record<number, boolean>
   >({});
-
-  type TafseerResult = {
-    sourceId: string;
-    notes: TafseerNote[];
-    error: string;
-  };
 
   const [tafseerResults, setTafseerResults] = useState<
     Record<number, TafseerResult>
   >({});
 
   const [tafseerRetryCount, setTafseerRetryCount] = useState(0);
-  // Cache successful and pending Tafseer requests.
-  // Failed requests are removed so they can be retried.
 
   const tafseerCache = useRef<Map<string, Promise<TafseerNote[]>>>(new Map());
+
   const tafseerAvailable = tafseerSources.some(
     (source) => source.id === tafseerId && source.available,
   );
 
-  // Reading options modal.
+  // ========================================
+  // AYAH OPTIONS MODAL STATE
+  // ========================================
 
   const [optionsState, setOptionsState] = useState<ReaderOptionsState>(null);
 
-  // Reset local UI state when changing Surah or Parah.
-  // Shared Quran session preferences remain unchanged.
+  const sharingInProgress = useRef(false);
+
+  // ========================================
+  // RESET APPEARANCE WHEN LEAVING READER
+  // ========================================
+
+  useFocusEffect(
+    useCallback(() => {
+      // Every new reading visit starts
+      // with the default Light appearance.
+
+      setAppearance(DEFAULT_READER_APPEARANCE);
+
+      setAppearanceModalVisible(false);
+
+      return () => {
+        setAppearance(DEFAULT_READER_APPEARANCE);
+
+        setAppearanceModalVisible(false);
+
+        setOptionsState(null);
+      };
+    }, []),
+  );
+
+  // ========================================
+  // RESET WHEN CHANGING SURAH OR PARAH
+  // ========================================
 
   useEffect(() => {
     setExpandedTafseers({});
+
     setOptionsState(null);
+
+    setAppearance(DEFAULT_READER_APPEARANCE);
+
+    setAppearanceModalVisible(false);
   }, [surahId, juzId]);
 
-  // Clear cached notes when changing Tafseer
-  // source or reading content.
+  // ========================================
+  // CLEAR TAFSEER CACHE
+  // ========================================
 
   useEffect(() => {
     tafseerCache.current.clear();
+
     setTafseerResults({});
   }, [tafseerId, content]);
 
-  // Hide all individually expanded Tafseers
-  // when Tafseer visibility is disabled.
+  // ========================================
+  // HIDE EXPANDED TAFSEERS
+  // ========================================
 
   useEffect(() => {
     if (!tafseerVisible) {
@@ -201,10 +346,9 @@ export default function QuranReaderScreen() {
     }
   }, [tafseerVisible]);
 
-  // Load Tafseer only for expanded Ayahs.
-
-  // Load Tafseer only for expanded Ayahs.
-  // Reuse completed and pending SQLite requests.
+  // ========================================
+  // LOAD EXPANDED TAFSEERS
+  // ========================================
 
   useEffect(() => {
     if (!content || !tafseerAvailable || !tafseerVisible) {
@@ -231,9 +375,6 @@ export default function QuranReaderScreen() {
       const request = getTafseerByAyah(ayahId, tafseerId);
 
       cache.set(cacheKey, request);
-
-      // Remove failed requests to allow retry.
-      // Do not delete a newer request for the same key.
 
       void request.catch(() => {
         if (cache.get(cacheKey) === request) {
@@ -268,7 +409,9 @@ export default function QuranReaderScreen() {
 
                 [ayahId]: {
                   sourceId: tafseerId,
+
                   notes,
+
                   error: "",
                 },
               };
@@ -281,7 +424,9 @@ export default function QuranReaderScreen() {
 
               [ayahId]: {
                 sourceId: tafseerId,
+
                 notes: [],
+
                 error:
                   error instanceof Error
                     ? error.message
@@ -307,7 +452,9 @@ export default function QuranReaderScreen() {
     tafseerRetryCount,
   ]);
 
-  // Load Quran content from SQLite.
+  // ========================================
+  // LOAD QURAN CONTENT FROM SQLITE
+  // ========================================
 
   useEffect(() => {
     let isActive = true;
@@ -328,15 +475,21 @@ export default function QuranReaderScreen() {
             isJuzMode ? "Invalid Parah number." : "Invalid Surah number.",
           );
         }
+
         const bismillah = await getAyah(1, 1);
 
         if (!bismillah || !bismillah.text_arabic.trim()) {
           throw new Error("Bismillah could not be loaded.");
         }
+
+        // PARAH MODE
+
         if (isJuzMode) {
           const [juz, ayahs, surahs] = await Promise.all([
             getJuzById(selectedId),
+
             getAyahsByJuz(selectedId),
+
             getAllSurahs(),
           ]);
 
@@ -349,6 +502,7 @@ export default function QuranReaderScreen() {
           }
 
           if (!isActive) return;
+
           setContent({
             surah: null,
             juz,
@@ -356,35 +510,42 @@ export default function QuranReaderScreen() {
             surahs,
             bismillah,
           });
-        } else {
-          const [surah, ayahs] = await Promise.all([
-            getSurahById(selectedId),
-            getAyahsBySurah(selectedId),
-          ]);
 
-          if (!surah) {
-            throw new Error("Surah could not be found.");
-          }
-
-          if (ayahs.length !== surah.total_ayahs) {
-            throw new Error("Surah content is incomplete.");
-          }
-
-          if (!isActive) return;
-
-          setContent({
-            surah,
-            juz: null,
-            ayahs,
-            surahs: [surah],
-            bismillah,
-          });
+          return;
         }
-      } catch (err) {
+
+        // SURAH MODE
+
+        const [surah, ayahs] = await Promise.all([
+          getSurahById(selectedId),
+
+          getAyahsBySurah(selectedId),
+        ]);
+
+        if (!surah) {
+          throw new Error("Surah could not be found.");
+        }
+
+        if (ayahs.length !== surah.total_ayahs) {
+          throw new Error("Surah content is incomplete.");
+        }
+
+        if (!isActive) return;
+
+        setContent({
+          surah,
+          juz: null,
+          ayahs,
+          surahs: [surah],
+          bismillah,
+        });
+      } catch (error) {
         if (!isActive) return;
 
         setError(
-          err instanceof Error ? err.message : "Unable to load Quran content.",
+          error instanceof Error
+            ? error.message
+            : "Unable to load Quran content.",
         );
       } finally {
         if (isActive) {
@@ -400,18 +561,25 @@ export default function QuranReaderScreen() {
     };
   }, [surahId, juzId, selectedId, isJuzMode, retryCount]);
 
-  // Load the selected translation in one batch without resetting scroll.
+  // ========================================
+  // LOAD SELECTED TRANSLATION
+  // ========================================
+
   useEffect(() => {
     let isActive = true;
+
     setTranslationState(null);
 
-    if (!content || !translationAvailable) return;
+    if (!content || !translationAvailable) {
+      return;
+    }
 
     const currentContent = content;
 
     async function loadTranslations() {
       try {
         const first = currentContent.ayahs[0];
+
         const last = currentContent.ayahs[currentContent.ayahs.length - 1];
 
         if (!first || !last) {
@@ -433,11 +601,14 @@ export default function QuranReaderScreen() {
           throw new Error("Selected translation is incomplete.");
         }
 
-        // Reuse Al-Fatiha 1:1 from the selected source. Only fetch it
-        // separately when the visible range contains an opening Bismillah.
+        // BISMILLAH TRANSLATION
+
         const bismillahAyahId = currentContent.bismillah.id;
+
         const needsBismillah = currentContent.ayahs.some(hasOpeningBismillah);
+
         let bismillahTranslation: string | null = map[bismillahAyahId] ?? null;
+
         let bismillahError = "";
 
         if (needsBismillah && !bismillahTranslation?.trim()) {
@@ -446,7 +617,9 @@ export default function QuranReaderScreen() {
               bismillahAyahId,
               translationId,
             );
+
             bismillahTranslation = row?.text_translation ?? null;
+
             if (!bismillahTranslation?.trim()) {
               bismillahError =
                 "Bismillah translation is missing from the selected source.";
@@ -459,24 +632,34 @@ export default function QuranReaderScreen() {
         if (isActive) {
           setTranslationState({
             content: currentContent,
+
             sourceId: translationId,
+
             language: translationLanguage,
+
             translations: map,
+
             bismillahTranslation,
+
             error: bismillahError,
           });
         }
-      } catch (err) {
+      } catch (error) {
         if (isActive) {
           setTranslationState({
             content: currentContent,
+
             sourceId: translationId,
+
             language: translationLanguage,
+
             translations: {},
+
             bismillahTranslation: null,
+
             error:
-              err instanceof Error
-                ? err.message
+              error instanceof Error
+                ? error.message
                 : "Unable to load translation.",
           });
         }
@@ -490,7 +673,8 @@ export default function QuranReaderScreen() {
     };
   }, [content, translationId, translationLanguage, translationAvailable]);
 
-  // Never show a previous Surah's or translator's text.
+  // Never show outdated translation.
+
   const currentTranslation =
     translationAvailable &&
     translationState?.content === content &&
@@ -499,9 +683,17 @@ export default function QuranReaderScreen() {
       ? translationState
       : null;
 
-  // Back navigation.
+  // ========================================
+  // NAVIGATION
+  // ========================================
 
   const handleBack = () => {
+    setAppearance(DEFAULT_READER_APPEARANCE);
+
+    setAppearanceModalVisible(false);
+
+    setOptionsState(null);
+
     if (router.canGoBack()) {
       router.back();
     } else {
@@ -522,42 +714,80 @@ export default function QuranReaderScreen() {
 
   const parahName = parahData.find((parah) => parah.id === selectedId)?.name;
 
-  // Open reading settings from the gear icon.
+  // ========================================
+  // GEAR ICON: READING APPEARANCE ONLY
+  // ========================================
 
   const handleOpenSettings = () => {
-    setOptionsState({
-      scope: "global",
-    });
+    setOptionsState(null);
+
+    setAppearanceModalVisible(true);
   };
 
-  // Open reading settings from an Ayah.
+  const handleCloseAppearance = () => {
+    setAppearanceModalVisible(false);
+  };
 
-  const handleOpenAyahOptions = (ayah: QuranAyah) => {
+  const handleSelectAppearance = (selectedAppearance: ReaderAppearance) => {
+    setAppearance(selectedAppearance);
+  };
+
+  // ========================================
+  // OPEN SEPARATE AYAH POPUPS
+  // ========================================
+
+  const handleOpenAyahOptions = (ayah: QuranAyah, mode: AyahOptionsMode) => {
+    setAppearanceModalVisible(false);
+
     setOptionsState({
-      scope: "ayah",
       ayah,
+      mode,
     });
   };
-
-  // Close reading options.
 
   const handleCloseOptions = () => {
     setOptionsState(null);
   };
 
-  // Change translation for the entire Quran session.
+  // ========================================
+  // SELECT URDU OR ENGLISH TRANSLATION
+  // ========================================
 
   const handleSelectTranslation = (sourceId: string) => {
     if (!optionsState) return;
 
-    const success = setTranslation(sourceId);
-
-    if (success) {
+    if (setTranslation(sourceId)) {
       handleCloseOptions();
     }
   };
 
-  // Change Tafseer for the entire Quran session.
+  // ========================================
+  // SELECT ENGLISH TRANSLATION
+  // ========================================
+
+  const handleSelectEnglish = () => {
+    const englishSource = englishTranslationSources.find(
+      (source) => source.id === DEFAULT_ENGLISH_TRANSLATION_ID && source.available,
+    );
+
+    if (!englishSource) {
+      showMessage(
+        "Translation unavailable",
+
+        "English translation is not available.",
+      );
+
+      return;
+    }
+
+    if (setTranslation(englishSource.id)) {
+      handleCloseOptions();
+    }
+  };
+
+  // ========================================
+  // SELECT TAFSEER
+  // ========================================
 
   const handleSelectTafseer = (sourceId: string) => {
     if (!optionsState) return;
@@ -570,36 +800,54 @@ export default function QuranReaderScreen() {
 
     setTafseerRetryCount((previous) => previous + 1);
 
-    if (optionsState.scope === "ayah") {
-      setExpandedTafseers({
-        [optionsState.ayah.id]: true,
-      });
-    } else {
-      setExpandedTafseers({});
-    }
+    setExpandedTafseers({
+      [optionsState.ayah.id]: true,
+    });
 
     handleCloseOptions();
   };
 
-  // Restore default Quran session preferences.
+  // ========================================
+  // RESET TRANSLATION ONLY
+  // ========================================
 
-  const handleResetOptions = () => {
-    if (!optionsState) return;
-
-    const success = resetPreferences();
-
-    if (success) {
-      setExpandedTafseers({});
+  const handleResetTranslation = () => {
+    if (resetTranslation()) {
       handleCloseOptions();
     }
   };
 
-  // Show or hide individual Ayah Tafseer.
+  // ========================================
+  // RESET TAFSEER ONLY
+  // ========================================
+
+  const handleResetTafseer = () => {
+    if (!resetTafseer()) return;
+
+    setExpandedTafseers({});
+
+    setTafseerResults({});
+
+    handleCloseOptions();
+  };
+
+  // ========================================
+  // LEGACY MODAL RESET COMPATIBILITY
+  // ========================================
+
+  // The old global options page is no
+  // longer connected to the gear icon.
+  //
+  // Retain this callback for compatibility
+  // with the existing AyahOptionsModal props.
+
+
+  // ========================================
+  // SHOW OR HIDE INDIVIDUAL TAFSEER
+  // ========================================
 
   const handleToggleTafseer = (ayah: QuranAyah) => {
-    if (!tafseerAvailable) {
-      return;
-    }
+    if (!tafseerAvailable) return;
 
     if (!tafseerVisible) {
       const success = setTafseer(tafseerId);
@@ -614,12 +862,177 @@ export default function QuranReaderScreen() {
     }));
   };
 
-  // Selected Ayah is only used for the popup reference.
+  // ========================================
+  // RETRY INDIVIDUAL TAFSEER
+  // ========================================
 
-  const selectedAyah =
-    optionsState?.scope === "ayah" ? optionsState.ayah : null;
+  const handleRetryTafseer = (ayahId: number) => {
+    tafseerCache.current.delete(`${tafseerId}:${ayahId}`);
 
-  // Render individual Ayah.
+    setTafseerResults((previous) => {
+      const next = {
+        ...previous,
+      };
+
+      delete next[ayahId];
+
+      return next;
+    });
+
+    setTafseerRetryCount((previous) => previous + 1);
+  };
+
+  // ========================================
+  // SELECTED AYAH AND OPTIONS MODE
+  // ========================================
+
+  const selectedAyah = optionsState?.ayah ?? null;
+
+  const selectedOptionsMode = optionsState?.mode;
+
+  // ========================================
+  // PREPARE AYAH FOR COPY AND SHARE
+  // ========================================
+
+  async function getAyahSharingContent(
+    ayah: QuranAyah,
+  ): Promise<AyahSharingContent> {
+    const sourceId =
+      translationLanguage === "ur" ? translationId : DEFAULT_TRANSLATION_ID;
+
+    const source = urduTranslationSources.find(
+      (item) => item.id === sourceId && item.available,
+    );
+
+    if (!source) {
+      throw new Error("Urdu translation is unavailable.");
+    }
+
+    let urduTranslation =
+      translationLanguage === "ur" && currentTranslation?.sourceId === sourceId
+        ? currentTranslation.translations[ayah.id]
+        : undefined;
+
+    if (!urduTranslation?.trim()) {
+      const translation = await getTranslationByAyahId(ayah.id, sourceId);
+
+      urduTranslation = translation?.text_translation;
+    }
+
+    if (!urduTranslation?.trim()) {
+      throw new Error("Urdu translation could not be loaded.");
+    }
+
+    if (!ayah.text_arabic.trim()) {
+      throw new Error("Arabic Ayah text is unavailable.");
+    }
+
+    return {
+      arabicText: ayah.text_arabic,
+
+      urduTranslation,
+
+      translatorName: source.name,
+
+      surahName: getSurahName(ayah.surah_id),
+
+      surahId: ayah.surah_id,
+
+      ayahNumber: ayah.ayah_number,
+    };
+  }
+
+  // ========================================
+  // COPY AND SHARE ACTIONS
+  // ========================================
+
+  const handleAyahAction = async (action: AyahShareAction) => {
+    if (!selectedAyah || sharingInProgress.current) {
+      return;
+    }
+
+    sharingInProgress.current = true;
+
+    const ayah = selectedAyah;
+
+    try {
+      const sharingContent = await getAyahSharingContent(ayah);
+
+      // COPY
+
+      if (action === "copy") {
+        await copyAyah(sharingContent);
+
+        handleCloseOptions();
+
+        showMessage(
+          "Copied",
+
+          "Ayah and Urdu translation copied successfully.",
+        );
+
+        return;
+      }
+
+      // WHATSAPP
+
+      if (action === "whatsapp") {
+        await shareAyahOnWhatsApp(sharingContent);
+
+        handleCloseOptions();
+
+        return;
+      }
+
+      // FACEBOOK
+
+      if (action === "facebook") {
+        await prepareAyahForFacebook(sharingContent);
+
+        handleCloseOptions();
+
+        showMessage(
+          "Ready to share",
+
+          "Ayah and translation have been copied. Open Facebook and paste the text into your post.",
+        );
+
+        await openFacebook();
+
+        return;
+      }
+
+      // NATIVE OR WEB SHARE MENU
+
+      if (action === "share") {
+        const result = await shareAyah(sharingContent);
+
+        if (result === "copied") {
+          handleCloseOptions();
+
+          showMessage(
+            "Copied",
+
+            "Direct sharing is unavailable on this device. The Ayah and translation have been copied instead.",
+          );
+        } else if (result === "shared") {
+          handleCloseOptions();
+        }
+      }
+    } catch (error) {
+      showMessage(
+        "Unable to complete action",
+
+        error instanceof Error ? error.message : "Please try again.",
+      );
+    } finally {
+      sharingInProgress.current = false;
+    }
+  };
+
+  // ========================================
+  // RENDER INDIVIDUAL AYAH
+  // ========================================
 
   const renderAyah = ({ item, index }: { item: QuranAyah; index: number }) => {
     const isTafseerExpanded =
@@ -640,7 +1053,9 @@ export default function QuranReaderScreen() {
       isJuzMode && (index === 0 || previousAyah?.surah_id !== item.surah_id);
 
     const openingArabic = content?.bismillah.text_arabic;
+
     const showBismillah = Boolean(openingArabic) && hasOpeningBismillah(item);
+
     const displayAyah =
       openingArabic && showBismillah
         ? withoutOpeningBismillah(item, openingArabic)
@@ -648,6 +1063,8 @@ export default function QuranReaderScreen() {
 
     return (
       <View>
+        {/* SURAH DIVIDER */}
+
         {showSurahDivider && currentSurah && (
           <View style={styles.surahDivider}>
             <Text style={styles.surahDividerArabic}>
@@ -660,15 +1077,21 @@ export default function QuranReaderScreen() {
           </View>
         )}
 
+        {/* SEPARATE BISMILLAH */}
+
         {showBismillah && openingArabic ? (
           <BismillahCard
+            appearance={appearance}
             arabicText={openingArabic}
             translation={currentTranslation?.bismillahTranslation ?? null}
             translationLanguage={translationLanguage === "en" ? "en" : "ur"}
           />
         ) : null}
 
+        {/* AYAH CARD */}
+
         <AyahCard
+          appearance={appearance}
           ayah={displayAyah}
           urduTranslation={
             translationLanguage === "ur"
@@ -685,27 +1108,19 @@ export default function QuranReaderScreen() {
           tafseerError={currentTafseer?.error ?? ""}
           tafseerVisible={isTafseerExpanded}
           tafseerAvailable={tafseerAvailable}
-          onRetryTafseer={() => {
-            tafseerCache.current.delete(`${tafseerId}:${item.id}`);
-
-            setTafseerResults((previous) => {
-              const next = { ...previous };
-
-              delete next[item.id];
-
-              return next;
-            });
-
-            setTafseerRetryCount((previous) => previous + 1);
-          }}
-          onOpenOptions={() => handleOpenAyahOptions(item)}
+          onRetryTafseer={() => handleRetryTafseer(item.id)}
+          onOpenOptions={(_ayah, mode) =>
+            handleOpenAyahOptions(displayAyah, mode)
+          }
           onToggleTafseer={() => handleToggleTafseer(item)}
         />
       </View>
     );
   };
 
-  // Render Surah or Parah information.
+  // ========================================
+  // SURAH AND PARAH INFORMATION
+  // ========================================
 
   const renderReaderHeader = () => {
     if (!content) return null;
@@ -734,7 +1149,9 @@ export default function QuranReaderScreen() {
       );
     }
 
-    if (!content.surah) return null;
+    if (!content.surah) {
+      return null;
+    }
 
     const surah = content.surah;
 
@@ -755,13 +1172,17 @@ export default function QuranReaderScreen() {
     );
   };
 
+  // ========================================
+  // TRANSLATION STATUS
+  // ========================================
+
   const renderListHeader = () => (
     <View>
       {renderReaderHeader()}
 
       {sourcesLoading ? (
         <View style={styles.centerState}>
-          <ActivityIndicator size="small" color={BrandColors.primary} />
+          <ActivityIndicator size="small" color={colors.primary} />
 
           <Text style={styles.loadingText}>Loading translation sources...</Text>
         </View>
@@ -781,7 +1202,7 @@ export default function QuranReaderScreen() {
         </View>
       ) : translationAvailable && !currentTranslation ? (
         <View style={styles.centerState}>
-          <ActivityIndicator size="small" color={BrandColors.primary} />
+          <ActivityIndicator size="small" color={colors.primary} />
 
           <Text style={styles.loadingText}>
             Loading {translationLanguage === "ur" ? "Urdu" : "English"}{" "}
@@ -804,7 +1225,9 @@ export default function QuranReaderScreen() {
     </View>
   );
 
-  // Quran source attribution.
+  // ========================================
+  // QURAN SOURCES AND ATTRIBUTION
+  // ========================================
 
   const renderSource = () => (
     <View style={styles.sourceContainer}>
@@ -820,6 +1243,10 @@ export default function QuranReaderScreen() {
     </View>
   );
 
+  // ========================================
+  // HEADER TITLES
+  // ========================================
+
   const headerTitle = isJuzMode
     ? content?.juz
       ? `Parah ${content.juz.id}`
@@ -832,6 +1259,10 @@ export default function QuranReaderScreen() {
       : undefined
     : content?.surah?.name_arabic;
 
+  // ========================================
+  // SCREEN UI
+  // ========================================
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
@@ -841,6 +1272,7 @@ export default function QuranReaderScreen() {
           <AppHeader
             title={headerTitle}
             arabicTitle={headerArabicTitle}
+            appearance={appearance}
             onBack={handleBack}
             onSettingsPress={handleOpenSettings}
           />
@@ -850,7 +1282,7 @@ export default function QuranReaderScreen() {
 
         {loading ? (
           <View style={styles.centerState}>
-            <ActivityIndicator size="large" color={BrandColors.primary} />
+            <ActivityIndicator size="large" color={colors.primary} />
 
             <Text style={styles.loadingText}>Loading Quran...</Text>
           </View>
@@ -884,6 +1316,7 @@ export default function QuranReaderScreen() {
             renderItem={renderAyah}
             ListHeaderComponent={renderListHeader}
             extraData={{
+              appearance,
               currentTranslation,
               expandedTafseers,
               tafseerResults,
@@ -899,23 +1332,37 @@ export default function QuranReaderScreen() {
           />
         )}
 
-        {/* READING OPTIONS MODAL */}
+        {/* SEPARATE AYAH OPTIONS */}
 
         <AyahOptionsModal
           visible={optionsState !== null}
-          scope={optionsState?.scope ?? "global"}
+          appearance={appearance}
+          scope="ayah"
+          mode={selectedOptionsMode}
           ayahReference={
             selectedAyah
               ? `${selectedAyah.surah_id}:${selectedAyah.ayah_number}`
               : undefined
           }
-          translations={translationSources}
+          translations={urduTranslationSources}
           selectedTranslationId={translationId}
           selectedTafseerId={tafseerId}
           onClose={handleCloseOptions}
           onSelectTranslation={handleSelectTranslation}
           onSelectTafseer={handleSelectTafseer}
-          onReset={handleResetOptions}
+          onSelectEnglish={handleSelectEnglish}
+          onResetTranslation={handleResetTranslation}
+          onResetTafseer={handleResetTafseer}
+          onAction={handleAyahAction}
+        />
+
+        {/* DEDICATED READING APPEARANCE */}
+
+        <ReaderAppearanceModal
+          visible={appearanceModalVisible}
+          appearance={appearance}
+          onSelect={handleSelectAppearance}
+          onClose={handleCloseAppearance}
         />
       </View>
     </SafeAreaView>

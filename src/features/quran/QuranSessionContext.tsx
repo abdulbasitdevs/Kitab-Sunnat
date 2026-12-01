@@ -57,11 +57,21 @@ type TranslationLanguageOption = {
 type QuranSessionContextValue = {
   translationLanguage: TranslationLanguage;
   translationId: string;
+
   tafseerId: string;
   tafseerVisible: boolean;
 
+  // Active language sources.
+
   translationSources: ReaderSourceOption[];
+
+  // Independent source catalogs.
+
+  urduTranslationSources: ReaderSourceOption[];
+  englishTranslationSources: ReaderSourceOption[];
+
   translationLanguages: TranslationLanguageOption[];
+
   tafseerSources: ReaderSourceOption[];
 
   sourcesLoading: boolean;
@@ -72,11 +82,14 @@ type QuranSessionContextValue = {
   setTranslationLanguage: (language: TranslationLanguage) => boolean;
 
   setTranslation: (id: string) => boolean;
+
   setTafseer: (id: string) => boolean;
 
-  hideTafseer: () => void;
 
-  resetPreferences: () => boolean;
+  resetTranslation: () => boolean;
+
+  resetTafseer: () => boolean;
+
 };
 
 // ============================================
@@ -85,16 +98,25 @@ type QuranSessionContextValue = {
 
 const DEFAULT_PREFERENCES: QuranSessionPreferences = {
   translationLanguage: DEFAULT_TRANSLATION_LANGUAGE,
+
   translationId: DEFAULT_TRANSLATION_ID,
+
   tafseerId: DEFAULT_TAFSEER_ID,
+
   tafseerVisible: false,
 };
+
+// ============================================
+// CONTEXT
+// ============================================
 
 const QuranSessionContext = createContext<QuranSessionContextValue | null>(
   null,
 );
 
-// Routes belonging to the Quran reading session.
+// ============================================
+// QURAN SESSION ROUTES
+// ============================================
 
 const QURAN_SESSION_ROUTES = [
   "/quran",
@@ -114,15 +136,13 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
     ...DEFAULT_PREFERENCES,
   });
 
-  // Actual available translation sources
-  // from the verified SQLite database.
+  // ==========================================
+  // DATABASE SOURCE STATE
+  // ==========================================
 
   const [databaseSources, setDatabaseSources] = useState<
     QuranTranslationSource[]
   >([]);
-
-  // Actual available Tafseer sources
-  // from the verified SQLite database.
 
   const [databaseTafseerSources, setDatabaseTafseerSources] = useState<
     TafseerSource[]
@@ -147,6 +167,7 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isQuranRoute) {
       setSourcesLoading(false);
+
       return;
     }
 
@@ -158,17 +179,17 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
 
     async function loadSources() {
       setSourcesLoading(true);
+
       setSourcesError("");
 
       try {
         const [translationSources, tafseerSources] = await Promise.all([
           getAvailableTranslationSources(),
+
           getAllTafseerSources(),
         ]);
 
-        if (!isActive) {
-          return;
-        }
+        if (!isActive) return;
 
         setDatabaseSources(translationSources);
 
@@ -176,9 +197,7 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
 
         setSourcesLoaded(true);
       } catch (error) {
-        if (!isActive) {
-          return;
-        }
+        if (!isActive) return;
 
         setDatabaseSources([]);
 
@@ -203,7 +222,9 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
     };
   }, [isQuranRoute, sourcesLoaded, sourceReloadCount]);
 
-  // Retry source loading if necessary.
+  // ==========================================
+  // RELOAD DATABASE SOURCES
+  // ==========================================
 
   const reloadSources = useCallback(() => {
     setSourcesLoaded(false);
@@ -212,23 +233,49 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // ==========================================
-  // DYNAMIC TRANSLATION SOURCES
+  // URDU TRANSLATION SOURCES
   // ==========================================
 
-  const urduSources = useMemo(
-    () => resolveTranslationSources("ur", databaseSources),
-    [databaseSources],
-  );
+  const urduSources = useMemo(() => {
+    const sources = resolveTranslationSources("ur", databaseSources);
+
+    // Keep Maududi first.
+
+    return [...sources].sort((a, b) => {
+      if (a.id === b.id) return 0;
+
+      if (a.id === DEFAULT_TRANSLATION_ID) {
+        return -1;
+      }
+
+      if (b.id === DEFAULT_TRANSLATION_ID) {
+        return 1;
+      }
+
+      return 0;
+    });
+  }, [databaseSources]);
+
+  // ==========================================
+  // ENGLISH TRANSLATION SOURCES
+  // ==========================================
 
   const englishSources = useMemo(
     () => resolveTranslationSources("en", databaseSources),
     [databaseSources],
   );
 
+  // ==========================================
+  // AVAILABLE LANGUAGES
+  // ==========================================
+
   const translationLanguages = useMemo(
     () => resolveTranslationLanguages(databaseSources),
     [databaseSources],
   );
+
+  // Preserve active-language source behavior
+  // for existing Quran reader components.
 
   const translationSources =
     preferences.translationLanguage === "en" ? englishSources : urduSources;
@@ -237,10 +284,25 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
   // DYNAMIC TAFSEER SOURCES
   // ==========================================
 
-  const tafseerSources = useMemo(
-    () => resolveTafseerSources(databaseTafseerSources),
-    [databaseTafseerSources],
-  );
+  const tafseerSources = useMemo(() => {
+    const sources = resolveTafseerSources(databaseTafseerSources);
+
+    // Keep Tafheem-ul-Quran first.
+
+    return [...sources].sort((a, b) => {
+      if (a.id === b.id) return 0;
+
+      if (a.id === DEFAULT_TAFSEER_ID) {
+        return -1;
+      }
+
+      if (b.id === DEFAULT_TAFSEER_ID) {
+        return 1;
+      }
+
+      return 0;
+    });
+  }, [databaseTafseerSources]);
 
   // ==========================================
   // RESOLVE DEFAULT PREFERENCES
@@ -254,24 +316,24 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
     return {
       ...DEFAULT_PREFERENCES,
 
+      translationLanguage: "ur",
+
       translationId: defaultUrduSource ?? "",
 
       tafseerId: defaultTafseerSource ?? "",
 
-      // Tafseer remains hidden by default.
+      // Tafseer is hidden by default.
 
       tafseerVisible: false,
     };
   }, [urduSources, tafseerSources]);
 
   // ==========================================
-  // VALIDATE CURRENT TRANSLATION SELECTION
+  // VALIDATE CURRENT TRANSLATION
   // ==========================================
 
   useEffect(() => {
-    if (!sourcesLoaded) {
-      return;
-    }
+    if (!sourcesLoaded) return;
 
     setPreferences((previous) => {
       const sources =
@@ -305,13 +367,11 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
   }, [sourcesLoaded, urduSources, englishSources]);
 
   // ==========================================
-  // VALIDATE CURRENT TAFSEER SELECTION
+  // VALIDATE CURRENT TAFSEER
   // ==========================================
 
   useEffect(() => {
-    if (!sourcesLoaded) {
-      return;
-    }
+    if (!sourcesLoaded) return;
 
     setPreferences((previous) => {
       const selectedSource = resolveSelectedTafseer(
@@ -320,9 +380,6 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
       );
 
       const nextTafseerId = selectedSource ?? "";
-
-      // Never display Tafseer if the selected
-      // source is no longer available.
 
       const selectedStillAvailable = tafseerSources.some(
         (source) =>
@@ -351,8 +408,14 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
   }, [sourcesLoaded, tafseerSources]);
 
   // ==========================================
-  // RESET WHEN LEAVING QURAN
+  // RESET WHEN LEAVING QURAN SECTION
   // ==========================================
+
+  // Keep the selected translation and Tafseer
+  // while navigating within Quran screens.
+  //
+  // Visiting the sources and credits screen
+  // does not reset the reading session.
 
   useEffect(() => {
     if (!isQuranRoute && pathname !== "/sources") {
@@ -411,23 +474,47 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
   // CHANGE TRANSLATOR
   // ==========================================
 
+  // Supports direct switching between any
+  // available Urdu or English translation.
+  //
+  // Language and source ID are updated together.
+
   const setTranslation = useCallback(
     (id: string): boolean => {
-      const source = translationSources.find((item) => item.id === id);
+      const urduSource = urduSources.find(
+        (source) => source.id === id && source.available,
+      );
 
-      if (!source?.available) {
+      const englishSource = englishSources.find(
+        (source) => source.id === id && source.available,
+      );
+
+      if (!urduSource && !englishSource) {
         return false;
       }
 
-      setPreferences((previous) => ({
-        ...previous,
+      const nextLanguage: TranslationLanguage = urduSource ? "ur" : "en";
 
-        translationId: id,
-      }));
+      setPreferences((previous) => {
+        if (
+          previous.translationId === id &&
+          previous.translationLanguage === nextLanguage
+        ) {
+          return previous;
+        }
+
+        return {
+          ...previous,
+
+          translationLanguage: nextLanguage,
+
+          translationId: id,
+        };
+      });
 
       return true;
     },
-    [translationSources],
+    [urduSources, englishSources],
   );
 
   // ==========================================
@@ -439,8 +526,6 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
       const normalizedId = normalizeTafseerId(id);
 
       const source = tafseerSources.find((item) => item.id === normalizedId);
-
-      // Prevent unavailable Tafseer selection.
 
       if (!source?.available) {
         return false;
@@ -470,31 +555,81 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
   // ==========================================
 
   // Hide Tafseer without changing
-  // selected translation or Tafseer source.
+  // the selected Tafseer source.
 
-  const hideTafseer = useCallback(() => {
+
+  // ==========================================
+  // RESET TRANSLATION ONLY
+  // ==========================================
+
+  // Restore default Maududi Urdu translation.
+  //
+  // Do not change Tafseer source or visibility.
+
+  const resetTranslation = useCallback((): boolean => {
+    const defaultSource = resolveDefaultTranslation("ur", urduSources);
+
+    if (!defaultSource) {
+      return false;
+    }
+
     setPreferences((previous) => {
-      if (!previous.tafseerVisible) {
+      if (
+        previous.translationLanguage === "ur" &&
+        previous.translationId === defaultSource
+      ) {
         return previous;
       }
 
       return {
         ...previous,
 
+        translationLanguage: "ur",
+
+        translationId: defaultSource,
+      };
+    });
+
+    return true;
+  }, [urduSources]);
+
+  // ==========================================
+  // RESET TAFSEER ONLY
+  // ==========================================
+
+  // Restore default Tafheem-ul-Quran.
+  //
+  // Restore hidden-by-default behavior.
+  // Do not change the selected translation.
+
+  const resetTafseer = useCallback((): boolean => {
+    const defaultSource = resolveDefaultTafseer(tafseerSources);
+
+    if (!defaultSource) {
+      return false;
+    }
+
+    setPreferences((previous) => {
+      if (previous.tafseerId === defaultSource && !previous.tafseerVisible) {
+        return previous;
+      }
+
+      return {
+        ...previous,
+
+        tafseerId: defaultSource,
+
         tafseerVisible: false,
       };
     });
-  }, []);
-
-  // ==========================================
-  // RESTORE DEFAULT PREFERENCES
-  // ==========================================
-
-  const resetPreferences = useCallback((): boolean => {
-    setPreferences(getDefaultPreferences());
 
     return true;
-  }, [getDefaultPreferences]);
+  }, [tafseerSources]);
+
+  // ==========================================
+  // RESET ALL READER PREFERENCES
+  // ==========================================
+
 
   // ==========================================
   // CONTEXT VALUE
@@ -512,6 +647,10 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
 
       translationSources,
 
+      urduTranslationSources: urduSources,
+
+      englishTranslationSources: englishSources,
+
       translationLanguages,
 
       tafseerSources,
@@ -528,13 +667,17 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
 
       setTafseer,
 
-      hideTafseer,
 
-      resetPreferences,
+      resetTranslation,
+
+      resetTafseer,
+
     }),
     [
       preferences,
       translationSources,
+      urduSources,
+      englishSources,
       translationLanguages,
       tafseerSources,
       sourcesLoading,
@@ -543,8 +686,8 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
       setTranslationLanguage,
       setTranslation,
       setTafseer,
-      hideTafseer,
-      resetPreferences,
+      resetTranslation,
+      resetTafseer,
     ],
   );
 

@@ -1,234 +1,380 @@
 import { StyleSheet } from "react-native";
+
 import { BrandColors } from "../../../constants/theme";
 
-export const styles = StyleSheet.create({
-  // ==========================================
-  // AYAH CARD
-  // ==========================================
+import {
+  DEFAULT_READER_APPEARANCE,
+  getReaderAppearanceColors,
+  type ReaderAppearance,
+} from "../readerAppearance";
 
-  card: {
-    backgroundColor: BrandColors.white,
-    borderWidth: 1,
-    borderColor: BrandColors.border,
-    borderRadius: 14,
-    padding: 18,
-    marginBottom: 12,
-  },
+// ==========================================
+// DYNAMIC AYAH CARD STYLES
+// ==========================================
 
-  // ==========================================
-  // AYAH HEADER
-  // ==========================================
+export function createAyahCardStyles(
+  appearance: ReaderAppearance = DEFAULT_READER_APPEARANCE,
+) {
+  const colors = getReaderAppearanceColors(appearance);
 
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 12,
-  },
+  const isLight = appearance === "light";
 
-  ayahNumberBadge: {
-    minWidth: 40,
-    height: 36,
-    paddingHorizontal: 10,
-    borderRadius: 10,
-    backgroundColor: BrandColors.lightGreen,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  return StyleSheet.create({
+    // ========================================
+    // AYAH CARD
+    // ========================================
 
-  ayahNumber: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: BrandColors.primary,
-  },
+    card: {
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 14,
+      padding: 18,
+      marginBottom: 12,
+    },
 
-  headerActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
+    // ========================================
+    // AYAH HEADER
+    // ========================================
 
-  reference: {
-    fontSize: 12,
-    color: BrandColors.muted,
-  },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      flexWrap: "wrap",
+      columnGap: 6,
+      rowGap: 8,
+      marginBottom: 12,
+    },
 
-  menuButton: {
-    minWidth: 40,
-    minHeight: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 8,
-  },
+    headerLeft: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 7,
+      flexShrink: 0,
+    },
 
-  // ==========================================
-  // ORIGINAL ARABIC QURAN
-  // ==========================================
+    ayahNumberBadge: {
+      minWidth: 34,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 8,
 
-  arabicText: {
-    fontFamily: "AmiriQuran_400Regular",
-    fontSize: 30,
-    lineHeight: 65,
-    color: BrandColors.text,
-    textAlign: "right",
-    writingDirection: "rtl",
-  },
+      backgroundColor: isLight
+        ? BrandColors.lightGreen
+        : colors.badgeBackground,
 
-  divider: {
-    height: 1,
-    backgroundColor: BrandColors.border,
-    marginVertical: 16,
-  },
+      alignItems: "center",
+      justifyContent: "center",
+    },
 
-  // ==========================================
-  // URDU TRANSLATION
-  // ==========================================
+    ayahNumber: {
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: "700",
 
-  urduTranslation: {
-    fontFamily: "NotoNastaliqUrdu_400Regular",
-    fontSize: 18,
-    lineHeight: 42,
-    color: BrandColors.text,
-    textAlign: "right",
-    writingDirection: "rtl",
-  },
+      color: isLight ? BrandColors.primary : colors.badgeText,
+    },
 
-  // ==========================================
-  // ENGLISH TRANSLATION
-  // ==========================================
+    // ========================================
+    // TAFSEER AND TRANSLATION BUTTONS
+    // ========================================
 
-  englishTranslation: {
-    fontSize: 16,
-    lineHeight: 28,
-    color: BrandColors.text,
-    textAlign: "left",
-  },
+    sourceButton: {
+      alignSelf: "center",
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
 
-  // ==========================================
-  // TAFSEER ACTIONS
-  // ==========================================
+      backgroundColor: colors.surface,
 
-  actions: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    alignItems: "center",
-    marginTop: 16,
-  },
+      borderWidth: 1,
+      borderColor: colors.border,
 
-  tafseerButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 7,
-    borderWidth: 1,
-    borderColor: BrandColors.border,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    minHeight: 44,
-  },
+      borderRadius: 6,
+      paddingHorizontal: 9,
+      paddingVertical: 4,
+    },
 
-  tafseerButtonActive: {
-    backgroundColor: BrandColors.lightGreen,
-    borderColor: BrandColors.primary,
-  },
+    sourceButtonText: {
+      color: colors.buttonText,
 
-  tafseerButtonText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: BrandColors.primary,
-  },
+      fontSize: 12,
+      lineHeight: 16,
+      fontWeight: "600",
+    },
 
-  // ==========================================
-  // TAFSEER CONTAINER
-  // ==========================================
+    buttonPressed: {
+      opacity: 0.65,
+    },
 
-  tafseerContainer: {
-    backgroundColor: BrandColors.softGold,
-    borderRadius: 10,
-    padding: 16,
-    marginTop: 14,
-  },
+    // ========================================
+    // RIGHT SIDE HEADER ACTIONS
+    // ========================================
 
-  tafseerNote: {
-    width: "100%",
-  },
+    headerActions: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      marginLeft: "auto",
+    },
 
-  // ==========================================
-  // ORIGINAL TAFSEER REFERENCE NUMBER
-  // ==========================================
+    reference: {
+      fontSize: 12,
+      color: colors.muted,
+    },
 
-  tafseerReference: {
-    fontFamily: "NotoNastaliqUrdu_400Regular",
-    fontSize: 15,
-    lineHeight: 34,
-    color: BrandColors.primary,
-    textAlign: "right",
-    writingDirection: "rtl",
-    marginBottom: 8,
-  },
+    menuButton: {
+      minWidth: 26,
+      minHeight: 26,
 
-  // ==========================================
-  // ORIGINAL TAFSEER TEXT
-  // ==========================================
+      alignItems: "center",
+      justifyContent: "center",
 
-  tafseerText: {
-    fontFamily: "NotoNastaliqUrdu_400Regular",
-    fontSize: 17,
-    lineHeight: 40,
-    color: BrandColors.text,
-    textAlign: "right",
-    writingDirection: "rtl",
-  },
+      borderRadius: 6,
+    },
 
-  tafseerDivider: {
-    height: 1,
-    backgroundColor: BrandColors.border,
-    marginVertical: 18,
-  },
+    // ========================================
+    // ORIGINAL ARABIC QURAN
+    // ========================================
 
-  // ==========================================
-  // TAFSEER LOADING AND ERROR STATES
-  // ==========================================
+    arabicText: {
+      fontFamily: "AmiriQuran_400Regular",
 
-  tafseerStatus: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 12,
-    gap: 10,
-  },
+      fontSize: 30,
+      lineHeight: 65,
 
-  tafseerLoadingText: {
-    fontSize: 13,
-    lineHeight: 22,
-    color: BrandColors.muted,
-    textAlign: "center",
-  },
+      color: isLight ? BrandColors.text : colors.arabicText,
 
-  tafseerErrorText: {
-    fontSize: 13,
-    lineHeight: 22,
-    color: "#B45309",
-    textAlign: "center",
-  },
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
 
-  tafseerRetryButton: {
-    alignSelf: "center",
-    backgroundColor: BrandColors.white,
-    marginTop: 6,
-  },
+    divider: {
+      height: 1,
 
-  // ==========================================
-  // NO DIRECT TAFSEER NOTE
-  // ==========================================
+      backgroundColor: colors.divider,
 
-  unavailableText: {
-    fontFamily: "NotoNastaliqUrdu_400Regular",
-    fontSize: 15,
-    lineHeight: 36,
-    color: BrandColors.muted,
-    textAlign: "center",
-    writingDirection: "rtl",
-    paddingVertical: 6,
-  },
-});
+      marginVertical: 16,
+    },
+
+    // ========================================
+    // URDU TRANSLATION
+    // ========================================
+
+    urduTranslation: {
+      fontFamily: "NotoNastaliqUrdu_400Regular",
+
+      fontSize: 18,
+      lineHeight: 42,
+
+      color: colors.translationText,
+
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+
+    // ========================================
+    // ENGLISH TRANSLATION
+    // ========================================
+
+    englishTranslation: {
+      fontSize: 16,
+      lineHeight: 28,
+
+      color: colors.translationText,
+
+      textAlign: "left",
+    },
+
+    // ========================================
+    // COMPACT TAFSEER ACTIONS
+    // ========================================
+
+    actions: {
+      flexDirection: "row",
+      justifyContent: "flex-end",
+      alignItems: "center",
+
+      marginTop: 8,
+    },
+
+    tafseerButton: {
+      alignSelf: "flex-start",
+
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+
+      gap: 5,
+
+      borderWidth: 1,
+      borderColor: colors.border,
+
+      borderRadius: 6,
+
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+    },
+
+    tafseerButtonActive: {
+      backgroundColor: colors.selectedBackground,
+
+      borderColor: colors.selectedBorder,
+    },
+
+    tafseerButtonText: {
+      fontSize: 12,
+      lineHeight: 16,
+      fontWeight: "600",
+
+      color: colors.buttonText,
+    },
+
+    // ========================================
+    // TAFSEER CONTAINER
+    // ========================================
+
+    tafseerContainer: {
+      backgroundColor: isLight ? BrandColors.softGold : colors.surface,
+
+      borderRadius: 10,
+      padding: 16,
+      marginTop: 14,
+    },
+
+    tafseerNote: {
+      width: "100%",
+    },
+
+    // ========================================
+    // ORIGINAL TAFSEER REFERENCE NUMBER
+    // ========================================
+
+    tafseerReference: {
+      fontFamily: "NotoNastaliqUrdu_400Regular",
+
+      fontSize: 15,
+      lineHeight: 34,
+
+      color: colors.primary,
+
+      textAlign: "right",
+      writingDirection: "rtl",
+
+      marginBottom: 8,
+    },
+
+    // ========================================
+    // ORIGINAL TAFSEER TEXT
+    // ========================================
+
+    tafseerText: {
+      fontFamily: "NotoNastaliqUrdu_400Regular",
+
+      fontSize: 17,
+      lineHeight: 40,
+
+      color: colors.tafseerText,
+
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+
+    tafseerDivider: {
+      height: 1,
+
+      backgroundColor: colors.divider,
+
+      marginVertical: 18,
+    },
+
+    // ========================================
+    // TAFSEER LOADING AND ERROR STATES
+    // ========================================
+
+    tafseerStatus: {
+      alignItems: "center",
+      justifyContent: "center",
+
+      paddingVertical: 12,
+
+      gap: 10,
+    },
+
+    tafseerLoadingText: {
+      fontSize: 13,
+      lineHeight: 22,
+
+      color: colors.muted,
+
+      textAlign: "center",
+    },
+
+    tafseerErrorText: {
+      fontSize: 13,
+      lineHeight: 22,
+
+      color: isLight ? "#B45309" : colors.error,
+
+      textAlign: "center",
+    },
+
+    tafseerRetryButton: {
+      alignSelf: "center",
+
+      backgroundColor: colors.card,
+
+      marginTop: 6,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+    },
+
+    // ========================================
+    // NO DIRECT TAFSEER NOTE
+    // ========================================
+
+    unavailableText: {
+      fontFamily: "NotoNastaliqUrdu_400Regular",
+
+      fontSize: 15,
+      lineHeight: 36,
+
+      color: colors.muted,
+
+      textAlign: "center",
+      writingDirection: "rtl",
+
+      paddingVertical: 6,
+    },
+  });
+}
+
+// ==========================================
+// PRE-CREATED THEME STYLES
+// ==========================================
+
+// Create each stylesheet only once.
+// All Ayah cards reuse these styles.
+
+const appearanceStyles = {
+  light: createAyahCardStyles("light"),
+
+  sepia: createAyahCardStyles("sepia"),
+
+  dark: createAyahCardStyles("dark"),
+};
+
+// ==========================================
+// GET AYAH CARD STYLES
+// ==========================================
+
+export function getAyahCardStyles(
+  appearance: ReaderAppearance = DEFAULT_READER_APPEARANCE,
+) {
+  return appearanceStyles[appearance] ?? appearanceStyles.light;
+}
+
+// Preserve compatibility with existing imports.
+
+export const styles = appearanceStyles.light;

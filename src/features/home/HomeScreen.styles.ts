@@ -1,7 +1,12 @@
 import { StyleSheet } from "react-native";
+
 import { AppFonts, BrandColors as COLORS } from "../../constants/theme";
 
 export const styles = StyleSheet.create({
+  // ==========================================
+  // SCREEN LAYOUT
+  // ==========================================
+
   safeArea: {
     flex: 1,
     backgroundColor: COLORS.primary,
@@ -16,8 +21,12 @@ export const styles = StyleSheet.create({
   },
 
   scrollContent: {
-    paddingBottom: 20,
+    paddingBottom: 24,
   },
+
+  // ==========================================
+  // EXISTING HEADER
+  // ==========================================
 
   header: {
     backgroundColor: COLORS.primary,
@@ -70,6 +79,10 @@ export const styles = StyleSheet.create({
     textAlign: "left",
   },
 
+  // ==========================================
+  // NEXT PRAYER
+  // ==========================================
+
   nextPrayerCard: {
     backgroundColor: COLORS.secondary,
     borderRadius: 15,
@@ -102,6 +115,10 @@ export const styles = StyleSheet.create({
     color: "#CDE2D8",
     fontSize: 12,
   },
+
+  // ==========================================
+  // MAIN CONTENT
+  // ==========================================
 
   content: {
     paddingHorizontal: 16,
@@ -141,42 +158,62 @@ export const styles = StyleSheet.create({
     fontWeight: "700",
     color: COLORS.text,
     marginTop: 23,
-    marginBottom: 12,
+    marginBottom: 14,
   },
+
+  // ==========================================
+  // MAIN FEATURE CARDS
+  // ==========================================
 
   mainCardsRow: {
     flexDirection: "row",
     gap: 12,
   },
 
+  mainCardsRowSpacing: {
+    marginTop: 12,
+  },
+
   mainCard: {
     flex: 1,
+    minWidth: 0,
+    minHeight: 175,
     borderRadius: 16,
-    paddingVertical: 20,
+    paddingVertical: 18,
     paddingHorizontal: 8,
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
   },
 
   mainCardTitle: {
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: "700",
     color: COLORS.white,
     marginTop: 10,
+    textAlign: "center",
   },
+
   mainCardArabic: {
-    fontFamily: AppFonts.quran,
-    fontSize: 23,
+    fontFamily: "NotoNastaliqUrdu_400Regular",
+    fontSize: 17,
+    lineHeight: 38,
     color: COLORS.lightGold,
-    marginTop: 4,
+    textAlign: "center",
+    writingDirection: "rtl",
   },
 
   mainCardSubtitle: {
     fontSize: 11,
+    lineHeight: 16,
     color: "#D5E6DC",
-    marginTop: 8,
+    marginTop: 3,
     textAlign: "center",
   },
+
+  // ==========================================
+  // CONTINUE READING
+  // ==========================================
 
   continueCard: {
     flexDirection: "row",
@@ -184,7 +221,7 @@ export const styles = StyleSheet.create({
     backgroundColor: "#E5EDE2",
     borderRadius: 12,
     padding: 13,
-    marginTop: 12,
+    marginTop: 16,
     gap: 11,
   },
 
@@ -213,39 +250,15 @@ export const styles = StyleSheet.create({
     marginTop: 5,
   },
 
-  essentialsGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    rowGap: 10,
-  },
-
-  essentialCard: {
-    width: "31.6%",
-    minHeight: 84,
-    backgroundColor: COLORS.white,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingVertical: 14,
-    paddingHorizontal: 5,
-    gap: 8,
-  },
-
-  essentialTitle: {
-    color: COLORS.text,
-    fontSize: 12,
-    fontWeight: "600",
-    textAlign: "center",
-  },
+  // ==========================================
+  // DAILY GUIDANCE
+  // ==========================================
 
   ayahCard: {
     backgroundColor: "#F1EBDD",
-    borderRadius: 14,
+    borderRadius: 16,
     marginTop: 20,
-    padding: 16,
+    padding: 18,
     borderWidth: 1,
     borderColor: "#E7DBC0",
   },
@@ -254,75 +267,101 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E2D6BA",
   },
 
   ayahHeading: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "700",
     color: "#79602D",
+  },
+
+  ayahHeadingUrdu: {
+    fontFamily: "NotoNastaliqUrdu_400Regular",
+    fontSize: 17,
+    lineHeight: 36,
+    color: "#79602D",
+    textAlign: "right",
+    writingDirection: "rtl",
   },
 
   ayahArabic: {
     fontFamily: AppFonts.quran,
     color: COLORS.primary,
-    fontSize: 30,
-    lineHeight: 55,
+    fontSize: 29,
+    lineHeight: 60,
     textAlign: "right",
-    marginTop: 10,
+    writingDirection: "rtl",
+    marginTop: 14,
   },
 
   ayahTranslation: {
+    fontFamily: "NotoNastaliqUrdu_400Regular",
     color: COLORS.text,
-    fontSize: 14,
-    lineHeight: 21,
-    marginTop: 5,
-  },
-
-  ayahReference: {
-    color: "#79602D",
-    fontSize: 11,
+    fontSize: 17,
+    lineHeight: 40,
+    textAlign: "right",
+    writingDirection: "rtl",
     marginTop: 10,
   },
 
-  bottomNav: {
+  ayahFooter: {
     flexDirection: "row",
-    backgroundColor: COLORS.white,
+    alignItems: "center",
+    justifyContent: "space-between",
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
-    paddingTop: 8,
-    paddingBottom: 9,
-    paddingHorizontal: 5,
+    borderTopColor: "#E2D6BA",
+    paddingTop: 14,
+    marginTop: 16,
+    gap: 12,
   },
 
-  navItem: {
-    flex: 1,
-    justifyContent: "center",
+  ayahReference: {
+    flexShrink: 1,
+    color: "#79602D",
+    fontSize: 12,
+    fontWeight: "600",
+    lineHeight: 20,
+  },
+
+  // ==========================================
+  // DAILY GUIDANCE STATUS
+  // ==========================================
+
+  guidanceStatus: {
     alignItems: "center",
-    gap: 4,
-  },
-
-  navIcon: {
-    width: 43,
-    height: 30,
-    alignItems: "center",
     justifyContent: "center",
-    borderRadius: 12,
+    paddingVertical: 24,
+    gap: 10,
   },
 
-  activeNavIcon: {
-    backgroundColor: "#E5EDE2",
-  },
-
-  navLabel: {
-    fontSize: 11,
+  guidanceStatusText: {
     color: COLORS.muted,
-    fontWeight: "500",
+    fontSize: 13,
+    lineHeight: 22,
+    textAlign: "center",
   },
 
-  activeNavLabel: {
-    color: COLORS.primary,
-    fontWeight: "700",
+  guidanceRetryButton: {
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+    borderRadius: 8,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    marginTop: 4,
   },
+
+  guidanceRetryText: {
+    color: COLORS.primary,
+    fontSize: 13,
+    fontWeight: "600",
+  },
+
+  // ==========================================
+  // DEVELOPMENT NOTICE
+  // ==========================================
 
   notice: {
     marginTop: 12,
