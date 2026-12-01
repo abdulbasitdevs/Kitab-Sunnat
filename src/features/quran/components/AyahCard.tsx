@@ -1,4 +1,5 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { formatTafseerText } from "../formatTafseerText";
 
 import { memo } from "react";
 
@@ -302,7 +303,7 @@ function AyahCard({
                 ) : null}
 
                 <Text style={styles.tafseerText} selectable>
-                  {note.text}
+                  {formatTafseerText(note.text)}
                 </Text>
               </View>
             ))
@@ -310,7 +311,7 @@ function AyahCard({
             /* NO DIRECT TAFSEER NOTE */
 
             <Text style={styles.unavailableText}>
-              اس آیت کے لیے براہ راست تفسیری حاشیہ موجود نہیں ہے۔
+              اس آیت کے لیے منتخب مفسر کی تفسیر دستیاب نہیں ہے۔
             </Text>
           )}
         </View>
