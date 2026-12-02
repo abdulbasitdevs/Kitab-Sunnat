@@ -1,7 +1,13 @@
+import { getMushafSource } from "./mushafSources";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import {
+  Platform,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import AppHeader from "../../components/AppHeader";
@@ -9,17 +15,12 @@ import { BrandColors as COLORS } from "../../constants/theme";
 import { styles } from "./MushafScreen.styles";
 
 type MushafFormat = {
-  id: string;
+  id: "indopak-15" | "indopak-16";
   lines: number;
   description: string;
 };
 
 const mushafFormats: MushafFormat[] = [
-  {
-    id: "indopak-13",
-    lines: 13,
-    description: "Traditional Quran with fewer lines per page.",
-  },
   {
     id: "indopak-15",
     lines: 15,
@@ -35,9 +36,22 @@ const mushafFormats: MushafFormat[] = [
 export default function MushafScreen() {
   const router = useRouter();
 
-  const [selectedFormat, setSelectedFormat] = useState<MushafFormat | null>(
-    null,
-  );
+  function isFormatAvailable(format: MushafFormat) {
+    return __DEV__ && Platform.OS === "web" && getMushafSource(format.id).available;
+  }
+
+  function openMushaf(format: MushafFormat) {
+    if (!isFormatAvailable(format)) {
+      return;
+    }
+
+    router.push({
+      pathname: "/mushaf-reader",
+      params: {
+        format: format.id,
+      },
+    });
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -67,18 +81,19 @@ export default function MushafScreen() {
           </Text>
 
           {mushafFormats.map((format) => {
-            const isSelected = selectedFormat?.id === format.id;
+            const available = isFormatAvailable(format);
 
             return (
               <TouchableOpacity
                 key={format.id}
-                style={[styles.formatCard, isSelected && styles.selectedCard]}
+                style={[styles.formatCard, !available && { opacity: 0.65 }]}
                 activeOpacity={0.8}
-                onPress={() => setSelectedFormat(format)}
+                disabled={!available}
+                onPress={() => openMushaf(format)}
                 accessibilityRole="button"
                 accessibilityLabel={`${format.lines}-Line Quran`}
                 accessibilityState={{
-                  selected: isSelected,
+                  disabled: !available,
                 }}
               >
                 <View style={styles.iconBox}>
@@ -94,36 +109,32 @@ export default function MushafScreen() {
                     {format.lines}-Line Quran
                   </Text>
 
-                  <Text style={styles.cardSubtitle}>Indo-Pak Script</Text>
+                  <Text style={styles.cardSubtitle}>{getMushafSource(format.id).publisher === "KFGQPC" ? "KFGQPC Hafs Nastaleeq" : "Darussalam Indo-Pak"}</Text>
 
                   <Text style={styles.cardDescription}>
                     {format.description}
                   </Text>
+
+                  {!available && (
+                    <Text
+                      style={[
+                        styles.cardDescription,
+                        { color: COLORS.primary },
+                      ]}
+                    >
+                      Coming Soon
+                    </Text>
+                  )}
                 </View>
 
                 <MaterialCommunityIcons
-                  name={isSelected ? "check-circle" : "chevron-right"}
+                  name={available ? "chevron-right" : "clock-outline"}
                   size={23}
                   color={COLORS.primary}
                 />
               </TouchableOpacity>
             );
           })}
-
-          {selectedFormat !== null && (
-            <View style={styles.notice}>
-              <MaterialCommunityIcons
-                name="information-outline"
-                size={24}
-                color={COLORS.primary}
-              />
-
-              <Text style={styles.noticeText}>
-                {selectedFormat.lines}-Line Quran selected. Verified Mushaf
-                pages are not yet available.
-              </Text>
-            </View>
-          )}
         </ScrollView>
       </View>
     </SafeAreaView>

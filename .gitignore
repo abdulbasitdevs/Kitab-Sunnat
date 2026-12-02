@@ -61,4 +61,5 @@ example
 /assets/database/*.tmp.db
 /assets/database/*.db-wal
 /assets/database/*.db-shm
-/assets/database/*.db-journal
+/assets/database/*.db-journal/public/mushaf-local/
+/public/mushaf-local/
