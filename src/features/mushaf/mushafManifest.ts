@@ -1,6 +1,6 @@
 import { getMushafSource, type MushafFormatId } from "./mushafSources";
 
-import { getMushafManifestUri, getMushafPageUri } from "./mushafStorage";
+import { getMushafPageUri, readMushafManifest } from "./mushafStorage";
 
 export type MushafPage = {
   page: number;
@@ -30,13 +30,18 @@ export async function loadMushafManifest(
 
   const source = getMushafSource(format);
 
-  const response = await fetch(getMushafManifestUri(format));
+  const rawData = await readMushafManifest(format);
 
-  if (!response.ok) {
-    throw new Error(`Unable to load Mushaf manifest: ${response.status}`);
+  if (typeof rawData !== "object" || rawData === null) {
+    throw new Error("Invalid Mushaf manifest.");
   }
 
-  const data = await response.json();
+  const data = rawData as {
+    edition: unknown;
+    version: number;
+    totalPages: unknown;
+    pages: unknown;
+  };
 
   if (
     typeof data.edition !== "string" ||

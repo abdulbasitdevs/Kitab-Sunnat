@@ -128,6 +128,7 @@ export default function AyahOptionsModal({
 
   useEffect(() => {
     if (visible) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPage(mode ?? "options");
     }
   }, [visible, mode]);

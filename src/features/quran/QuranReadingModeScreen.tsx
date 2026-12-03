@@ -6,9 +6,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import AppHeader from "../../components/AppHeader";
 import BottomNavigation from "../../components/BottomNavigation";
 import { BrandColors as COLORS } from "../../constants/theme";
+
+import { MUSHAF_SOURCES } from "../mushaf/mushafSources";
+import { isMushafStorageAvailable } from "../mushaf/mushafStorage";
+
 import { styles } from "./QuranReadingModeScreen.styles";
 
-const mushafFormats = [13, 15, 16] as const;
+const mushafFormats = Object.values(MUSHAF_SOURCES);
 
 export default function QuranReadingModeScreen() {
   const router = useRouter();
@@ -16,7 +20,6 @@ export default function QuranReadingModeScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
-        {/* FIXED HEADER */}
         <View style={styles.header}>
           <AppHeader
             title="Al Quran"
@@ -29,7 +32,6 @@ export default function QuranReadingModeScreen() {
           </Text>
         </View>
 
-        {/* SCROLLABLE CONTENT */}
         <ScrollView
           style={styles.scrollView}
           contentContainerStyle={styles.content}
@@ -41,7 +43,8 @@ export default function QuranReadingModeScreen() {
             Read, understand and connect with the Quran.
           </Text>
 
-          {/* QURAN WITH TRANSLATION */}
+          {/* Quran with Translation */}
+
           <TouchableOpacity
             style={styles.translationCard}
             activeOpacity={0.85}
@@ -80,63 +83,91 @@ export default function QuranReadingModeScreen() {
             </View>
           </TouchableOpacity>
 
-          {/* QURAN WITHOUT TRANSLATION */}
-          <TouchableOpacity
-            style={styles.mushafCard}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityLabel="Quran without Translation"
-            onPress={() => router.push("/mushaf")}
-          >
-            <View style={styles.cardTop}>
-              <View style={[styles.iconBox, styles.mushafIconBox]}>
-                <MaterialCommunityIcons
-                  name="book-open-page-variant-outline"
-                  size={32}
-                  color={COLORS.primary}
-                />
-              </View>
+          {/* Quran without Translation */}
 
-              <Text style={[styles.urduTitle, styles.mushafUrduTitle]}>
-                قرآن مجید بلا ترجمہ
+          <View style={styles.mushafCard}>
+            <View style={styles.mushafHeader}>
+              <Text style={styles.mushafUrduTitle}>قرآن مجید بلا ترجمہ</Text>
+
+              <Text style={styles.mushafTitle}>Quran without Translation</Text>
+
+              <Text style={styles.mushafDescription}>
+                Read the traditional Indo-Pak Mushaf
               </Text>
             </View>
 
-            <Text style={[styles.cardTitle, styles.mushafTitle]}>
-              Quran without Translation
-            </Text>
+            {mushafFormats.map((format, index) => {
+              const available = isMushafStorageAvailable(format.id);
 
-            <Text style={[styles.cardDescription, styles.mushafDescription]}>
-              Traditional Mushaf for recitation.
-            </Text>
+              return (
+                <View key={format.id}>
+                  {index > 0 && <View style={styles.mushafDivider} />}
 
-            <View style={styles.formatsRow}>
-              {mushafFormats.map((lines) => (
-                <View key={lines} style={styles.formatBox}>
-                  <Text style={styles.formatNumber}>{lines}</Text>
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    disabled={!available}
+                    accessibilityRole="button"
+                    accessibilityLabel={format.title}
+                    accessibilityState={{
+                      disabled: !available,
+                    }}
+                    style={[styles.mushafRow, !available && styles.disabledRow]}
+                    onPress={() =>
+                      router.push({
+                        pathname: "/mushaf",
+                        params: {
+                          format: format.id,
+                        },
+                      })
+                    }
+                  >
+                    <View
+                      style={[
+                        styles.bookCover,
+                        format.linesPerPage === 16 && styles.bookCoverAlternate,
+                      ]}
+                    >
+                      <View style={styles.bookBorder}>
+                        <View style={styles.bookDiamond}>
+                          <Text style={styles.bookNumber}>
+                            {format.linesPerPage}
+                          </Text>
+                        </View>
+                      </View>
 
-                  <Text style={styles.formatLabel}>Lines</Text>
+                      <View style={styles.bookSpine} />
+                    </View>
+
+                    <View style={styles.mushafRowContent}>
+                      <Text style={styles.mushafRowTitle}>
+                        {format.linesPerPage}-Line Mushaf
+                      </Text>
+
+                      <Text style={styles.mushafRowDescription}>
+                        {format.publisher === "KFGQPC"
+                          ? "King Fahd"
+                          : format.publisher}
+                        {" · "}
+                        {format.totalPages} pages
+                      </Text>
+
+                      {!available && (
+                        <Text style={styles.unavailableText}>Coming soon</Text>
+                      )}
+                    </View>
+
+                    <MaterialCommunityIcons
+                      name={available ? "chevron-right" : "clock-outline"}
+                      size={24}
+                      color={COLORS.primary}
+                    />
+                  </TouchableOpacity>
                 </View>
-              ))}
-            </View>
-
-            <View style={[styles.divider, styles.mushafDivider]} />
-
-            <View style={styles.cardFooter}>
-              <Text style={[styles.footerText, styles.mushafFooterText]}>
-                Select Mushaf Format
-              </Text>
-
-              <MaterialCommunityIcons
-                name="arrow-right"
-                size={24}
-                color={COLORS.primary}
-              />
-            </View>
-          </TouchableOpacity>
+              );
+            })}
+          </View>
         </ScrollView>
 
-        {/* FIXED BOTTOM NAVIGATION */}
         <BottomNavigation
           items={[
             {

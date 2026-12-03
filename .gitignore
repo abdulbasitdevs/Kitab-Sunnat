@@ -61,5 +61,8 @@ example
 /assets/database/*.tmp.db
 /assets/database/*.db-wal
 /assets/database/*.db-shm
-/assets/database/*.db-journal/public/mushaf-local/
+/assets/database/*.db-journal
+
+# Development-only Mushaf assets
 /public/mushaf-local/
+/assets/mushaf-local/

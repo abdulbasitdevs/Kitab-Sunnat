@@ -35,3 +35,14 @@ export function isMushafStorageAvailable(format: MushafFormatId): boolean {
 
   return source.available && Platform.OS === "web" && __DEV__;
 }
+export async function readMushafManifest(
+  format: MushafFormatId,
+): Promise<unknown> {
+  const response = await fetch(getMushafManifestUri(format));
+
+  if (!response.ok) {
+    throw new Error(`Unable to load Mushaf manifest: ${response.status}`);
+  }
+
+  return response.json();
+}

@@ -2,31 +2,54 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import AppHeader from "../components/AppHeader";
 import { BrandColors as COLORS } from "../constants/theme";
 
 import MushafReaderScreen from "../features/mushaf/MushafReaderScreen";
 
-import {
-  getMushafSource,
-  type MushafFormatId,
-} from "../features/mushaf/mushafSources";
+import type { MushafFormatId } from "../features/mushaf/mushafSources";
 
 import { isMushafStorageAvailable } from "../features/mushaf/mushafStorage";
 
 export default function MushafReaderRoute() {
   const router = useRouter();
 
-  const { format } = useLocalSearchParams<{
+  const { format, page, mode, number, name } = useLocalSearchParams<{
     format?: string;
+    page?: string;
+    mode?: string;
+    number?: string;
+    name?: string;
   }>();
 
   const formatId: MushafFormatId | null =
     format === "indopak-15" || format === "indopak-16" ? format : null;
 
-  const source = formatId ? getMushafSource(formatId) : null;
-
   const isAvailable = formatId !== null && isMushafStorageAvailable(formatId);
+  const requestedPage = Number(page);
+  const selectedNumber = Number(number);
+
+  const initialPage =
+    Number.isInteger(requestedPage) && requestedPage >= 1 ? requestedPage : 1;
+
+  const readingContext:
+    | {
+        mode: "surah" | "parah";
+        number: number;
+        name: string;
+      }
+    | undefined =
+    (mode === "surah" || mode === "parah") &&
+    Number.isInteger(selectedNumber) &&
+    selectedNumber >= 1 &&
+    selectedNumber <= (mode === "surah" ? 114 : 30) &&
+    typeof name === "string" &&
+    name.trim().length > 0
+      ? {
+          mode,
+          number: selectedNumber,
+          name,
+        }
+      : undefined;
 
   function goBack() {
     if (router.canGoBack()) {
@@ -36,54 +59,47 @@ export default function MushafReaderRoute() {
     }
   }
 
+  if (isAvailable && formatId) {
+    return (
+      <View style={styles.readerContainer}>
+        <MushafReaderScreen
+          key={`${formatId}-${initialPage}-${mode ?? ""}-${number ?? ""}`}
+          format={formatId}
+          onBack={goBack}
+          initialPage={initialPage}
+          readingContext={readingContext}
+        />
+      </View>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <AppHeader
-            title={source?.title ?? "Mushaf Reader"}
-            arabicTitle="القرآن الكريم"
-            onBack={goBack}
-          />
-        </View>
+      <View style={styles.noticeContainer}>
+        <Text style={styles.noticeTitle}>Mushaf Reader</Text>
 
-        {isAvailable && formatId ? (
-          <MushafReaderScreen key={formatId} format={formatId} />
-        ) : (
-          <View style={styles.noticeContainer}>
-            <Text style={styles.noticeTitle}>Mushaf Reader</Text>
+        <Text style={styles.noticeText}>
+          This Mushaf format is not yet available on this platform.
+        </Text>
 
-            <Text style={styles.noticeText}>
-              This Mushaf format is not yet available on this platform.
-            </Text>
-
-            <Pressable style={styles.backButton} onPress={goBack}>
-              <Text style={styles.backButtonText}>Go Back</Text>
-            </Pressable>
-          </View>
-        )}
+        <Pressable style={styles.backButton} onPress={goBack}>
+          <Text style={styles.backButtonText}>Go Back</Text>
+        </Pressable>
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: COLORS.primary,
-  },
-
-  container: {
+  readerContainer: {
     flex: 1,
     width: "100%",
-    backgroundColor: COLORS.background,
+    backgroundColor: "#FFFFFF",
   },
 
-  header: {
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 14,
-    paddingTop: 6,
-    paddingBottom: 10,
+  safeArea: {
+    flex: 1,
+    backgroundColor: COLORS.background,
   },
 
   noticeContainer: {

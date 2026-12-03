@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+
 import { AppFonts, BrandColors as COLORS } from "../../constants/theme";
 
 export const styles = StyleSheet.create({
@@ -62,18 +63,11 @@ export const styles = StyleSheet.create({
     marginBottom: 3,
   },
 
+  /* Quran with Translation */
+
   translationCard: {
     backgroundColor: COLORS.primary,
     borderRadius: 18,
-    padding: 18,
-    gap: 10,
-  },
-
-  mushafCard: {
-    backgroundColor: COLORS.softGold,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: COLORS.lightGold,
     padding: 18,
     gap: 10,
   },
@@ -94,10 +88,6 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
 
-  mushafIconBox: {
-    backgroundColor: COLORS.lightGold,
-  },
-
   urduTitle: {
     flex: 1,
     minWidth: 0,
@@ -109,18 +99,10 @@ export const styles = StyleSheet.create({
     writingDirection: "rtl",
   },
 
-  mushafUrduTitle: {
-    color: COLORS.primary,
-  },
-
   cardTitle: {
     fontSize: 20,
     fontWeight: "700",
     color: COLORS.white,
-  },
-
-  mushafTitle: {
-    color: COLORS.primary,
   },
 
   cardDescription: {
@@ -129,18 +111,10 @@ export const styles = StyleSheet.create({
     color: "#D5E6DC",
   },
 
-  mushafDescription: {
-    color: "#53665C",
-  },
-
   divider: {
     height: 1,
     backgroundColor: "#39745F",
     marginVertical: 3,
-  },
-
-  mushafDivider: {
-    backgroundColor: COLORS.lightGold,
   },
 
   cardFooter: {
@@ -157,37 +131,142 @@ export const styles = StyleSheet.create({
     color: COLORS.lightGold,
   },
 
-  mushafFooterText: {
-    color: COLORS.primary,
-  },
+  /* Quran without Translation */
 
-  formatsRow: {
-    flexDirection: "row",
-    gap: 8,
-    marginVertical: 4,
-  },
-
-  formatBox: {
-    flex: 1,
-    backgroundColor: "#FFFCF5",
+  mushafCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: COLORS.lightGold,
-    borderRadius: 10,
-    paddingVertical: 10,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 3,
+    borderColor: "#DDD5BD",
+    overflow: "hidden",
   },
 
-  formatNumber: {
-    fontSize: 24,
+  mushafHeader: {
+    backgroundColor: COLORS.softGold,
+    paddingHorizontal: 12,
+    paddingTop: 8,
+    paddingBottom: 15,
+    alignItems: "center",
+    gap: 5,
+  },
+
+  mushafUrduTitle: {
+    fontFamily: AppFonts.urdu,
+    fontSize: 23,
+    lineHeight: 58,
+    color: COLORS.primary,
+    textAlign: "center",
+    writingDirection: "rtl",
+  },
+
+  mushafTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: COLORS.primary,
+    textAlign: "center",
+  },
+
+  mushafDescription: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: COLORS.muted,
+    textAlign: "center",
+  },
+
+  mushafRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    gap: 13,
+    minHeight: 88,
+    backgroundColor: COLORS.white,
+  },
+
+  mushafDivider: {
+    height: 1,
+    backgroundColor: COLORS.border,
+    marginHorizontal: 14,
+  },
+
+  mushafRowContent: {
+    flex: 1,
+    minWidth: 0,
+    gap: 5,
+  },
+
+  mushafRowTitle: {
+    fontSize: 16,
     fontWeight: "700",
     color: COLORS.primary,
   },
 
-  formatLabel: {
+  mushafRowDescription: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: COLORS.muted,
+  },
+
+  /* Decorative Mushaf book icons */
+
+  bookCover: {
+    width: 47,
+    height: 62,
+    backgroundColor: COLORS.primary,
+    borderRadius: 4,
+    padding: 5,
+    borderWidth: 1,
+    borderColor: "#043B2D",
+    overflow: "hidden",
+  },
+
+  bookCoverAlternate: {
+    backgroundColor: "#28645D",
+    borderColor: "#20554F",
+  },
+
+  bookBorder: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: COLORS.gold,
+    borderRadius: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  bookDiamond: {
+    width: 25,
+    height: 25,
+    borderWidth: 1,
+    borderColor: COLORS.gold,
+    borderRadius: 2,
+    alignItems: "center",
+    justifyContent: "center",
+    transform: [{ rotate: "45deg" }],
+  },
+
+  bookNumber: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: COLORS.lightGold,
+    transform: [{ rotate: "-45deg" }],
+  },
+
+  bookSpine: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 1,
+    width: 2,
+    backgroundColor: "rgba(0,0,0,0.12)",
+  },
+
+  disabledRow: {
+    opacity: 0.6,
+  },
+
+  unavailableText: {
     fontSize: 11,
-    fontWeight: "500",
-    color: "#79602D",
+    color: COLORS.muted,
   },
 });

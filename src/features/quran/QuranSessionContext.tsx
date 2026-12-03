@@ -85,11 +85,9 @@ type QuranSessionContextValue = {
 
   setTafseer: (id: string) => boolean;
 
-
   resetTranslation: () => boolean;
 
   resetTafseer: () => boolean;
-
 };
 
 // ============================================
@@ -166,8 +164,6 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isQuranRoute) {
-      setSourcesLoading(false);
-
       return;
     }
 
@@ -335,6 +331,7 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!sourcesLoaded) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPreferences((previous) => {
       const sources =
         previous.translationLanguage === "en" ? englishSources : urduSources;
@@ -373,6 +370,7 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!sourcesLoaded) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPreferences((previous) => {
       const selectedSource = resolveSelectedTafseer(
         previous.tafseerId,
@@ -419,6 +417,7 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isQuranRoute && pathname !== "/sources") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPreferences(getDefaultPreferences());
     }
   }, [isQuranRoute, pathname, getDefaultPreferences]);
@@ -557,7 +556,6 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
   // Hide Tafseer without changing
   // the selected Tafseer source.
 
-
   // ==========================================
   // RESET TRANSLATION ONLY
   // ==========================================
@@ -630,7 +628,6 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
   // RESET ALL READER PREFERENCES
   // ==========================================
 
-
   // ==========================================
   // CONTEXT VALUE
   // ==========================================
@@ -655,10 +652,9 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
 
       tafseerSources,
 
-      sourcesLoading,
+      sourcesLoading: isQuranRoute && sourcesLoading,
 
       sourcesError,
-
       reloadSources,
 
       setTranslationLanguage,
@@ -667,11 +663,9 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
 
       setTafseer,
 
-
       resetTranslation,
 
       resetTafseer,
-
     }),
     [
       preferences,
@@ -681,6 +675,7 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
       translationLanguages,
       tafseerSources,
       sourcesLoading,
+      isQuranRoute,
       sourcesError,
       reloadSources,
       setTranslationLanguage,

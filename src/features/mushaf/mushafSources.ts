@@ -9,6 +9,7 @@ export type MushafSource = {
   imageFormat: "webp";
   webAssetPath: string;
   available: boolean;
+  deliveryType: "built-in" | "downloadable";
 };
 
 export const MUSHAF_SOURCES: Record<MushafFormatId, MushafSource> = {
@@ -21,6 +22,7 @@ export const MUSHAF_SOURCES: Record<MushafFormatId, MushafSource> = {
     imageFormat: "webp",
     webAssetPath: "/mushaf-local/15-line",
     available: true,
+    deliveryType: "built-in",
   },
 
   "indopak-16": {
@@ -32,6 +34,7 @@ export const MUSHAF_SOURCES: Record<MushafFormatId, MushafSource> = {
     imageFormat: "webp",
     webAssetPath: "/mushaf-local/16-line",
     available: true,
+    deliveryType: "built-in",
   },
 };
 
