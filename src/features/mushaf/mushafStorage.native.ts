@@ -1,10 +1,13 @@
 import { Directory, File, Paths } from "expo-file-system";
+
 import {
   getBundledMushafManifest,
   getBundledMushafPageAsset,
   hasBundledMushaf,
 } from "./mushafBundledAssets.native";
+
 import { getMushafSource, type MushafFormatId } from "./mushafSources";
+
 const pendingInstallations = new Map<MushafFormatId, Promise<void>>();
 
 function getMushafDirectory(format: MushafFormatId): Directory {
@@ -33,37 +36,110 @@ export function isMushafStorageAvailable(format: MushafFormatId): boolean {
   }
 
   const manifest = new File(getMushafDirectory(format), "manifest.json");
-  return manifest.exists || hasBundledMushaf(format);
+
+  return (manifest.exists && manifest.size > 0) || hasBundledMushaf(format);
 }
+
+async function readInstalledManifest(
+  format: MushafFormatId,
+): Promise<unknown | null> {
+  const source = getMushafSource(format);
+  const directory = getMushafDirectory(format);
+  const file = new File(directory, "manifest.json");
+
+  if (!file.exists || file.size <= 0) {
+    return null;
+  }
+
+  try {
+    const manifest = JSON.parse(await file.text());
+
+    if (
+      !manifest ||
+      typeof manifest.edition !== "string" ||
+      !Number.isInteger(manifest.version) ||
+      manifest.totalPages !== source.totalPages ||
+      !Array.isArray(manifest.pages) ||
+      manifest.pages.length !== source.totalPages
+    ) {
+      return null;
+    }
+
+    if (hasBundledMushaf(format)) {
+      const bundledManifest = getBundledMushafManifest(format);
+
+      if (JSON.stringify(manifest) !== JSON.stringify(bundledManifest)) {
+        return null;
+      }
+    }
+
+    for (let page = 1; page <= source.totalPages; page++) {
+      const entry = manifest.pages[page - 1];
+
+      if (
+        !entry ||
+        entry.page !== page ||
+        entry.file !== `page-${page}.webp` ||
+        !Number.isInteger(entry.width) ||
+        entry.width <= 0 ||
+        !Number.isInteger(entry.height) ||
+        entry.height <= 0
+      ) {
+        return null;
+      }
+
+      const pageFile = new File(directory, `page-${page}.webp`);
+
+      if (!pageFile.exists || pageFile.size <= 0) {
+        return null;
+      }
+    }
+
+    return manifest;
+  } catch {
+    return null;
+  }
+}
+
 export async function readMushafManifest(
   format: MushafFormatId,
 ): Promise<unknown> {
-  const file = new File(getMushafManifestUri(format));
+  const pending = pendingInstallations.get(format);
 
-  if (!file.exists || file.size <= 0) {
-    await installBundledMushaf(format);
+  if (pending) {
+    await pending;
   }
 
-  if (!file.exists || file.size <= 0) {
-    throw new Error("Mushaf content pack is not installed.");
+  const installedManifest = await readInstalledManifest(format);
+
+  if (installedManifest !== null) {
+    return installedManifest;
   }
 
-  return JSON.parse(await file.text());
+  await installBundledMushaf(format);
+
+  const verifiedManifest = await readInstalledManifest(format);
+
+  if (verifiedManifest === null) {
+    throw new Error("Mushaf content pack installation is incomplete.");
+  }
+
+  return verifiedManifest;
 }
+
 async function performBundledMushafInstallation(
   format: MushafFormatId,
 ): Promise<void> {
   const source = getMushafSource(format);
   const directory = getMushafDirectory(format);
-  const manifestFile = new File(directory, "manifest.json");
 
-  if (manifestFile.exists && manifestFile.size > 0) {
+  const manifestFile = new File(directory, "manifest.json");
+  const temporaryManifest = new File(directory, "manifest.tmp.json");
+
+  if ((await readInstalledManifest(format)) !== null) {
     return;
   }
 
-  if (manifestFile.exists) {
-    manifestFile.delete();
-  }
   if (!hasBundledMushaf(format)) {
     throw new Error("Bundled Mushaf is not available.");
   }
@@ -72,6 +148,14 @@ async function performBundledMushafInstallation(
     intermediates: true,
     idempotent: true,
   });
+
+  if (manifestFile.exists) {
+    manifestFile.delete();
+  }
+
+  if (temporaryManifest.exists) {
+    temporaryManifest.delete();
+  }
 
   for (let page = 1; page <= source.totalPages; page++) {
     const asset = getBundledMushafPageAsset(format, page);
@@ -83,23 +167,33 @@ async function performBundledMushafInstallation(
     }
 
     const sourceFile = new File(asset.localUri);
+
     const destinationFile = new File(directory, `page-${page}.webp`);
+
+    if (!sourceFile.exists || sourceFile.size <= 0) {
+      throw new Error(`Invalid bundled Mushaf page ${page}.`);
+    }
 
     if (destinationFile.exists) {
       destinationFile.delete();
     }
 
-    sourceFile.copy(destinationFile);
+    await sourceFile.copy(destinationFile);
 
-    if (!destinationFile.exists || destinationFile.size <= 0) {
+    if (!destinationFile.exists || destinationFile.size !== sourceFile.size) {
       throw new Error(`Unable to install Mushaf page ${page}.`);
     }
   }
 
   const manifest = getBundledMushafManifest(format);
 
-  await manifestFile.write(JSON.stringify(manifest));
+  temporaryManifest.create();
+
+  await temporaryManifest.write(JSON.stringify(manifest));
+
+  await temporaryManifest.move(manifestFile);
 }
+
 export function installBundledMushaf(format: MushafFormatId): Promise<void> {
   const pending = pendingInstallations.get(format);
 

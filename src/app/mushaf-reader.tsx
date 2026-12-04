@@ -54,8 +54,15 @@ export default function MushafReaderRoute() {
   function goBack() {
     if (router.canGoBack()) {
       router.back();
+    } else if (formatId) {
+      router.replace({
+        pathname: "/mushaf",
+        params: {
+          format: formatId,
+        },
+      });
     } else {
-      router.replace("/mushaf");
+      router.replace("/quran-reading-mode");
     }
   }
 
