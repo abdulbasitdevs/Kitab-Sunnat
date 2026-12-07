@@ -51,8 +51,8 @@ import ReaderAppearanceModal from "./components/ReaderAppearanceModal";
 import { useQuranSession } from "./QuranSessionContext";
 
 import {
-  DEFAULT_TRANSLATION_ID,
   DEFAULT_ENGLISH_TRANSLATION_ID,
+  DEFAULT_TRANSLATION_ID,
   type TranslationLanguage,
 } from "./readerSources";
 
@@ -417,6 +417,14 @@ export default function QuranReaderScreen() {
               };
             });
           } catch (error) {
+            if (__DEV__) {
+              console.error("Tafseer loading failed:", {
+                ayahId,
+                tafseerId,
+                error,
+              });
+            }
+
             if (!isActive) return;
 
             setTafseerResults((previous) => ({
@@ -767,7 +775,8 @@ export default function QuranReaderScreen() {
 
   const handleSelectEnglish = () => {
     const englishSource = englishTranslationSources.find(
-      (source) => source.id === DEFAULT_ENGLISH_TRANSLATION_ID && source.available,
+      (source) =>
+        source.id === DEFAULT_ENGLISH_TRANSLATION_ID && source.available,
     );
 
     if (!englishSource) {
@@ -840,7 +849,6 @@ export default function QuranReaderScreen() {
   //
   // Retain this callback for compatibility
   // with the existing AyahOptionsModal props.
-
 
   // ========================================
   // SHOW OR HIDE INDIVIDUAL TAFSEER

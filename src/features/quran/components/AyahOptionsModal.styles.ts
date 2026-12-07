@@ -328,8 +328,8 @@ export function createAyahOptionsModalStyles(
 
       fontFamily: URDU_FONT,
 
-      fontSize: 16,
-      lineHeight: 35,
+      fontSize: 13,
+      lineHeight: 29,
 
       color: colors.text,
 
@@ -337,16 +337,66 @@ export function createAyahOptionsModalStyles(
       writingDirection: "rtl",
     },
 
-    authorName: {
-      fontFamily: URDU_FONT,
+    // ========================================
+    // COMPACT TAFSEER SELECTION
+    // ========================================
 
+    translationSheet: {
+      height: "97%",
+      maxHeight: "97%",
+    },
+
+    tafseerSheet: {
+      height: "97%",
+      maxHeight: "97%",
+    },
+
+    tafseerSelectionRow: {
+      minHeight: 44,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      marginBottom: 6,
+      gap: 8,
+    },
+
+    tafseerNameRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 10,
+    },
+
+    tafseerBookColumn: {
+      flex: 1,
+      minWidth: 0,
+    },
+
+    tafseerBookName: {
+      fontFamily: URDU_FONT,
       fontSize: 13,
       lineHeight: 29,
+      color: colors.text,
+      textAlign: "left",
+      writingDirection: "rtl",
+    },
 
+    tafseerAuthorName: {
+      flex: 1,
+      minWidth: 0,
+      fontFamily: URDU_FONT,
+      fontSize: 13,
+      lineHeight: 29,
+      color: colors.secondary,
       textAlign: "right",
       writingDirection: "rtl",
+    },
 
-      color: colors.secondary,
+    tafseerDefaultLabel: {
+      alignSelf: "flex-start",
+      fontSize: 10,
+      fontWeight: "600",
+      color: colors.primary,
+      marginBottom: 2,
     },
 
     selectedText: {

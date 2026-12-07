@@ -337,6 +337,7 @@ export default function AyahOptionsModal({
         onPress={() => handleSelection(item)}
         style={({ pressed }) => [
           styles.selectionRow,
+          isTafseer && styles.tafseerSelectionRow,
           isSelected && styles.selectedRow,
           !item.available && styles.disabledRow,
           pressed && styles.pressedRow,
@@ -362,19 +363,50 @@ export default function AyahOptionsModal({
         </View>
 
         <View style={styles.selectionContent}>
-          <View style={styles.sourceNameRow}>
-            <Text
-              style={[styles.selectionName, isSelected && styles.selectedText]}
-            >
-              {item.name}
-            </Text>
-          </View>
+          {isTafseer ? (
+            <View style={styles.tafseerNameRow}>
+              <View style={styles.tafseerBookColumn}>
+                <Text
+                  style={[
+                    styles.tafseerBookName,
+                    isSelected && styles.selectedText,
+                  ]}
+                >
+                  {item.name}
+                </Text>
 
-          {isTafseer && item.author && (
-            <Text style={styles.authorName}>{item.author}</Text>
+                {isDefault && (
+                  <Text style={styles.tafseerDefaultLabel}>Default</Text>
+                )}
+              </View>
+
+              {item.author && (
+                <Text
+                  style={[
+                    styles.tafseerAuthorName,
+                    isSelected && styles.selectedText,
+                  ]}
+                >
+                  {item.author}
+                </Text>
+              )}
+            </View>
+          ) : (
+            <>
+              <View style={styles.sourceNameRow}>
+                <Text
+                  style={[
+                    styles.selectionName,
+                    isSelected && styles.selectedText,
+                  ]}
+                >
+                  {item.name}
+                </Text>
+              </View>
+
+              {isDefault && <Text style={styles.defaultLabel}>Default</Text>}
+            </>
           )}
-
-          {isDefault && <Text style={styles.defaultLabel}>Default</Text>}
 
           {!item.available && (
             <View style={styles.availabilityRow}>
@@ -466,7 +498,14 @@ export default function AyahOptionsModal({
           accessible={false}
         />
 
-        <View style={styles.sheet} accessibilityViewIsModal>
+        <View
+          style={[
+            styles.sheet,
+            page === "translation" && styles.translationSheet,
+            page === "tafseer" && styles.tafseerSheet,
+          ]}
+          accessibilityViewIsModal
+        >
           <View style={styles.handle} />
 
           {/* MODAL HEADER */}

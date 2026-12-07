@@ -139,15 +139,21 @@ export const URDU_TAFSEERS: ReaderSourceOption[] = [
     available: false,
   },
   {
-    id: "tafseer_abdussalam_bhutvi",
+    id: "urdu_tafseer_bhutvi",
     name: "تفسیر القرآن الکریم",
-    author: "عبدالسلام بن محمد",
+    author: "حافظ عبدالسلام بن محمد بھٹوی",
     available: false,
   },
   {
-    id: "tafseer_ibn_kathir",
+    id: "urdu_tafseer_ibn_kathir",
     name: "تفسیر ابن کثیر",
-    author: "حافظ ابن کثیر",
+    author: "حافظ عماد الدین ابن کثیر",
+    available: false,
+  },
+  {
+    id: "urdu_tafseer_sanai",
+    name: "تفسیر ثنائی",
+    author: "مولانا ثناء اللہ امرتسری",
     available: false,
   },
   {
@@ -164,8 +170,9 @@ export const URDU_TAFSEERS: ReaderSourceOption[] = [
 
 const LEGACY_TAFSEER_IDS: Readonly<Record<string, string>> = {
   tafseer_maududi: "urdu_tafheem_ul_quran",
+  tafseer_abdussalam_bhutvi: "urdu_tafseer_bhutvi",
+  tafseer_ibn_kathir: "urdu_tafseer_ibn_kathir",
 };
-
 export function normalizeTafseerId(sourceId: string): string {
   return LEGACY_TAFSEER_IDS[sourceId] ?? sourceId;
 }

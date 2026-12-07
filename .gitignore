@@ -66,3 +66,8 @@ example
 # Development-only Mushaf assets
 /public/mushaf-local/
 /assets/mushaf-local/
+
+# Hadith datasets - keep unapproved content local
+/datasets/hadith/**
+!/datasets/hadith/**/
+!/datasets/hadith/**/*.metadata.json

@@ -1,0 +1,72 @@
+{
+  "id": "urdu_tafseer_bhutvi",
+  "edition": "ketabonline-1002100",
+  "language": "ur",
+  "languageName": "Urdu",
+  "contentType": "tafseer",
+  "book": {
+    "name": "Tafseer Al-Quran Al-Kareem",
+    "nameUrdu": "تفسیر القرآن الکریم",
+    "publisher": "Dar-ul-Andalus",
+    "publisherUrdu": "دار الاندلس"
+  },
+  "author": {
+    "name": "Abdussalam bin Muhammad Bhutvi",
+    "nameUrdu": "حافظ عبدالسلام بن محمد بھٹوی"
+  },
+  "source": {
+    "provider": "KetabOnline",
+    "originalDigitalSource": "المكتبة الشاملة أردو",
+    "website": "https://ketabonline.com",
+    "resourceUrl": "https://ketabonline.com/ur/books/1002100",
+    "bookId": 1002100,
+    "downloadDate": "2026-12-04",
+    "originalFilename": "1002100.data.json",
+    "archiveFilename": "1002100.data.zip"
+  },
+  "dataset": {
+    "filename": "ur.abdussalambhutvi-tafseer.json",
+    "format": "ketabonline-tafseer-json",
+    "encoding": "UTF-8",
+    "contentFormat": "HTML",
+    "fileSizeBytes": 43015135,
+    "sha256": "520b421b8378ec596e9f71d4326e7728571f25807a3d79f073081caa02700f1a",
+    "totalPages": 6348,
+    "totalSurahs": 114,
+    "totalAyahs": 6236,
+    "nonemptyAyahRecords": 5234,
+    "emptyAyahRecords": 1002,
+    "totalSeparateBismillahRecords": 112,
+    "nonemptyBismillahRecords": 60,
+    "emptyBismillahRecords": 52,
+    "combinedAyahRanges": 0,
+    "originalSourcePreserved": true
+  },
+  "validation": {
+    "structuralValidationPassed": true,
+    "tanzilAyahMappingVerified": true,
+    "duplicatePageIds": 0,
+    "duplicateAyahMappings": 0,
+    "missingAyahMappings": 0,
+    "unexpectedAyahMappings": 0,
+    "unicodeReplacementCharacters": 0,
+    "fullContentReviewCompleted": false,
+    "emptyRecordsReviewCompleted": false,
+    "originalEditionVerified": false
+  },
+  "integration": {
+    "strategy": "original-ayah-mapping",
+    "preserveOriginalHtml": true,
+    "includeAlFatihaBismillah": true,
+    "includeSeparateBismillahTafseer": false,
+    "preserveSeparateBismillahInDataset": true,
+    "automaticallyLinkEmptyAyahs": false,
+    "developmentOnly": true
+  },
+  "licensing": {
+    "copyrightHolderVerified": false,
+    "redistributionPermissionVerified": false,
+    "commercialPermissionVerified": false,
+    "approvedForPublicRelease": false
+  }
+}

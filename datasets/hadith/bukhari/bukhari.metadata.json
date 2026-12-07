@@ -1,0 +1,110 @@
+{
+  "sourceId": "sahih_bukhari",
+  "sourceBookId": 1003005,
+  "sourceProvider": "KetabOnline",
+  "sourceUrl": "https://ketabonline.com/ur/books/1003005",
+  "metadataApiUrl": "https://backend.ketabonline.com/api/v2/books/1003005",
+  "originalSourceMetadata": {
+    "title": "صحیح بخاری",
+    "author": "محمد بن اسماعیل البخاری",
+    "translator": "حافظ عبدالستار حماد",
+    "publisher": "دارالسلام",
+    "publicationYear": "2012",
+    "sourceLibrary": "المكتبة الشاملة أردو"
+  },
+  "contentAttribution": {
+    "translator": "مولانا محمد داؤد راز",
+    "commentaryAuthor": "مولانا محمد داؤد راز",
+    "verificationStatus": "sample-verified",
+    "metadataConflict": true,
+    "publisherVerified": false,
+    "editionVerified": false,
+    "translationSamples": [1, 121, 3414, 3424, 3430, 7563],
+    "commentarySamples": [6148, 7562, 7563],
+    "referenceProvider": "Islamic Urdu Books",
+    "referenceUrl": "https://islamicurdubooks.com/"
+  },
+  "originalArchive": {
+    "sizeBytes": 6990432,
+    "sha256": "9dd955d827662ba8fa8e9d95d8b8fb48b1ddb49ccbaabf1696f902b8999fcb6f"
+  },
+  "originalDataset": {
+    "fileName": "bukhari-original.json",
+    "sizeBytes": 73208649,
+    "sha256": "b9c7f7805593919d1bdc25c931b9575c9147b12db3f29257fe614f20cd8e30b0",
+    "encoding": "utf-8"
+  },
+  "structureAudit": {
+    "totalHadithRecords": 7563,
+    "paginationRecords": 7563,
+    "indexEntries": 100,
+    "emptyContentRecords": 0,
+    "hadithNumberMismatches": 0,
+    "fullTextVerificationComplete": false
+  },
+  "knownContentIssues": {
+    "missingTranslationAndCommentary": [122],
+    "emptyFormattingParagraph": [1296],
+    "mixedArabicUrduParagraph": [6576],
+    "privateUseCharacters": {
+      "codePoint": "U+E002",
+      "occurrences": 54,
+      "globalReplacementAllowed": false
+    },
+    "replacementCharacters": {
+      "codePoint": "U+FFFD",
+      "occurrences": 8,
+      "affectedHadiths": [3430, 6148, 7562, 7563]
+    },
+    "translationQualityReviewRequired": [3414, 3424, 3430],
+    "translationAlignmentReviewRequired": true
+  },
+  "corrections": [
+    {
+      "hadithNumber": 122,
+      "file": "corrections/bukhari-122.json",
+      "sha256": "18837cae451145bf0f9c89c2d28df4749d579ac569f96967258a5bbb7d2e97ef",
+      "status": "pending-edition-and-rights-review"
+    },
+    {
+      "hadithNumber": 3414,
+      "file": "corrections/bukhari-3414.json",
+      "sha256": "98fbe639d050df2bbb2a69c0d9b96eab48673f768ac8aa9160e525ee341302c8",
+      "status": "pending-edition-and-rights-review"
+    },
+    {
+      "hadithNumber": 3424,
+      "file": "corrections/bukhari-3424.json",
+      "sha256": "670f731a5e9e574459ff96a6e659dce06b6c4e697caad355ce1a23c049e3dcfd",
+      "status": "pending-edition-and-rights-review"
+    },
+    {
+      "hadithNumber": 3427,
+      "file": "corrections/bukhari-3427.json",
+      "sha256": "75c56c827db31c08fd18211c21a7f9dca15dac9543a13338cc38d74cbd3e959d",
+      "status": "pending-edition-and-rights-review"
+    },
+    {
+      "hadithNumber": 3430,
+      "file": "corrections/bukhari-3430.json",
+      "sha256": "15226b334b3390cd291f158688db86301defe74dfc72ddf1f87dd42295540b8f",
+      "status": "pending-edition-and-rights-review"
+    }
+  ],
+  "compressionTest": {
+    "algorithm": "deflate-raw",
+    "level": 9,
+    "encoding": "utf-8",
+    "testedRecords": 7563,
+    "verifiedRecords": 7563,
+    "originalContentMiB": 26.17,
+    "compressedContentMiB": 9.33,
+    "sizeReductionPercent": 64.34,
+    "losslessVerification": true
+  },
+  "distribution": {
+    "developmentOnly": true,
+    "redistributionApproved": false,
+    "publicReleaseAllowed": false
+  }
+}

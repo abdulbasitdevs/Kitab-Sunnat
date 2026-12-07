@@ -1,3 +1,4 @@
+import { inflateSync, strFromU8 } from "fflate";
 import { getQuranDatabase } from "../quranConnection";
 
 // --------------------------------------------------
@@ -128,6 +129,24 @@ function mapSource(row: TafseerSourceRow): TafseerSource {
   };
 }
 
+function decodeTafseerText(value: string): string {
+  if (
+    typeof value !== "string" ||
+    value.length === 0 ||
+    value.length % 2 !== 0 ||
+    !/^[0-9a-f]+$/i.test(value)
+  ) {
+    throw new Error("Invalid compressed Tafseer data.");
+  }
+
+  const bytes = new Uint8Array(value.length / 2);
+
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = Number.parseInt(value.slice(i * 2, i * 2 + 2), 16);
+  }
+
+  return strFromU8(inflateSync(bytes));
+}
 function mapNote(row: TafseerNoteRow): TafseerNote {
   return {
     sourceId: row.source_id,
@@ -136,8 +155,8 @@ function mapNote(row: TafseerNoteRow): TafseerNote {
     surahId: row.surah_id,
     ayahNumber: row.ayah_number,
 
-    // Preserve original Tafseer text.
-    text: row.text_tafseer,
+    // Restore original Tafseer text losslessly.
+    text: decodeTafseerText(row.text_tafseer),
 
     referenceLabel: row.reference_label,
     position: row.position,
@@ -168,7 +187,7 @@ const NOTE_FIELDS = `
   l.ayah_id,
   a.surah_id,
   a.ayah_number,
-  n.text_tafseer,
+HEX(n.text_tafseer) AS text_tafseer,
   l.reference_label,
   l.position,
   n.source_url,

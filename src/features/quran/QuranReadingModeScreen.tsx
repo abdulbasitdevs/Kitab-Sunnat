@@ -92,9 +92,45 @@ export default function QuranReadingModeScreen() {
               <Text style={styles.mushafTitle}>Quran without Translation</Text>
 
               <Text style={styles.mushafDescription}>
-                Read the traditional Indo-Pak Mushaf
+                Read the Uthmani Quran or traditional Indo-Pak Mushaf
               </Text>
             </View>
+
+            <TouchableOpacity
+              style={styles.mushafRow}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Arabic Quran Uthmani"
+              onPress={() => router.push("/uthmani")}
+            >
+              <View style={styles.bookCover}>
+                <View style={styles.bookBorder}>
+                  <View style={styles.bookDiamond}>
+                    <Text style={styles.bookNumber}>16</Text>
+                  </View>
+                </View>
+
+                <View style={styles.bookSpine} />
+              </View>
+
+              <View style={styles.mushafRowContent}>
+                <Text style={styles.mushafRowTitle}>
+                  Arabic Quran — Uthmani
+                </Text>
+
+                <Text style={styles.mushafRowDescription}>
+                  Uthmani Script · 16-Line Layout
+                </Text>
+              </View>
+
+              <MaterialCommunityIcons
+                name="chevron-right"
+                size={24}
+                color={COLORS.primary}
+              />
+            </TouchableOpacity>
+
+            <View style={styles.mushafDivider} />
 
             {mushafFormats.map((format, index) => {
               const available = isMushafStorageAvailable(format.id);

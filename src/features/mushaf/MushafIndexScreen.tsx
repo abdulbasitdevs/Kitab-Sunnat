@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { FlatList, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import AppIntroBanner from "../../components/branding/AppIntroBanner";
 
 import AppHeader from "../../components/AppHeader";
 import BottomNavigation from "../../components/BottomNavigation";
@@ -286,6 +287,10 @@ export default function MushafIndexScreen({ format }: Props) {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
+        {/* KITAB O SUNNAT INTRO BANNER */}
+
+        <AppIntroBanner />
+
         {/* Header and search */}
 
         <View style={styles.header}>

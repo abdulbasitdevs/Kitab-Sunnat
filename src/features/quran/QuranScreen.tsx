@@ -5,6 +5,7 @@ import { FlatList, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AppHeader from "../../components/AppHeader";
 import BottomNavigation from "../../components/BottomNavigation";
+import AppIntroBanner from "../../components/branding/AppIntroBanner";
 import EmptyState from "../../components/EmptyState";
 import SearchBar from "../../components/SearchBar";
 import { BrandColors } from "../../constants/theme";
@@ -12,22 +13,30 @@ import parahData from "../../data/quran/parahs.json";
 import arabicNames from "../../data/quran/surah-arabic-names.json";
 import surahData from "../../data/quran/surahs.json";
 import { styles } from "./QuranScreen.styles";
+import type { QuranBookmarkMode } from "./surahBookmarksStorage";
 import { useSurahBookmarks } from "./useSurahBookmarks";
-
 const COLORS = {
   ...BrandColors,
   gold: BrandColors.lightGold,
 };
 type Tab = "Surah" | "Parah" | "Bookmarks";
 
-export default function QuranScreen() {
+type QuranScreenProps = {
+  mode?: QuranBookmarkMode;
+};
+
+export default function QuranScreen({
+  mode = "translation",
+}: QuranScreenProps) {
   const router = useRouter();
+
+  const readerPath = mode === "uthmani" ? "/uthmani-reader" : "/quran-reader";
 
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState<Tab>("Surah");
   const [selected, setSelected] = useState("");
 
-  const { ids, ready, error, toggle } = useSurahBookmarks();
+  const { ids, ready, error, toggle } = useSurahBookmarks(mode);
   const savedSurahs = surahData.filter((surah) => ids.includes(surah.id));
 
   const tabs: Tab[] = ["Surah", "Parah", "Bookmarks"];
@@ -85,7 +94,7 @@ export default function QuranScreen() {
         activeOpacity={0.75}
         onPress={() =>
           router.push({
-            pathname: "/quran-reader",
+            pathname: readerPath,
             params: {
               surahId: String(item.id),
             },
@@ -137,7 +146,12 @@ export default function QuranScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
+        {/* KITAB O SUNNAT INTRO BANNER */}
+
+        <AppIntroBanner />
+
         {/* COMPACT HEADER */}
+
         <View style={styles.header}>
           <AppHeader
             title="Al Quran"
@@ -257,7 +271,7 @@ export default function QuranScreen() {
                   activeOpacity={0.75}
                   onPress={() =>
                     router.push({
-                      pathname: "/quran-reader",
+                      pathname: readerPath,
                       params: {
                         juzId: String(item),
                       },

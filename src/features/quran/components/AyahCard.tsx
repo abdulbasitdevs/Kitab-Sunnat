@@ -1,5 +1,11 @@
+import { useQuranSession } from "../QuranSessionContext";
+
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { formatTafseerText } from "../formatTafseerText";
+import {
+  DEFAULT_READER_DISPLAY_PREFERENCES,
+  scaleReaderText,
+} from "../readerDisplayPreferences";
 
 import { memo } from "react";
 
@@ -92,6 +98,59 @@ function AyahCard({
   const styles = getAyahCardStyles(appearance);
 
   // ========================================
+  // SHARED READER DISPLAY SETTINGS
+  // ========================================
+
+  const { displayPreferences } = useQuranSession();
+
+  const {
+    showArabic,
+    showTranslation,
+    arabicFontSize,
+    translationFontSize,
+    tafseerFontSize,
+  } = displayPreferences;
+
+  // ========================================
+  // DYNAMIC READING FONT SIZES
+  // ========================================
+
+  const arabicTextSize = scaleReaderText(
+    30,
+    65,
+    arabicFontSize,
+    DEFAULT_READER_DISPLAY_PREFERENCES.arabicFontSize,
+  );
+
+  const urduTextSize = scaleReaderText(
+    18,
+    42,
+    translationFontSize,
+    DEFAULT_READER_DISPLAY_PREFERENCES.translationFontSize,
+  );
+
+  const englishTextSize = scaleReaderText(
+    16,
+    28,
+    translationFontSize,
+    DEFAULT_READER_DISPLAY_PREFERENCES.translationFontSize,
+  );
+
+  const tafseerTextSize = scaleReaderText(
+    17,
+    40,
+    tafseerFontSize,
+    DEFAULT_READER_DISPLAY_PREFERENCES.tafseerFontSize,
+  );
+
+  const tafseerReferenceSize = scaleReaderText(
+    15,
+    34,
+    tafseerFontSize,
+    DEFAULT_READER_DISPLAY_PREFERENCES.tafseerFontSize,
+  );
+
+  // ========================================
   // CONTENT AVAILABILITY
   // ========================================
 
@@ -181,32 +240,34 @@ function AyahCard({
           </Pressable>
         </View>
       </View>
-
       {/* ORIGINAL ARABIC QURAN */}
 
-      <Text style={styles.arabicText} selectable>
-        {ayah.text_arabic}
-      </Text>
+      {showArabic && (
+        <Text style={[styles.arabicText, arabicTextSize]} selectable>
+          {ayah.text_arabic}
+        </Text>
+      )}
 
       {/* URDU TRANSLATION */}
 
-      {hasUrduTranslation && (
+      {showTranslation && hasUrduTranslation && (
         <>
-          <View style={styles.divider} />
+          {showArabic && <View style={styles.divider} />}
 
-          <Text style={styles.urduTranslation} selectable>
+          <Text style={[styles.urduTranslation, urduTextSize]} selectable>
             {urduTranslation}
           </Text>
         </>
       )}
-
       {/* ENGLISH TRANSLATION */}
 
-      {hasEnglishTranslation && (
+      {showTranslation && hasEnglishTranslation && (
         <>
-          <View style={styles.divider} />
+          {(showArabic || hasUrduTranslation) && (
+            <View style={styles.divider} />
+          )}
 
-          <Text style={styles.englishTranslation} selectable>
+          <Text style={[styles.englishTranslation, englishTextSize]} selectable>
             {englishTranslation}
           </Text>
         </>
@@ -296,13 +357,16 @@ function AyahCard({
                 {index > 0 && <View style={styles.tafseerDivider} />}
 
                 {note.referenceLabel ? (
-                  <Text style={styles.tafseerReference} selectable>
+                  <Text
+                    style={[styles.tafseerReference, tafseerReferenceSize]}
+                    selectable
+                  >
                     {"حاشیہ نمبر "}
                     {note.referenceLabel}
                   </Text>
                 ) : null}
 
-                <Text style={styles.tafseerText} selectable>
+                <Text style={[styles.tafseerText, tafseerTextSize]} selectable>
                   {formatTafseerText(note.text)}
                 </Text>
               </View>

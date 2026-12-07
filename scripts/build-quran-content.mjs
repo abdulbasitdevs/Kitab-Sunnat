@@ -31,7 +31,7 @@ const OUTPUT_DIR = resolve(ROOT, "assets/database");
 const OUTPUT_PATH = resolve(OUTPUT_DIR, "quran-content.dev.db");
 
 const SUPPORTED_REGISTRY_VERSION = 1;
-const SUPPORTED_SCHEMA_VERSION = 5;
+const SUPPORTED_SCHEMA_VERSION = 6;
 const EXPECTED_BASE_VERSION = "2";
 
 // --------------------------------------------------
@@ -1099,6 +1099,14 @@ function updateDatabaseMetadata(
 
     translation_nonempty_footnote_count: String(statistics.nonemptyFootnotes),
 
+    tafseer_storage_format: "blob",
+
+    tafseer_compression: "deflate-raw",
+
+    tafseer_compression_version: "1",
+
+    tafseer_text_encoding: "utf-8",
+
     tafseer_source_count: String(tafseerStatistics.sourceCount),
 
     tafseer_note_count: String(tafseerStatistics.noteCount),
@@ -1161,14 +1169,18 @@ function verifyReplacementAllowed(registry) {
     // Only permit the explicitly reviewed
     // schema version 4 to 5 upgrade.
 
+    // Only permit explicitly reviewed schema upgrades.
+
     assert(
       currentSchema === registry.schemaVersion ||
         (currentSchema === 4 &&
           registry.schemaVersion === 5 &&
-          process.argv.includes("--upgrade-schema-4-to-5")),
-      "Schema replacement requires separate review. For the reviewed 4 to 5 upgrade, use --upgrade-schema-4-to-5.",
+          process.argv.includes("--upgrade-schema-4-to-5")) ||
+        (currentSchema === 5 &&
+          registry.schemaVersion === 6 &&
+          process.argv.includes("--upgrade-schema-5-to-6")),
+      "Schema replacement requires an explicitly reviewed upgrade flag.",
     );
-
     assert(
       registry.contentRevision > currentRevision,
       "Increase contentRevision before replacing existing database.",

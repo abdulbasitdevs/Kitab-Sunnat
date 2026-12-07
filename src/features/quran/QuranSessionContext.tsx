@@ -1,4 +1,10 @@
 import { usePathname } from "expo-router";
+import {
+  DEFAULT_READER_DISPLAY_PREFERENCES,
+  normalizeReaderFontSize,
+  type ReaderDisplayPreferences,
+  type ReaderFontSizeKey,
+} from "./readerDisplayPreferences";
 
 import {
   createContext,
@@ -55,6 +61,16 @@ type TranslationLanguageOption = {
 };
 
 type QuranSessionContextValue = {
+  displayPreferences: ReaderDisplayPreferences;
+
+  setShowArabic: (visible: boolean) => void;
+
+  setShowTranslation: (visible: boolean) => void;
+
+  setReaderFontSize: (key: ReaderFontSizeKey, value: number) => void;
+
+  resetDisplayPreferences: () => void;
+
   translationLanguage: TranslationLanguage;
   translationId: string;
 
@@ -133,6 +149,15 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
   const [preferences, setPreferences] = useState<QuranSessionPreferences>({
     ...DEFAULT_PREFERENCES,
   });
+
+  // ==========================================
+  // SHARED READER DISPLAY PREFERENCES
+  // ==========================================
+
+  const [displayPreferences, setDisplayPreferences] =
+    useState<ReaderDisplayPreferences>({
+      ...DEFAULT_READER_DISPLAY_PREFERENCES,
+    });
 
   // ==========================================
   // DATABASE SOURCE STATE
@@ -625,8 +650,61 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
   }, [tafseerSources]);
 
   // ==========================================
-  // RESET ALL READER PREFERENCES
+  // SHOW OR HIDE ARABIC
   // ==========================================
+
+  const setShowArabic = useCallback((visible: boolean) => {
+    setDisplayPreferences((previous) => ({
+      ...previous,
+
+      showArabic: visible,
+    }));
+  }, []);
+
+  // ==========================================
+  // SHOW OR HIDE TRANSLATION
+  // ==========================================
+
+  const setShowTranslation = useCallback((visible: boolean) => {
+    setDisplayPreferences((previous) => ({
+      ...previous,
+
+      showTranslation: visible,
+    }));
+  }, []);
+
+  // ==========================================
+  // CHANGE READER FONT SIZE
+  // ==========================================
+
+  const setReaderFontSize = useCallback(
+    (key: ReaderFontSizeKey, value: number) => {
+      const normalizedValue = normalizeReaderFontSize(key, value);
+
+      setDisplayPreferences((previous) => {
+        if (previous[key] === normalizedValue) {
+          return previous;
+        }
+
+        return {
+          ...previous,
+
+          [key]: normalizedValue,
+        };
+      });
+    },
+    [],
+  );
+
+  // ==========================================
+  // RESET READER DISPLAY SETTINGS
+  // ==========================================
+
+  const resetDisplayPreferences = useCallback(() => {
+    setDisplayPreferences({
+      ...DEFAULT_READER_DISPLAY_PREFERENCES,
+    });
+  }, []);
 
   // ==========================================
   // CONTEXT VALUE
@@ -634,6 +712,13 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<QuranSessionContextValue>(
     () => ({
+      displayPreferences,
+
+      setShowArabic,
+      setShowTranslation,
+      setReaderFontSize,
+      resetDisplayPreferences,
+
       translationLanguage: preferences.translationLanguage,
 
       translationId: preferences.translationId,
@@ -668,6 +753,12 @@ export function QuranSessionProvider({ children }: { children: ReactNode }) {
       resetTafseer,
     }),
     [
+      displayPreferences,
+      setShowArabic,
+      setShowTranslation,
+      setReaderFontSize,
+      resetDisplayPreferences,
+
       preferences,
       translationSources,
       urduSources,

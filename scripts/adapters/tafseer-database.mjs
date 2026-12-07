@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { deflateRawSync, inflateRawSync } from "node:zlib";
 
 // --------------------------------------------------
 // PERMANENT TAFSEER DATABASE SCHEMA
@@ -32,7 +33,8 @@ export function createTafseerTables(db) {
     CREATE TABLE tafseer_notes (
       source_id TEXT NOT NULL,
       note_id TEXT NOT NULL,
-      text_tafseer TEXT NOT NULL,
+   text_tafseer BLOB NOT NULL
+  CHECK (typeof(text_tafseer) = 'blob' AND length(text_tafseer) > 0),
       source_url TEXT NOT NULL,
 
       is_supplementary INTEGER NOT NULL DEFAULT 0
@@ -156,13 +158,22 @@ export function importTafseerSources(db, sources) {
 
     statistics.sourceCount++;
 
-    // Preserve original Tafseer text without modification.
+    // Store original Tafseer text using lossless compression.
 
     for (const note of notes) {
+      const originalBytes = Buffer.from(note.text, "utf8");
+
+      const compressedBytes = deflateRawSync(originalBytes);
+
+      assert.ok(
+        inflateRawSync(compressedBytes).equals(originalBytes),
+        `Tafseer compression verification failed: ${note.noteId}`,
+      );
+
       insertNote.run(
         id,
         note.noteId,
-        note.text,
+        compressedBytes,
         note.sourceUrl,
         note.isSupplementary ? 1 : 0,
       );
@@ -270,8 +281,20 @@ export function verifyImportedTafseers(db, sources, statistics) {
 
       assert.ok(actual, `Missing imported note: ${expected.noteId}`);
 
+      assert.ok(
+        actual.text_tafseer instanceof Uint8Array,
+        `Invalid compressed Tafseer storage: ${expected.noteId}`,
+      );
+
+      const restoredBytes = inflateRawSync(actual.text_tafseer);
+
+      assert.ok(
+        restoredBytes.equals(Buffer.from(expected.text, "utf8")),
+        `Original Tafseer bytes changed: ${expected.noteId}`,
+      );
+
       assert.equal(
-        actual.text_tafseer,
+        restoredBytes.toString("utf8"),
         expected.text,
         `Original Tafseer text changed: ${expected.noteId}`,
       );

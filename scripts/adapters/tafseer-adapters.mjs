@@ -293,13 +293,196 @@ function readQulFootnotesTafseer(buffer, source, metadata, originalAyahs) {
     },
   };
 }
+// --------------------------------------------------
+// KETABONLINE TAFSEER ADAPTER
+// --------------------------------------------------
 
+function readKetabOnlineTafseer(buffer, source, metadata, originalAyahs) {
+  const dataset = readJson(buffer);
+
+  assert(
+    isObject(dataset) && Array.isArray(dataset.pages),
+    "Invalid KetabOnline Tafseer dataset.",
+  );
+
+  assert(
+    buffer.length === metadata.dataset.fileSizeBytes,
+    "KetabOnline dataset file size mismatch.",
+  );
+
+  assert(
+    dataset.pages.length === metadata.dataset.totalPages,
+    "KetabOnline page count mismatch.",
+  );
+
+  const expectedKeys = new Set(
+    originalAyahs.map((ayah) => `${ayah.surah_id}:${ayah.ayah_number}`),
+  );
+
+  const records = new Map();
+  const pageIds = new Set();
+  const bismillahSurahs = new Set();
+
+  let nonemptyBismillahRecords = 0;
+  let emptyBismillahRecords = 0;
+
+  for (const page of dataset.pages) {
+    assert(
+      isObject(page) && isObject(page.quran),
+      "Invalid KetabOnline page record.",
+    );
+
+    assert(
+      page.id != null && String(page.id).trim().length > 0,
+      "Missing KetabOnline page ID.",
+    );
+
+    const pageId = String(page.id);
+
+    assert(!pageIds.has(pageId), `Duplicate KetabOnline page: ${pageId}`);
+
+    pageIds.add(pageId);
+
+    const surahId = Number(page.quran.sura_id);
+    const fromAyah = Number(page.quran.from_aya_id);
+    const toAyah = Number(page.quran.to_aya_id);
+
+    assert(
+      Number.isInteger(surahId) &&
+        surahId >= 1 &&
+        surahId <= 114 &&
+        Number.isInteger(fromAyah) &&
+        fromAyah >= 0 &&
+        Number.isInteger(toAyah) &&
+        fromAyah === toAyah,
+      `Invalid Quran mapping: ${pageId}`,
+    );
+
+    const text = page.content ?? "";
+
+    assert(
+      typeof text === "string" && !text.includes("\uFFFD"),
+      `Invalid Tafseer content: ${pageId}`,
+    );
+
+    // Preserve separate Bismillah records in the raw dataset.
+    // Only Al-Fatiha's canonical Ayah 1 is imported normally.
+
+    if (fromAyah === 0) {
+      assert(
+        surahId !== 1 && surahId !== 9 && !bismillahSurahs.has(surahId),
+        `Invalid separate Bismillah: ${surahId}`,
+      );
+
+      bismillahSurahs.add(surahId);
+
+      if (text.trim().length > 0) {
+        nonemptyBismillahRecords++;
+      } else {
+        emptyBismillahRecords++;
+      }
+
+      continue;
+    }
+
+    const key = `${surahId}:${fromAyah}`;
+
+    assert(expectedKeys.has(key), `Unexpected KetabOnline Ayah: ${key}`);
+
+    assert(!records.has(key), `Duplicate KetabOnline Ayah: ${key}`);
+
+    records.set(key, {
+      pageId,
+      text,
+    });
+  }
+
+  assert(
+    records.size === originalAyahs.length,
+    "KetabOnline canonical Ayah count mismatch.",
+  );
+
+  assert(
+    bismillahSurahs.size === metadata.dataset.totalSeparateBismillahRecords &&
+      nonemptyBismillahRecords === metadata.dataset.nonemptyBismillahRecords &&
+      emptyBismillahRecords === metadata.dataset.emptyBismillahRecords,
+    "KetabOnline Bismillah statistics mismatch.",
+  );
+
+  const notes = [];
+  const ayahLinks = [];
+
+  let ayahsWithoutNotes = 0;
+
+  // Preserve the verified canonical Quran order.
+
+  for (const ayah of originalAyahs) {
+    const key = `${ayah.surah_id}:${ayah.ayah_number}`;
+
+    assert(records.has(key), `Missing KetabOnline Ayah: ${key}`);
+
+    const record = records.get(key);
+
+    // Never automatically attach another Ayah's Tafseer.
+
+    if (record.text.trim().length === 0) {
+      ayahsWithoutNotes++;
+      continue;
+    }
+
+    const noteId = `ketabonline_${record.pageId}`;
+
+    notes.push({
+      noteId,
+      text: record.text,
+      isSupplementary: false,
+      sourceUrl: metadata.source.resourceUrl,
+    });
+
+    ayahLinks.push({
+      ayahId: ayah.id,
+      noteId,
+      referenceLabel: "1",
+      position: 1,
+    });
+  }
+
+  assert(
+    notes.length === metadata.dataset.nonemptyAyahRecords &&
+      ayahsWithoutNotes === metadata.dataset.emptyAyahRecords,
+    "KetabOnline Tafseer coverage mismatch.",
+  );
+
+  assert(
+    records.get("1:1")?.text.trim().length > 0,
+    "Al-Fatiha Bismillah Tafseer is missing.",
+  );
+
+  console.log(
+    `KetabOnline: ${bismillahSurahs.size} separate Bismillah records preserved in original dataset`,
+  );
+
+  return {
+    notes,
+    ayahLinks,
+
+    statistics: {
+      totalAyahs: originalAyahs.length,
+      totalNotes: notes.length,
+      totalLinks: ayahLinks.length,
+      ayahsWithNotes: notes.length,
+      ayahsWithoutNotes,
+      supplementaryNotes: 0,
+    },
+  };
+}
 // --------------------------------------------------
 // PERMANENT TAFSEER ADAPTER REGISTRY
 // --------------------------------------------------
 
 const TAFSEER_ADAPTERS = new Map([
   ["qul-translation-with-footnotes-json", readQulFootnotesTafseer],
+  ["ketabonline-tafseer-json", readKetabOnlineTafseer],
 ]);
 
 // --------------------------------------------------

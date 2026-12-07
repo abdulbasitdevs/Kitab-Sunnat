@@ -1,7 +1,7 @@
 {
   "registryVersion": 1,
-  "schemaVersion": 5,
-  "contentRevision": 8,
+  "schemaVersion": 6,
+  "contentRevision": 12,
   "arabic": {
     "datasetPath": "datasets/quran/quran-uthmani.txt",
     "baseDatabasePath": "assets/database/quran-content-v2.db",
@@ -107,6 +107,49 @@
       "expectedLinks": 6080,
       "expectedAyahsWithNotes": 4057,
       "expectedSupplementaryNotes": 1
+    },
+    {
+      "id": "urdu_tafseer_bhutvi",
+      "language": "ur",
+      "edition": "ketabonline-1002100",
+      "format": "ketabonline-tafseer-json",
+      "datasetPath": "datasets/quran/tafseers/urdu/ur.abdussalambhutvi-tafseer.json",
+      "metadataPath": "datasets/quran/tafseers/urdu/ur.abdussalambhutvi-tafseer.metadata.json",
+      "sha256": "520b421b8378ec596e9f71d4326e7728571f25807a3d79f073081caa02700f1a",
+      "expectedAyahs": 6236,
+      "expectedNotes": 5234,
+      "expectedLinks": 5234,
+      "expectedAyahsWithNotes": 5234,
+      "expectedSupplementaryNotes": 0
+    },
+
+    {
+      "id": "urdu_tafseer_ibn_kathir",
+      "language": "ur",
+      "edition": "ketabonline-1002060",
+      "format": "ketabonline-tafseer-json",
+      "datasetPath": "datasets/quran/tafseers/urdu/ur.ibnkathir-tafseer.json",
+      "metadataPath": "datasets/quran/tafseers/urdu/ur.ibnkathir-tafseer.metadata.json",
+      "sha256": "ec631f279d8adfba4ef901e475edfa456cfe8e1f56a79c26c1d43f441e2f6ae7",
+      "expectedAyahs": 6236,
+      "expectedNotes": 2101,
+      "expectedLinks": 2101,
+      "expectedAyahsWithNotes": 2101,
+      "expectedSupplementaryNotes": 0
+    },
+    {
+      "id": "urdu_tafseer_sanai",
+      "language": "ur",
+      "edition": "ketabonline-1002080",
+      "format": "ketabonline-tafseer-json",
+      "datasetPath": "datasets/quran/tafseers/urdu/ur.sanai-tafseer.json",
+      "metadataPath": "datasets/quran/tafseers/urdu/ur.sanai-tafseer.metadata.json",
+      "sha256": "1994370db114c615048917b08e43159d20267077ca3d7b1628bf683f5662513e",
+      "expectedAyahs": 6236,
+      "expectedNotes": 1181,
+      "expectedLinks": 1181,
+      "expectedAyahsWithNotes": 1181,
+      "expectedSupplementaryNotes": 0
     }
   ]
 }

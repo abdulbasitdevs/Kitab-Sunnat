@@ -25,14 +25,14 @@ export const styles = StyleSheet.create({
   },
 
   // ==========================================
-  // EXISTING HEADER
+  // HOME HEADER
   // ==========================================
 
   header: {
     backgroundColor: COLORS.primary,
-    paddingHorizontal: 18,
-    paddingTop: 18,
-    paddingBottom: 18,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 16,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
   },
@@ -41,44 +41,99 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-  },
-
-  appName: {
-    color: COLORS.white,
-    fontSize: 25,
-    fontWeight: "700",
-    letterSpacing: -0.5,
-  },
-
-  urduName: {
-    fontFamily: AppFonts.quran,
-    color: COLORS.lightGold,
-    fontSize: 20,
-    marginTop: 3,
-  },
-
-  headerActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
+    minHeight: 64,
+    paddingBottom: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(255,255,255,0.12)",
   },
 
   headerButton: {
-    width: 36,
-    height: 40,
+    width: 52,
+    height: 48,
     justifyContent: "center",
+    alignItems: "flex-start",
+  },
+
+  headerCenter: {
+    flex: 1,
+    minWidth: 0,
     alignItems: "center",
+    justifyContent: "center",
   },
 
-  greeting: {
-    fontFamily: AppFonts.quran,
-    color: "#E0EDE5",
-    fontSize: 20,
-    marginTop: 21,
-    marginBottom: 14,
-    textAlign: "left",
+  urduName: {
+    fontFamily: AppFonts.urdu,
+    color: COLORS.lightGold,
+    fontSize: 27,
+    lineHeight: 56,
+    textAlign: "center",
+    writingDirection: "rtl",
   },
 
+  headerRight: {
+    width: 52,
+    height: 48,
+    alignItems: "flex-end",
+    justifyContent: "center",
+  },
+
+  homeLabel: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: COLORS.white,
+  },
+
+  locationTimeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 18,
+    gap: 12,
+  },
+
+  locationSection: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+
+  locationDetails: {
+    flex: 1,
+    minWidth: 0,
+    gap: 4,
+  },
+
+  locationName: {
+    color: COLORS.white,
+    fontSize: 15,
+    fontWeight: "700",
+  },
+
+  locationDate: {
+    color: "#CDE2D8",
+    fontSize: 11,
+    lineHeight: 17,
+  },
+
+  localTimeSection: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+
+  localTime: {
+    color: COLORS.white,
+    fontSize: 15,
+    fontWeight: "700",
+  },
+
+  dayNightLabel: {
+    color: "#CDE2D8",
+    fontSize: 11,
+    marginTop: 4,
+  },
   // ==========================================
   // NEXT PRAYER
   // ==========================================
@@ -92,6 +147,7 @@ export const styles = StyleSheet.create({
     justifyContent: "space-between",
     borderWidth: 1,
     borderColor: "#39745F",
+    gap: 10,
   },
 
   prayerInfo: {
@@ -149,10 +205,20 @@ export const styles = StyleSheet.create({
   },
 
   prayerTime: {
-    fontSize: 12,
+    fontSize: 10,
     color: COLORS.text,
+    fontWeight: "500",
+    textAlign: "center",
   },
 
+  activePrayerCard: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+
+  activePrayerText: {
+    color: COLORS.lightGold,
+  },
   sectionTitle: {
     fontSize: 17,
     fontWeight: "700",

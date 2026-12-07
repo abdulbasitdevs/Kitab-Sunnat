@@ -1,0 +1,77 @@
+{
+  "id": "urdu_tafseer_ibn_kathir",
+  "edition": "ketabonline-1002060",
+  "language": "ur",
+  "languageName": "Urdu",
+  "contentType": "tafseer",
+  "book": {
+    "name": "Tafseer Ibn Kathir",
+    "nameUrdu": "تفسیر ابن کثیر",
+    "publisher": null,
+    "publisherUrdu": null
+  },
+  "author": {
+    "name": "Ismail ibn Umar Ibn Kathir",
+    "nameUrdu": "حافظ عماد الدین ابن کثیر"
+  },
+  "translator": {
+    "name": null,
+    "nameUrdu": null,
+    "verified": false
+  },
+  "source": {
+    "provider": "KetabOnline",
+    "originalDigitalSource": "المكتبة الشاملة أردو",
+    "website": "https://ketabonline.com",
+    "resourceUrl": "https://ketabonline.com/ur/books/1002060",
+    "bookId": 1002060,
+    "downloadDate": "2026-12-04",
+    "originalFilename": "1002060.data.json",
+    "archiveFilename": "1002060.data.zip"
+  },
+  "dataset": {
+    "filename": "ur.ibnkathir-tafseer.json",
+    "format": "ketabonline-tafseer-json",
+    "encoding": "UTF-8",
+    "contentFormat": "HTML",
+    "fileSizeBytes": 45000007,
+    "sha256": "ec631f279d8adfba4ef901e475edfa456cfe8e1f56a79c26c1d43f441e2f6ae7",
+    "totalPages": 6348,
+    "totalSurahs": 114,
+    "totalAyahs": 6236,
+    "nonemptyAyahRecords": 2101,
+    "emptyAyahRecords": 4135,
+    "totalSeparateBismillahRecords": 112,
+    "nonemptyBismillahRecords": 0,
+    "emptyBismillahRecords": 112,
+    "combinedAyahRanges": 0,
+    "originalSourcePreserved": true
+  },
+  "validation": {
+    "structuralValidationPassed": true,
+    "tanzilAyahMappingVerified": true,
+    "duplicatePageIds": 0,
+    "duplicateAyahMappings": 0,
+    "missingAyahMappings": 0,
+    "unexpectedAyahMappings": 0,
+    "unicodeReplacementCharacters": 0,
+    "fullContentReviewCompleted": false,
+    "emptyRecordsReviewCompleted": false,
+    "originalEditionVerified": false
+  },
+  "integration": {
+    "strategy": "original-ayah-mapping",
+    "preserveOriginalHtml": true,
+    "includeAlFatihaBismillah": true,
+    "includeSeparateBismillahTafseer": false,
+    "preserveSeparateBismillahInDataset": true,
+    "automaticallyLinkEmptyAyahs": false,
+    "developmentOnly": true
+  },
+  "licensing": {
+    "copyrightHolderVerified": false,
+    "redistributionPermissionVerified": false,
+    "commercialPermissionVerified": false,
+    "approvedForPublicRelease": false
+  }
+}

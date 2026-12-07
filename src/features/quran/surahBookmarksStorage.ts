@@ -1,15 +1,32 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const KEY = "kitab-sunnat:surah-bookmarks:v1";
+export type QuranBookmarkMode = "translation" | "uthmani";
 
-let pendingWrite: Promise<void> = Promise.resolve();
+const STORAGE_KEYS: Record<QuranBookmarkMode, string> = {
+  translation: "kitab-sunnat:surah-bookmarks:v1",
+  uthmani: "kitab-sunnat:uthmani-surah-bookmarks:v1",
+};
 
-export async function loadSurahBookmarks(): Promise<number[]> {
-  await pendingWrite;
-  const raw = await AsyncStorage.getItem(KEY);
+const pendingWrites: Record<QuranBookmarkMode, Promise<void>> = {
+  translation: Promise.resolve(),
+  uthmani: Promise.resolve(),
+};
+
+export async function loadSurahBookmarks(
+  mode: QuranBookmarkMode = "translation",
+): Promise<number[]> {
+  await pendingWrites[mode];
+
+  const raw = await AsyncStorage.getItem(STORAGE_KEYS[mode]);
+
   if (raw === null) return [];
+
   const data: unknown = JSON.parse(raw);
-  if (!Array.isArray(data)) throw new Error("Invalid bookmark data");
+
+  if (!Array.isArray(data)) {
+    throw new Error("Invalid bookmark data");
+  }
+
   return [
     ...new Set(
       data.filter(
@@ -23,10 +40,15 @@ export async function loadSurahBookmarks(): Promise<number[]> {
   ];
 }
 
-export async function saveSurahBookmarks(ids: number[]): Promise<void> {
-  const write = pendingWrite.then(() =>
-    AsyncStorage.setItem(KEY, JSON.stringify(ids)),
+export async function saveSurahBookmarks(
+  ids: number[],
+  mode: QuranBookmarkMode = "translation",
+): Promise<void> {
+  const write = pendingWrites[mode].then(() =>
+    AsyncStorage.setItem(STORAGE_KEYS[mode], JSON.stringify(ids)),
   );
-  pendingWrite = write.catch(() => {});
+
+  pendingWrites[mode] = write.catch(() => {});
+
   return write;
 }

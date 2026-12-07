@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import {
   loadSurahBookmarks,
   saveSurahBookmarks,
+  type QuranBookmarkMode,
 } from "./surahBookmarksStorage";
 
-export function useSurahBookmarks() {
+export function useSurahBookmarks(mode: QuranBookmarkMode = "translation") {
   const [ids, setIds] = useState<number[]>([]);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
@@ -14,7 +15,7 @@ export function useSurahBookmarks() {
   useEffect(() => {
     let active = true;
     mounted.current = true;
-    loadSurahBookmarks()
+    loadSurahBookmarks(mode)
       .then((saved) => {
         if (!active) return;
         current.current = saved;
@@ -31,7 +32,7 @@ export function useSurahBookmarks() {
       active = false;
       mounted.current = false;
     };
-  }, []);
+  }, [mode]);
 
   const toggle = (id: number) => {
     if (!ready) return;
@@ -42,7 +43,7 @@ export function useSurahBookmarks() {
     current.current = next;
     setIds(next);
     setError("");
-    void saveSurahBookmarks(next).catch(() => {
+    void saveSurahBookmarks(next, mode).catch(() => {
       if (mounted.current)
         setError("Could not save bookmarks. Toggle a bookmark to retry.");
     });

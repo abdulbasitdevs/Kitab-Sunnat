@@ -24,6 +24,7 @@ export const styles = StyleSheet.create({
   sheet: {
     width: "100%",
     maxWidth: 620,
+    maxHeight: "92%",
 
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
@@ -170,7 +171,130 @@ export const styles = StyleSheet.create({
     textAlign: "center",
     writingDirection: "rtl",
   },
+  // ==========================================
+  // SCROLLABLE SETTINGS CONTENT
+  // ==========================================
 
+  scrollView: {
+    flexGrow: 0,
+    flexShrink: 1,
+    minHeight: 0,
+  },
+
+  scrollContent: {
+    paddingBottom: 8,
+  },
+
+  // ==========================================
+  // SETTINGS SECTION
+  // ==========================================
+
+  settingsSection: {
+    borderWidth: 1,
+    borderRadius: 12,
+
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+
+    marginBottom: 16,
+  },
+
+  sectionTitle: {
+    fontSize: 15,
+    fontWeight: "700",
+    lineHeight: 22,
+
+    marginBottom: 8,
+  },
+
+  // ==========================================
+  // CHECKBOX SETTINGS
+  // ==========================================
+
+  checkboxRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+
+    minHeight: 44,
+    gap: 12,
+  },
+
+  settingLabel: {
+    flex: 1,
+
+    fontSize: 14,
+    fontWeight: "500",
+    lineHeight: 20,
+  },
+
+  settingDivider: {
+    height: 1,
+    marginVertical: 5,
+  },
+
+  // ==========================================
+  // FONT SIZE SETTINGS
+  // ==========================================
+
+  fontSizeGroup: {
+    paddingTop: 8,
+  },
+
+  fontSizeHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+
+    gap: 10,
+  },
+
+  fontValueBadge: {
+    minWidth: 38,
+
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+
+    borderRadius: 7,
+
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  fontValueText: {
+    fontSize: 13,
+    fontWeight: "700",
+    fontVariant: ["tabular-nums"],
+  },
+
+  // ==========================================
+  // DRAGGABLE SLIDER
+  // ==========================================
+
+  sliderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+
+    gap: 8,
+
+    minHeight: 44,
+  },
+
+  slider: {
+    flex: 1,
+    minWidth: 0,
+    height: 44,
+  },
+
+  smallFontIcon: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
+
+  largeFontIcon: {
+    fontSize: 24,
+    fontWeight: "700",
+  },
   // ==========================================
   // RESET BUTTON
   // ==========================================

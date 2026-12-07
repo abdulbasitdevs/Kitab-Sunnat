@@ -1,5 +1,18 @@
+import HomeMenuDrawer from "./components/HomeMenuDrawer";
+
+import PrayerTimesModal from "../prayer/components/PrayerTimesModal";
+import type { HomeMenuItem } from "./homeMenuItems";
+
+import type { PrayerName } from "../prayer/prayerTypes";
+import { usePrayerTimes } from "../prayer/usePrayerTimes";
+
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useRouter } from "expo-router";
+import {
+  formatPrayerTime,
+  getCurrentPrayer,
+  getPrayerDateKey,
+} from "../prayer/prayerCalculator";
 
 import React, { useEffect, useState } from "react";
 
@@ -42,21 +55,6 @@ type HomeFeature = {
   icon: IconName;
   backgroundColor: string;
 };
-
-// ==========================================
-// PRAYER TIMES
-// ==========================================
-
-// Actual prayer calculation will be
-// implemented in the Islamic Tools module.
-
-const prayerTimes = [
-  { name: "Fajr", time: "--:--" },
-  { name: "Dhuhr", time: "--:--" },
-  { name: "Asr", time: "--:--" },
-  { name: "Maghrib", time: "--:--" },
-  { name: "Isha", time: "--:--" },
-];
 
 // ==========================================
 // MAIN HOME FEATURES
@@ -159,6 +157,21 @@ export default function HomeScreen() {
 
   const [comingSoon, setComingSoon] = useState("");
 
+  const [menuDrawerVisible, setMenuDrawerVisible] = useState(false);
+
+  const [prayerModalVisible, setPrayerModalVisible] = useState(false);
+
+  const [selectedPrayer, setSelectedPrayer] = useState<PrayerName | null>(null);
+  const [currentTime, setCurrentTime] = useState(() => new Date());
+  const {
+    location,
+    dateKey: prayerDateKey,
+    preferences: prayerPreferences,
+    today: dailyPrayerTimes,
+    upcomingPrayer,
+    isDaytime,
+    error: prayerError,
+  } = usePrayerTimes(currentTime);
   // ========================================
   // DAILY GUIDANCE STATE
   // ========================================
@@ -182,6 +195,8 @@ export default function HomeScreen() {
   useEffect(() => {
     const refreshDate = () => {
       const currentDate = getLocalDateKey();
+
+      setCurrentTime(new Date());
 
       setDateKey((previous) =>
         previous === currentDate ? previous : currentDate,
@@ -261,7 +276,51 @@ export default function HomeScreen() {
   // ========================================
   // FEATURE NAVIGATION
   // ========================================
+  // ========================================
+  // PRAYER MODAL CONTROLS
+  // ========================================
+  // ========================================
+  // HOME MENU DRAWER CONTROLS
+  // ========================================
 
+  const openMenuDrawer = () => {
+    setComingSoon("");
+    setMenuDrawerVisible(true);
+  };
+
+  const closeMenuDrawer = () => {
+    setMenuDrawerVisible(false);
+  };
+
+  const handleMenuSelection = (item: HomeMenuItem) => {
+    if (item.id === "settings") {
+      setComingSoon("");
+
+      router.push("/settings");
+
+      return;
+    }
+
+    if (item.id === "about-app") {
+      setComingSoon("");
+
+      router.push("/about");
+
+      return;
+    }
+
+    setComingSoon(item.title);
+  };
+  const openPrayerModal = (prayer?: PrayerName) => {
+    setComingSoon("");
+    setSelectedPrayer(prayer ?? null);
+    setPrayerModalVisible(true);
+  };
+
+  const closePrayerModal = () => {
+    setPrayerModalVisible(false);
+    setSelectedPrayer(null);
+  };
   const openFeature = (feature: string) => {
     if (feature === "Home") return;
 
@@ -299,10 +358,37 @@ export default function HomeScreen() {
   // DISPLAY CURRENT DATE
   // ========================================
 
-  const today = new Date().toLocaleDateString("en-GB", {
+  const today = currentTime.toLocaleDateString("en-GB", {
+    weekday: "long",
     day: "numeric",
     month: "long",
-    year: "numeric",
+    timeZone: location.timeZone,
+  });
+
+  const localTime = formatPrayerTime(currentTime, location.timeZone);
+
+  const upcomingPrayerTime = upcomingPrayer
+    ? formatPrayerTime(upcomingPrayer.time, location.timeZone)
+    : "--:--";
+
+  const isTomorrowPrayer = upcomingPrayer
+    ? getPrayerDateKey(upcomingPrayer.time, location.timeZone) !== prayerDateKey
+    : false;
+  const currentPrayer = dailyPrayerTimes
+    ? getCurrentPrayer(currentTime, dailyPrayerTimes)
+    : null;
+
+  const currentPrayerName =
+    currentPrayer?.name ?? (dailyPrayerTimes ? "Isha" : null);
+  const prayerTimes = (
+    ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] as const
+  ).map((name) => {
+    const prayer = dailyPrayerTimes?.prayers.find((item) => item.name === name);
+
+    return {
+      name,
+      time: prayer ? formatPrayerTime(prayer.time, location.timeZone) : "--:--",
+    };
   });
 
   // ========================================
@@ -352,61 +438,123 @@ export default function HomeScreen() {
 
           <View style={styles.header}>
             <View style={styles.headerTop}>
-              <View>
-                <Text style={styles.appName}>Kitab o Sunnat</Text>
+              <TouchableOpacity
+                accessibilityLabel="Open menu"
+                accessibilityRole="button"
+                onPress={openMenuDrawer}
+                style={styles.headerButton}
+                activeOpacity={0.75}
+              >
+                <MaterialCommunityIcons
+                  name="menu"
+                  size={28}
+                  color={COLORS.white}
+                />
+              </TouchableOpacity>
 
+              <View style={styles.headerCenter}>
                 <Text style={styles.urduName}>کتاب و سنت</Text>
               </View>
 
-              <View style={styles.headerActions}>
-                <TouchableOpacity
-                  accessibilityLabel="Search"
-                  onPress={() => openFeature("Search")}
-                  style={styles.headerButton}
-                >
-                  <MaterialCommunityIcons
-                    name="magnify"
-                    size={25}
-                    color={COLORS.white}
-                  />
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  accessibilityLabel="Menu"
-                  onPress={() => openFeature("Menu")}
-                  style={styles.headerButton}
-                >
-                  <MaterialCommunityIcons
-                    name="menu"
-                    size={27}
-                    color={COLORS.white}
-                  />
-                </TouchableOpacity>
+              <View style={styles.headerRight}>
+                <Text style={styles.homeLabel}>Home</Text>
               </View>
             </View>
 
-            {/* GREETING */}
+            {/* LOCATION AND LOCAL TIME */}
 
-            <Text style={styles.greeting}>السلام عليكم ورحمة الله وبركاته</Text>
+            <View style={styles.locationTimeRow}>
+              <TouchableOpacity
+                style={styles.locationSection}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel="Select location"
+                onPress={() => openFeature("Location")}
+              >
+                <MaterialCommunityIcons
+                  name="map-marker-outline"
+                  size={25}
+                  color={COLORS.lightGold}
+                />
+
+                <View style={styles.locationDetails}>
+                  <Text style={styles.locationName}>
+                    {location.city}, {location.country}
+                  </Text>
+
+                  <Text style={styles.locationDate}>{today}</Text>
+                </View>
+              </TouchableOpacity>
+
+              <View style={styles.localTimeSection}>
+                <MaterialCommunityIcons
+                  name={
+                    isDaytime === null
+                      ? "clock-outline"
+                      : isDaytime
+                        ? "weather-sunny"
+                        : "weather-night"
+                  }
+                  size={32}
+                  color={COLORS.lightGold}
+                />
+
+                <View>
+                  <Text style={styles.localTime}>{localTime}</Text>
+
+                  <Text style={styles.dayNightLabel}>
+                    {isDaytime === null
+                      ? "Unavailable"
+                      : isDaytime
+                        ? "Daytime"
+                        : "Nighttime"}
+                  </Text>
+                </View>
+              </View>
+            </View>
 
             {/* NEXT PRAYER */}
 
             <TouchableOpacity
               style={styles.nextPrayerCard}
               activeOpacity={0.85}
-              onPress={() => openFeature("Prayer Times")}
+              accessibilityRole="button"
+              accessibilityLabel="View prayer times"
+              onPress={() => openPrayerModal()}
             >
               <View style={styles.prayerInfo}>
-                <Text style={styles.prayerLabel}>Next Prayer</Text>
+                <Text style={styles.prayerLabel}>Upcoming Prayer</Text>
 
-                <Text style={styles.nextPrayerTime}>Set Location</Text>
+                <Text style={styles.nextPrayerTime}>
+                  {upcomingPrayer?.name ?? "Unavailable"}
+                </Text>
 
-                <Text style={styles.dateText}>{today}</Text>
+                <Text style={styles.dateText}>
+                  {prayerError
+                    ? prayerError
+                    : `${upcomingPrayerTime}${isTomorrowPrayer ? " · Tomorrow" : ""}`}
+                </Text>
               </View>
 
               <MaterialCommunityIcons
-                name="moon-waning-crescent"
-                size={58}
+                name={
+                  upcomingPrayer?.name === "Fajr"
+                    ? "weather-sunset-up"
+                    : upcomingPrayer?.name === "Maghrib"
+                      ? "weather-sunset-down"
+                      : upcomingPrayer?.name === "Isha"
+                        ? "weather-night"
+                        : upcomingPrayer
+                          ? "weather-sunny"
+                          : "clock-outline"
+                }
+                size={48}
+                color={COLORS.lightGold}
+              />
+
+              <MaterialCommunityIcons
+                name="chevron-down"
+                size={24}
                 color={COLORS.lightGold}
               />
             </TouchableOpacity>
@@ -418,18 +566,41 @@ export default function HomeScreen() {
             {/* DAILY PRAYER TIMES */}
 
             <View style={styles.prayerRow}>
-              {prayerTimes.map((prayer) => (
-                <TouchableOpacity
-                  key={prayer.name}
-                  style={styles.prayerCard}
-                  onPress={() => openFeature("Prayer Times")}
-                  activeOpacity={0.75}
-                >
-                  <Text style={styles.prayerName}>{prayer.name}</Text>
+              {prayerTimes.map((prayer) => {
+                const isCurrent = currentPrayerName === prayer.name;
 
-                  <Text style={styles.prayerTime}>{prayer.time}</Text>
-                </TouchableOpacity>
-              ))}
+                return (
+                  <TouchableOpacity
+                    key={prayer.name}
+                    style={[
+                      styles.prayerCard,
+                      isCurrent && styles.activePrayerCard,
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${prayer.name}, ${prayer.time}`}
+                    onPress={() => openPrayerModal(prayer.name)}
+                    activeOpacity={0.75}
+                  >
+                    <Text
+                      style={[
+                        styles.prayerName,
+                        isCurrent && styles.activePrayerText,
+                      ]}
+                    >
+                      {prayer.name}
+                    </Text>
+
+                    <Text
+                      style={[
+                        styles.prayerTime,
+                        isCurrent && styles.activePrayerText,
+                      ]}
+                    >
+                      {prayer.time}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
 
             {/* MAIN CATEGORIES */}
@@ -582,6 +753,25 @@ export default function HomeScreen() {
           activeItem="Home"
           onSelect={openFeature}
           variant="home"
+        />
+        {/* HOME MENU DRAWER */}
+
+        <HomeMenuDrawer
+          visible={menuDrawerVisible}
+          onClose={closeMenuDrawer}
+          onSelect={handleMenuSelection}
+        />
+        {/* PRAYER TIMES MODAL */}
+
+        <PrayerTimesModal
+          visible={prayerModalVisible}
+          onClose={closePrayerModal}
+          location={location}
+          schedule={dailyPrayerTimes}
+          upcomingPrayer={upcomingPrayer}
+          preferences={prayerPreferences}
+          selectedPrayer={selectedPrayer}
+          onSelectPrayer={setSelectedPrayer}
         />
       </View>
     </SafeAreaView>

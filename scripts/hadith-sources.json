@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "contentRevision": 1,
+  "database": {
+    "developmentPath": "assets/database/hadith-content.dev.db",
+    "compression": "deflate-raw",
+    "compressionVersion": 1,
+    "compressionLevel": 9,
+    "textEncoding": "utf-8"
+  },
+  "sources": [
+    {
+      "id": "sahih_bukhari",
+      "name": {
+        "arabic": "صحيح البخاري",
+        "urdu": "صحیح بخاری",
+        "english": "Sahih al-Bukhari"
+      },
+      "author": {
+        "arabic": "محمد بن إسماعيل البخاري",
+        "urdu": "امام محمد بن اسماعیل بخاری",
+        "english": "Muhammad ibn Ismail al-Bukhari"
+      },
+      "format": "ketabonline-hadith-json",
+      "sourceBookId": 1003005,
+      "sourceUrl": "https://ketabonline.com/ur/books/1003005",
+      "datasetPath": "datasets/hadith/bukhari/bukhari-original.json",
+      "metadataPath": "datasets/hadith/bukhari/bukhari.metadata.json",
+      "correctionsPath": "datasets/hadith/bukhari/corrections",
+      "sourceSha256": "b9c7f7805593919d1bdc25c931b9575c9147b12db3f29257fe614f20cd8e30b0",
+      "expectedHadithCount": 7563,
+      "languages": ["ar", "ur"],
+      "translations": [
+        {
+          "id": "urdu_dawood_raz",
+          "language": "ur",
+          "translator": "مولانا محمد داؤد راز",
+          "attributionStatus": "sample-verified"
+        }
+      ],
+      "contentOptions": {
+        "includeArabic": true,
+        "includeTranslations": true,
+        "includeNarratorChain": true,
+        "includeNarratorDetails": true,
+        "includeCommentary": false
+      },
+      "verification": {
+        "editionVerified": false,
+        "redistributionApproved": false,
+        "contentAuditComplete": false,
+        "metadataAttributionConflict": true
+      },
+      "enabled": true,
+      "developmentOnly": true
+    }
+  ]
+}

@@ -15,7 +15,7 @@ import { Platform } from "react-native";
 
 const USE_DEVELOPMENT_CONTENT = __DEV__;
 
-const SUPPORTED_SCHEMA_VERSION = 5;
+const SUPPORTED_SCHEMA_VERSION = 6;
 const SUPPORTED_REGISTRY_VERSION = 1;
 
 const PRODUCTION_CONTENT_VERSION = "2";
@@ -383,6 +383,16 @@ async function validateDevelopmentVersion(
   await verifyMetadataValue(db, "build_type", "development_only");
 
   await verifyMetadataValue(db, "public_release_approved", "false");
+
+  // Verify the supported Tafseer compression format.
+
+  await verifyMetadataValue(db, "tafseer_storage_format", "blob");
+
+  await verifyMetadataValue(db, "tafseer_compression", "deflate-raw");
+
+  await verifyMetadataValue(db, "tafseer_compression_version", "1");
+
+  await verifyMetadataValue(db, "tafseer_text_encoding", "utf-8");
 
   await verifyMetadataValue(
     db,
@@ -822,20 +832,23 @@ async function validateTafseerSource(
 
   // Reject empty or invalid Tafseer text.
 
+  // Reject empty or invalid compressed Tafseer storage.
+  // Original text integrity is verified during database build.
+
   const invalidNotes = await getCount(
     db,
     `
-      SELECT COUNT(*) AS total
-      FROM tafseer_notes
-      WHERE source_id = ?
-        AND (
-          text_tafseer IS NULL
-          OR TRIM(text_tafseer) = ''
-          OR INSTR(text_tafseer, CHAR(65533)) > 0
-          OR TRIM(source_url) = ''
-          OR is_supplementary NOT IN (0, 1)
-        );
-    `,
+    SELECT COUNT(*) AS total
+    FROM tafseer_notes
+    WHERE source_id = ?
+      AND (
+        text_tafseer IS NULL
+        OR typeof(text_tafseer) <> 'blob'
+        OR length(text_tafseer) = 0
+        OR TRIM(source_url) = ''
+        OR is_supplementary NOT IN (0, 1)
+      );
+  `,
     expected.id,
   );
 

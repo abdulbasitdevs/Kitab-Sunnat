@@ -1,4 +1,10 @@
+import { useQuranSession } from "../QuranSessionContext";
+
 import { Text, View } from "react-native";
+import {
+  DEFAULT_READER_DISPLAY_PREFERENCES,
+  scaleReaderText,
+} from "../readerDisplayPreferences";
 
 import {
   DEFAULT_READER_APPEARANCE,
@@ -41,18 +47,60 @@ export default function BismillahCard({
   const styles = getBismillahCardStyles(appearance);
 
   // ========================================
-  // BISMILLAH CARD UI
+  // SHARED READER DISPLAY SETTINGS
   // ========================================
 
+  const { displayPreferences } = useQuranSession();
+
+  const { showArabic, showTranslation, arabicFontSize, translationFontSize } =
+    displayPreferences;
+
+  // ========================================
+  // DYNAMIC BISMILLAH FONT SIZES
+  // ========================================
+
+  const arabicTextSize = scaleReaderText(
+    32,
+    60,
+    arabicFontSize,
+    DEFAULT_READER_DISPLAY_PREFERENCES.arabicFontSize,
+  );
+
+  const translationTextSize = scaleReaderText(
+    17,
+    translationLanguage === "ur" ? 40 : 32,
+    translationFontSize,
+    DEFAULT_READER_DISPLAY_PREFERENCES.translationFontSize,
+  );
+
+  // ========================================
+  // CONTENT VISIBILITY
+  // ========================================
+
+  const hasVisibleArabic = showArabic && arabicText.trim().length > 0;
+
+  const hasVisibleTranslation = showTranslation && Boolean(translation?.trim());
+
+  // Do not render an empty Bismillah card.
+
+  if (!hasVisibleArabic && !hasVisibleTranslation) {
+    return null;
+  }
+
+  // ========================================
+  // BISMILLAH CARD UI
+  // ========================================
   return (
     <View style={styles.container}>
       {/* ORIGINAL ARABIC BISMILLAH */}
 
-      <Text style={styles.arabicText}>{arabicText}</Text>
+      {hasVisibleArabic && (
+        <Text style={[styles.arabicText, arabicTextSize]}>{arabicText}</Text>
+      )}
 
       {/* SELECTED TRANSLATION */}
 
-      {translation ? (
+      {hasVisibleTranslation && (
         <Text
           style={[
             styles.translationText,
@@ -60,11 +108,13 @@ export default function BismillahCard({
             translationLanguage === "ur"
               ? styles.urduTranslation
               : styles.englishTranslation,
+
+            translationTextSize,
           ]}
         >
           {translation}
         </Text>
-      ) : null}
+      )}
     </View>
   );
 }
