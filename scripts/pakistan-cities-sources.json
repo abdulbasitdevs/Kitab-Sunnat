@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "contentRevision": 1,
+  "source": {
+    "name": "GeoNames",
+    "website": "https://www.geonames.org/",
+    "downloadUrl": "https://download.geonames.org/export/dump/PK.zip",
+    "sourceFile": "PK.txt",
+    "sourceDate": "2026-12-08",
+    "sha256": "e8d7da269fdbcccecb47384327cdb245bd671cbc87b5adeefb93b8d64ae684f2",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "expectedCityCount": 100,
+  "country": "Pakistan",
+  "countryCode": "PK",
+  "timeZone": "Asia/Karachi",
+  "defaultCityId": "pk-skardu",
+  "regions": [
+    {
+      "code": "05",
+      "name": "Sindh",
+      "expectedCount": 20,
+      "cities": [
+        [1174872, "Karachi"],
+        [1176734, "Hyderabad"],
+        [1164408, "Sukkur"],
+        [1172128, "Larkana"],
+        [1169116, "Nawabshah"],
+        [1170295, "Mirpur Khas"],
+        [1176515, "Jacobabad"],
+        [1165108, "Shikarpur"],
+        [1180809, "Dadu"],
+        [1162004, "Khairpur"],
+        [1163965, "Tando Allahyar"],
+        [1163967, "Tando Adam"],
+        [1162959, "Umarkot"],
+        [1170013, "Moro"],
+        [1165638, "Shahdadkot"],
+        [1178456, "Ghotki"],
+        [1163964, "Tando Bago"],
+        [1172657, "Kunri"],
+        [1179837, "Digri"],
+        [1164045, "Talhar"]
+      ]
+    },
+    {
+      "code": "02",
+      "name": "Balochistan",
+      "expectedCount": 12,
+      "cities": [
+        [1167528, "Quetta"],
+        [1173664, "Khuzdar"],
+        [12524485, "Hub"],
+        [1181611, "Chaman"],
+        [1397479, "Dera Murad Jamali"],
+        [1163054, "Turbat"],
+        [1177446, "Gwadar"],
+        [1164896, "Sibi"],
+        [1162105, "Zhob"],
+        [1168749, "Nushki"],
+        [1168312, "Pasni"],
+        [1171868, "Loralai"]
+      ]
+    },
+    {
+      "code": "04",
+      "name": "Punjab",
+      "expectedCount": 30,
+      "cities": [
+        [1172451, "Lahore"],
+        [1179400, "Faisalabad"],
+        [1166993, "Rawalpindi"],
+        [1177662, "Gujranwala"],
+        [1169825, "Multan"],
+        [1166000, "Sargodha"],
+        [1164909, "Sialkot"],
+        [1183880, "Bahawalpur"],
+        [1184370, "Arifwala"],
+        [1180942, "Chunian"],
+        [1175892, "Jhang"],
+        [1165221, "Sheikhupura"],
+        [1177654, "Gujrat"],
+        [1166548, "Sahiwal"],
+        [1168718, "Okara"],
+        [1167460, "Rahim Yar Khan"],
+        [1174625, "Kasur"],
+        [1180289, "Dera Ghazi Khan"],
+        [1176358, "Jalalpur Pirwala"],
+        [1168021, "Pindi Bhattian"],
+        [1175748, "Chak Jhumra"],
+        [1182092, "Burewala"],
+        [1177384, "Hafizabad"],
+        [1181096, "Chiniot"],
+        [1175088, "Kamoke"],
+        [1166652, "Sadiqabad"],
+        [1169692, "Muridke"],
+        [1183883, "Bahawalnagar"],
+        [1169605, "Muzaffargarh"],
+        [1178231, "Gojra"]
+      ]
+    },
+    {
+      "code": "08",
+      "name": "Islamabad Capital Territory",
+      "expectedCount": 1,
+      "cities": [[1176615, "Islamabad"]]
+    },
+    {
+      "code": "03",
+      "name": "Khyber Pakhtunkhwa",
+      "expectedCount": 18,
+      "cities": [
+        [1168197, "Peshawar"],
+        [1183460, "Bannu"],
+        [1180281, "Dera Ismail Khan"],
+        [1183105, "Battagram"],
+        [1170395, "Mingora"],
+        [1170880, "Mardan"],
+        [1185056, "Abbottabad"],
+        [1173491, "Kohat"],
+        [1181439, "Charsadda"],
+        [1164216, "Swabi"],
+        [11124382, "Nowshera"],
+        [1170951, "Mansehra"],
+        [1181065, "Chitral"],
+        [1177107, "Haripur"],
+        [1183090, "Batkhela"],
+        [13732115, "Kabal"],
+        [1165744, "Shabqadar"],
+        [1176233, "Jamrud"]
+      ]
+    },
+    {
+      "code": "06",
+      "name": "Azad Jammu and Kashmir",
+      "expectedCount": 7,
+      "cities": [
+        [1169607, "Muzaffarabad"],
+        [1169027, "Mirpur"],
+        [1161983, "Rawalakot"],
+        [1173055, "Kotli"],
+        [1183992, "Bagh"],
+        [1182637, "Bhimber"],
+        [1168544, "Pallandri"]
+      ]
+    },
+    {
+      "code": "07",
+      "name": "Gilgit-Baltistan",
+      "expectedCount": 12,
+      "cities": [
+        [1181138, "Chilas"],
+        [1184284, "Astore"],
+        [1178338, "Gilgit"],
+        [1179082, "Gahkuch"],
+        [1184701, "Aliabad"],
+        [1183614, "Karimabad"],
+        [1177585, "Gulmit"],
+        [1169544, "Nagar"],
+        [1164709, "Skardu"],
+        [1165119, "Shigar"],
+        [1163237, "Tolti"],
+        [1174094, "Khaplu"]
+      ]
+    }
+  ]
+}

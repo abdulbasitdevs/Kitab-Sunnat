@@ -62,78 +62,29 @@ export const styles = StyleSheet.create({
   },
 
   // ==========================================
-  // BRAND HEADER
+  // COMPACT DRAWER HEADER
   // ==========================================
 
   header: {
-    position: "relative",
-
-    backgroundColor: COLORS.primary,
-
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "flex-end",
 
     paddingHorizontal: 12,
-    paddingTop: 16,
-    paddingBottom: 14,
+    paddingTop: 6,
+    paddingBottom: 2,
   },
 
   closeButton: {
-    position: "absolute",
+    width: 32,
+    height: 32,
 
-    top: 8,
-    right: 10,
-
-    width: 34,
-    height: 34,
-
-    borderRadius: 17,
+    borderRadius: 16,
 
     alignItems: "center",
     justifyContent: "center",
 
-    backgroundColor: "rgba(255,255,255,0.08)",
-
-    zIndex: 2,
-  },
-
-  appName: {
-    fontSize: 23,
-    fontWeight: "700",
-    lineHeight: 30,
-
-    color: COLORS.white,
-
-    textAlign: "center",
-
-    marginTop: 3,
-  },
-
-  appNameUrdu: {
-    fontFamily: AppFonts.urdu,
-
-    fontSize: 23,
-    lineHeight: 48,
-
-    color: COLORS.lightGold,
-
-    textAlign: "center",
-    writingDirection: "rtl",
-  },
-
-  tagline: {
-    fontSize: 10,
-    fontWeight: "500",
-    lineHeight: 17,
-
-    color: COLORS.lightGold,
-
-    textAlign: "center",
-  },
-
-  goldDivider: {
-    height: 3,
-    backgroundColor: COLORS.gold,
+    backgroundColor: COLORS.lightGreen,
   },
 
   // ==========================================
@@ -147,8 +98,8 @@ export const styles = StyleSheet.create({
 
   scrollContent: {
     paddingHorizontal: 14,
-    paddingTop: 16,
-    paddingBottom: 16,
+    paddingTop: 0,
+    paddingBottom: 12,
   },
 
   // ==========================================
@@ -240,15 +191,18 @@ export const styles = StyleSheet.create({
   },
 
   // ==========================================
-  // FIXED DRAWER FOOTER
+  // COMPACT DEVELOPER FOOTER
   // ==========================================
 
   footer: {
+    flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
 
     paddingHorizontal: 12,
-    paddingTop: 12,
-    paddingBottom: 12,
+    paddingVertical: 10,
+
+    gap: 6,
 
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
@@ -256,67 +210,24 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
   },
 
-  footerAppName: {
-    fontSize: 13,
-    fontWeight: "700",
-
-    color: COLORS.primary,
-
-    textAlign: "center",
-  },
-
-  versionText: {
-    fontSize: 11,
-    lineHeight: 18,
-
-    color: COLORS.muted,
-
-    marginTop: 3,
-  },
-  // ==========================================
-  // DEVELOPER CREDIT
-  // ==========================================
-
-  developerCreditContainer: {
-    alignItems: "center",
-
-    marginTop: 6,
-    marginBottom: 3,
-
-    gap: 2,
-  },
-
   developerCreditLabel: {
+    flexShrink: 1,
+
     fontSize: 10,
     lineHeight: 16,
 
     color: COLORS.muted,
-
-    textAlign: "center",
   },
 
   developerCreditName: {
-    fontSize: 13,
+    flexShrink: 1,
+
+    fontSize: 11,
     fontWeight: "700",
-    lineHeight: 20,
+    lineHeight: 16,
 
     color: COLORS.primary,
 
-    textAlign: "center",
-  },
-  offlineRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-
-    gap: 5,
-
-    marginTop: 5,
-  },
-
-  offlineText: {
-    fontSize: 10,
-
-    color: COLORS.secondary,
+    textAlign: "right",
   },
 });

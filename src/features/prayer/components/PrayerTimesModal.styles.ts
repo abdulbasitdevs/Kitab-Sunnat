@@ -111,33 +111,63 @@ export const styles = StyleSheet.create({
   // ==========================================
 
   content: {
-    padding: 16,
-    paddingBottom: 32,
-    gap: 10,
+    padding: 14,
+    paddingBottom: 24,
+    gap: 8,
+  },
+
+  prayerGroup: {
+    gap: 4,
   },
 
   prayerRow: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: COLORS.white,
-    borderRadius: 14,
-    padding: 12,
-    minHeight: 68,
+    borderRadius: 12,
+
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+
+    minHeight: 54,
+
     borderWidth: 1,
     borderColor: COLORS.border,
-    gap: 10,
+
+    gap: 8,
   },
 
   selectedRow: {
     backgroundColor: COLORS.lightGreen,
     borderColor: COLORS.primary,
   },
+  prayerRowContent: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
 
-  prayerIcon: {
+  alarmButton: {
     width: 44,
     height: 44,
-    borderRadius: 12,
+    borderRadius: 9,
+    backgroundColor: COLORS.background,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  enabledAlarmButton: {
+    backgroundColor: COLORS.softGold,
+  },
+  prayerIcon: {
+    width: 36,
+    height: 36,
+
+    borderRadius: 10,
     backgroundColor: COLORS.lightGreen,
+
     alignItems: "center",
     justifyContent: "center",
   },
@@ -152,7 +182,7 @@ export const styles = StyleSheet.create({
   },
 
   prayerName: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: "700",
     color: COLORS.primary,
   },
@@ -161,12 +191,12 @@ export const styles = StyleSheet.create({
     fontSize: 10,
     color: COLORS.primary,
     fontWeight: "500",
-    marginTop: 4,
+    marginTop: 2,
   },
 
   prayerTime: {
     color: COLORS.text,
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: "600",
   },
 
@@ -176,60 +206,63 @@ export const styles = StyleSheet.create({
 
   detailsCard: {
     backgroundColor: COLORS.softGold,
-    padding: 16,
-    borderRadius: 16,
+
+    padding: 12,
+
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: "#E7DBC0",
-    marginTop: 4,
   },
 
   detailsHeader: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 8,
   },
 
   detailsTitle: {
-    fontSize: 18,
+    fontSize: 15,
     fontWeight: "700",
     color: COLORS.primary,
   },
 
   detailsDescription: {
-    fontSize: 13,
+    fontSize: 12,
     color: COLORS.muted,
-    lineHeight: 21,
-    marginTop: 8,
+    lineHeight: 19,
+    marginTop: 5,
   },
 
   detailsDivider: {
     height: 1,
     backgroundColor: "#E2D6BA",
-    marginVertical: 12,
+    marginVertical: 8,
   },
 
   detailRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    paddingVertical: 8,
-    gap: 14,
+
+    paddingVertical: 5,
+
+    gap: 10,
   },
 
   detailLabel: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 11,
     color: "#79602D",
-    lineHeight: 19,
+    lineHeight: 17,
   },
 
   detailValue: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "600",
     color: COLORS.text,
     textAlign: "right",
-    lineHeight: 19,
+    lineHeight: 17,
   },
 
   // ==========================================

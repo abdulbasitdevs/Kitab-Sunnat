@@ -71,3 +71,7 @@ example
 /datasets/hadith/**
 !/datasets/hadith/**/
 !/datasets/hadith/**/*.metadata.json
+# Local native module generated build files
+/modules/*/android/build/
+/modules/*/android/.gradle/
+/modules/*/android/.cxx/

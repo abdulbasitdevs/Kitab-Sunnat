@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "contentRevision": 1,
+  "source": {
+    "name": "GeoNames",
+    "website": "https://www.geonames.org/",
+    "downloadUrl": "https://download.geonames.org/export/dump/PK.zip",
+    "sourceFile": "PK.txt",
+    "sourceDate": "2026-12-08",
+    "sha256": "e8d7da269fdbcccecb47384327cdb245bd671cbc87b5adeefb93b8d64ae684f2",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "cityCount": 100,
+  "country": "Pakistan",
+  "timeZone": "Asia/Karachi",
+  "defaultCityId": "pk-skardu",
+  "regionCounts": {
+    "Sindh": 20,
+    "Balochistan": 12,
+    "Punjab": 30,
+    "Islamabad Capital Territory": 1,
+    "Khyber Pakhtunkhwa": 18,
+    "Azad Jammu and Kashmir": 7,
+    "Gilgit-Baltistan": 12
+  },
+  "datasetSha256": "8cb5017cc85f2aed906bc555911129c68a79a2c3c30b3dbc62e82053d7352fd7",
+  "datasetBytes": 24788,
+  "attribution": "Geographical data derived from GeoNames (geonames.org). City selection, display names and search aliases adapted for Kitab-Sunnat."
+}

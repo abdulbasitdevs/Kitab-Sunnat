@@ -21,7 +21,8 @@
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE"
-      ]
+      ],
+      "package": "com.abdulbasitbalghari.KitabSunnat"
     },
     "web": {
       "output": "server",
@@ -40,7 +41,9 @@
       "expo-font",
       "expo-sqlite",
       "expo-image",
-      "expo-asset"
+      "expo-asset",
+      "./plugins/withPrayerAlarmAndroid.js",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -345,12 +345,154 @@ function loadUrduCorrectionCandidates(source, metadata, records) {
 
   return [...candidates.values()];
 }
+
+// --------------------------------------------------
+// ISLAMIC URDU BOOKS HADITH JSON ADAPTER
+// --------------------------------------------------
+
+export function readIslamicUrduBooksHadith(dataset, source) {
+  assert(
+    isObject(dataset) &&
+      dataset.collection === source.id &&
+      Array.isArray(dataset.records),
+    "Invalid Islamic Urdu Books dataset.",
+  );
+
+  assert(
+    dataset.developmentOnly === true && source.developmentOnly === true,
+    "Islamic Urdu Books release restrictions must be preserved.",
+  );
+
+  assert(
+    dataset.translator === "مولانا محمد داود راز",
+    "Invalid Islamic Urdu Books translator.",
+  );
+
+  assert(
+    dataset.records.length === source.expectedHadithCount,
+    "Islamic Urdu Books Hadith count mismatch.",
+  );
+
+  const expectedNumbers =
+    source.sampleOnly === true
+      ? source.expectedHadithNumbers
+      : Array.from({ length: 7563 }, (_, index) => index + 1);
+
+  assert(
+    Array.isArray(expectedNumbers) &&
+      expectedNumbers.length === source.expectedHadithCount &&
+      new Set(expectedNumbers).size === expectedNumbers.length &&
+      expectedNumbers.every(
+        (number) => Number.isInteger(number) && number >= 1 && number <= 7563,
+      ),
+    "Invalid expected Sahih Bukhari numbers.",
+  );
+
+  const records = [];
+  const contentIssues = [];
+
+  const statistics = {
+    totalHadiths: 0,
+    arabicRecords: 0,
+    urduTranslationRecords: 0,
+    gradingRecords: 0,
+    missingGradingAttributions: 0,
+    alignmentReviewRecords: 0,
+  };
+
+  const alignmentReview = dataset.alignmentReviewRequired;
+
+  assert(
+    Array.isArray(alignmentReview) &&
+      new Set(alignmentReview).size === alignmentReview.length &&
+      alignmentReview.every((number) => expectedNumbers.includes(number)),
+    "Invalid Hadith alignment review list.",
+  );
+
+  const alignmentNumbers = new Set(alignmentReview);
+
+  for (let index = 0; index < dataset.records.length; index++) {
+    const record = dataset.records[index];
+    const expectedNumber = expectedNumbers[index];
+
+    assert(
+      isObject(record) && record.hadithNumber === expectedNumber,
+      `Unexpected Islamic Urdu Books Hadith: ${expectedNumber}`,
+    );
+
+    const requiredContent = [
+      record.babArabic,
+      record.babUrdu,
+      record.arabicHadithWithSanad,
+      record.urduHadithWithSanad,
+      record.gradingOriginal,
+      record.reference,
+    ];
+
+    assert(
+      requiredContent.every((value) => isText(value) && !/\uFFFD/u.test(value)),
+      `Missing or corrupted Hadith content: ${expectedNumber}`,
+    );
+
+    assert(
+      new RegExp(`حدیث:\\s*${expectedNumber}\\s*\\]$`).test(record.reference),
+      `Hadith reference mismatch: ${expectedNumber}`,
+    );
+
+    assert(
+      record.gradingScholar === null,
+      `Unverified grading attribution: ${expectedNumber}`,
+    );
+
+    if (alignmentNumbers.has(expectedNumber)) {
+      contentIssues.push({
+        hadithNumber: expectedNumber,
+        type: "arabic-urdu-alignment-review-required",
+      });
+
+      statistics.alignmentReviewRecords++;
+    }
+
+    const issues = detectContentIssues(requiredContent.join("\n"));
+
+    for (const issue of issues) {
+      contentIssues.push({
+        hadithNumber: expectedNumber,
+        ...issue,
+      });
+    }
+
+    records.push({
+      hadithNumber: expectedNumber,
+      babArabic: record.babArabic,
+      babUrdu: record.babUrdu,
+      arabicHadithWithSanad: record.arabicHadithWithSanad,
+      urduHadithWithSanad: record.urduHadithWithSanad,
+      gradingOriginal: record.gradingOriginal,
+      gradingScholar: record.gradingScholar,
+      reference: record.reference,
+    });
+
+    statistics.totalHadiths++;
+    statistics.arabicRecords++;
+    statistics.urduTranslationRecords++;
+    statistics.gradingRecords++;
+    statistics.missingGradingAttributions++;
+  }
+
+  return {
+    records,
+    contentIssues,
+    statistics,
+  };
+}
 // --------------------------------------------------
 // PERMANENT HADITH ADAPTER REGISTRY
 // --------------------------------------------------
 
 const HADITH_ADAPTERS = new Map([
   ["ketabonline-hadith-json", readKetabOnlineHadith],
+  ["islamicurdubooks-hadith-json", readIslamicUrduBooksHadith],
 ]);
 // --------------------------------------------------
 // KETABONLINE CONTENT EXTRACTION HELPERS
@@ -465,11 +607,22 @@ export function loadHadithSource(source) {
     `Original Hadith dataset changed: ${source.id}`,
   );
 
-  const correctionCandidates = loadUrduCorrectionCandidates(
-    source,
-    metadata,
-    result.records,
-  );
+  let correctionCandidates = [];
+
+  if (source.format === "ketabonline-hadith-json") {
+    correctionCandidates = loadUrduCorrectionCandidates(
+      source,
+      metadata,
+      result.records,
+    );
+  } else {
+    assert(
+      metadata.corrections === undefined ||
+        (Array.isArray(metadata.corrections) &&
+          metadata.corrections.length === 0),
+      `Unsupported corrections metadata: ${source.id}`,
+    );
+  }
 
   return {
     id: source.id,

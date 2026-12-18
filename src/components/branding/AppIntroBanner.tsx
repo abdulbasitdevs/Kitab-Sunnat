@@ -162,33 +162,45 @@ function BannerBackground() {
 // KITAB O SUNNAT INTRO BANNER
 // ==========================================
 
-export default function AppIntroBanner() {
+type AppIntroBannerProps = {
+  compact?: boolean;
+};
+
+export default function AppIntroBanner({
+  compact = false,
+}: AppIntroBannerProps) {
   return (
     <View style={styles.container}>
       <BannerBackground />
 
-      <View style={styles.content}>
+      <View style={[styles.content, compact && styles.compactContent]}>
         {/* ISLAMIC BRAND LOGO */}
 
-        <AppBrandLogo width={112} />
+        <AppBrandLogo width={compact ? 100 : 112} />
 
         {/* ENGLISH APP TITLE */}
 
         <Text style={styles.englishTitle}>Kitab o Sunnat</Text>
-
         {/* URDU APP TITLE */}
 
-        <View style={styles.urduTitleRow}>
-          <View style={styles.titleDecoration} />
+        {!compact && (
+          <View style={styles.urduTitleRow}>
+            <View style={styles.titleDecoration} />
 
-          <Text style={styles.urduTitle}>کتاب و سنت</Text>
+            <Text style={styles.urduTitle}>کتاب و سنت</Text>
 
-          <View style={styles.titleDecoration} />
-        </View>
+            <View style={styles.titleDecoration} />
+          </View>
+        )}
 
         {/* APP INTRO TAGLINE */}
 
-        <View style={styles.taglineContainer}>
+        <View
+          style={[
+            styles.taglineContainer,
+            compact && styles.compactTaglineContainer,
+          ]}
+        >
           <Text style={styles.tagline}>
             Quran, Sunnah aur Hidayat aik hi jagah
           </Text>

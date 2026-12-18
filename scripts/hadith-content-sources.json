@@ -1,0 +1,597 @@
+{
+  "registryVersion": 1,
+  "schemaVersion": 2,
+  "contentRevision": 7,
+  "datasetRoot": {
+    "defaultPath": "D:/Hadith JSON",
+    "environmentVariable": "KITAB_SUNNAT_HADITH_ROOT"
+  },
+  "database": {
+    "developmentPath": "assets/database/hadith-content.dev.r7.db",
+    "developmentOnly": true,
+    "compression": {
+      "format": "blob",
+      "algorithm": "deflate-raw",
+      "version": 1,
+      "level": 9,
+      "encoding": "utf-8"
+    }
+  },
+  "sources": [
+    {
+      "id": "sahih_bukhari",
+      "enabled": true,
+      "developmentOnly": true,
+      "format": "normalized-hadith-snapshot-json",
+      "displayOrder": 1,
+      "name": {
+        "arabic": "صحيح البخاري",
+        "urdu": "صحیح بخاری",
+        "english": "Sahih al-Bukhari"
+      },
+      "author": {
+        "arabic": "محمد بن إسماعيل البخاري",
+        "urdu": "امام محمد بن اسماعیل بخاری",
+        "english": "Muhammad ibn Ismail al-Bukhari"
+      },
+      "edition": {
+        "id": "sahih_bukhari_iub",
+        "name": "Islamic Urdu Books Digital Dataset",
+        "sourceProvider": "Islamic Urdu Books",
+        "sourceUrl": "https://islamicurdubooks.com/",
+        "displayOrder": 1
+      },
+      "snapshot": {
+        "id": "complete-7563-c32929b669436583",
+        "directory": "Sahi Bukhari JSON/snapshots/complete-7563-c32929b669436583",
+        "datasetHash": "c32929b669436583eb737ff21061858c33df4fc5291bbea04a6a33cdc6168028",
+        "reportSchemaVersion": 2,
+        "verificationReport": "verification-report.json",
+        "files": {
+          "kitabs": {
+            "name": "kitabs.json",
+            "bytes": 26463,
+            "sha256": "263c53ca2e52252974f0165267ca0feac312b2475bfe00daa0578df0a1b49982"
+          },
+          "hadiths": {
+            "name": "hadiths.json",
+            "bytes": 17546039,
+            "sha256": "52a0ab4212844b01f83a92b19174ea78907fb400b4d160ab56e0640af623ad99"
+          }
+        }
+      },
+      "expectedKitabCount": 98,
+      "expectedHadithCount": 7563,
+      "numbering": {
+        "primarySystem": "source_original",
+        "profile": "continuous-integer",
+        "firstHadithNumber": 1,
+        "lastHadithNumber": 7563
+      },
+      "translations": [
+        {
+          "id": "sahih_bukhari_iub_urdu_abdul_sattar_al_hammad",
+          "sourceTranslatorId": "urdu_abdul_sattar_al_hammad",
+          "languageCode": "ur",
+          "translatorName": "Hafiz Abdul Sattar Al-Hammad",
+          "translatorNameUrdu": "حافظ عبد الستار الحماد",
+          "sourceProvider": "Islamic Urdu Books",
+          "sourceUrl": "https://islamicurdubooks.com/",
+          "recordField": "urduWithoutSanad",
+          "displayOrder": 1,
+          "default": true,
+          "verification": {
+            "attributionVerified": false,
+            "contentAuditComplete": false,
+            "redistributionApproved": false,
+            "approvedForPublicRelease": false
+          }
+        }
+      ],
+      "contentOptions": {
+        "includeArabicWithSanad": true,
+        "includeUrduWithoutFullSanad": true,
+        "includeAlternativeNumberings": true,
+        "includeCommentary": false
+      },
+      "verification": {
+        "structurallyComplete": true,
+        "editionVerified": false,
+        "contentAuditComplete": false,
+        "redistributionApproved": false,
+        "approvedForPublicRelease": false
+      }
+    },
+    {
+      "id": "sahih_muslim",
+      "enabled": true,
+      "developmentOnly": true,
+      "format": "normalized-hadith-snapshot-json",
+      "displayOrder": 2,
+      "name": {
+        "arabic": "صحيح مسلم",
+        "urdu": "صحیح مسلم",
+        "english": "Sahih Muslim"
+      },
+      "author": {
+        "arabic": "مسلم بن الحجاج القشيري",
+        "urdu": "امام مسلم بن حجاج قشیری",
+        "english": "Muslim ibn al-Hajjaj al-Qushayri"
+      },
+      "edition": {
+        "id": "sahih_muslim_iub",
+        "name": "Islamic Urdu Books Digital Dataset",
+        "sourceProvider": "Islamic Urdu Books",
+        "sourceUrl": "https://islamicurdubooks.com/",
+        "displayOrder": 1
+      },
+      "snapshot": {
+        "id": "complete-7563-0023a5d1282020c9",
+        "directory": "Sahi Muslim JSON/snapshots/complete-7563-0023a5d1282020c9",
+        "datasetHash": "0023a5d1282020c9514e63e2d1d1aa9de622be898ecdbe44efeb583ae145dfb0",
+        "reportSchemaVersion": 1,
+        "verificationReport": "verification-report.json",
+        "files": {
+          "kitabs": {
+            "name": "kitabs.json",
+            "bytes": 14738,
+            "sha256": "68d78e80181d8e7f3339288620fa486037b56a4452568305e7429fb046870614"
+          },
+          "hadiths": {
+            "name": "hadiths.json",
+            "bytes": 15018083,
+            "sha256": "3a43e20664b518494eb914ee113ceebebf22037b3045fcbd0cff1e3adc19abe5"
+          }
+        }
+      },
+      "expectedKitabCount": 58,
+      "expectedHadithCount": 7563,
+      "numbering": {
+        "primarySystem": "source_original",
+        "profile": "continuous-integer",
+        "firstHadithNumber": 1,
+        "lastHadithNumber": 7563,
+        "alternativeFields": [
+          {
+            "system": "fuad_abdul_baqi",
+            "recordField": "fuadAbdulBaqiNumber"
+          }
+        ]
+      },
+      "translationSelectorField": "urduTranslatorId",
+      "translations": [
+        {
+          "id": "sahih_muslim_iub_urdu_abdul_aziz_alvi",
+          "sourceTranslatorId": "urdu_abdul_aziz_alvi",
+          "languageCode": "ur",
+          "translatorName": "Maulana Abdul Aziz Alvi",
+          "translatorNameUrdu": "مولانا عبدالعزیز علوی",
+          "sourceProvider": "Islamic Urdu Books",
+          "sourceUrl": "https://islamicurdubooks.com/",
+          "recordField": "urduReading",
+          "expectedHadithCount": 7457,
+          "displayOrder": 1,
+          "default": true,
+          "verification": {
+            "attributionVerified": false,
+            "contentAuditComplete": false,
+            "redistributionApproved": false,
+            "approvedForPublicRelease": false
+          }
+        },
+        {
+          "id": "sahih_muslim_iub_urdu_sultan_mahmood_jalalpuri",
+          "sourceTranslatorId": "urdu_sultan_mahmood_jalalpuri",
+          "languageCode": "ur",
+          "translatorName": "Sultan Mahmood Jalalpuri",
+          "translatorNameUrdu": "سلطان محمود جلالپوری",
+          "sourceProvider": "Islamic Urdu Books",
+          "sourceUrl": "https://islamicurdubooks.com/",
+          "recordField": "urduReading",
+          "expectedHadithCount": 106,
+          "displayOrder": 2,
+          "default": false,
+          "verification": {
+            "attributionVerified": false,
+            "contentAuditComplete": false,
+            "redistributionApproved": false,
+            "approvedForPublicRelease": false
+          }
+        }
+      ],
+      "contentOptions": {
+        "includeArabicWithSanad": true,
+        "includeUrduWithoutFullSanad": false,
+        "includeAlternativeNumberings": true,
+        "includeCommentary": false
+      },
+      "verification": {
+        "structurallyComplete": true,
+        "editionVerified": false,
+        "contentAuditComplete": false,
+        "redistributionApproved": false,
+        "approvedForPublicRelease": false
+      }
+    },
+    {
+      "id": "sunan_abu_dawood",
+      "enabled": true,
+      "developmentOnly": true,
+      "format": "normalized-hadith-snapshot-json",
+      "displayOrder": 3,
+      "name": {
+        "arabic": "سنن أبي داود",
+        "urdu": "سنن ابوداؤد",
+        "english": "Sunan Abu Dawood"
+      },
+      "author": {
+        "arabic": "سليمان بن الأشعث السجستاني",
+        "urdu": "امام سلیمان بن اشعث سجستانی",
+        "english": "Sulayman ibn al-Ashath al-Sijistani"
+      },
+      "edition": {
+        "id": "sunan_abu_dawood_iub",
+        "name": "Islamic Urdu Books Digital Dataset",
+        "sourceProvider": "Islamic Urdu Books",
+        "sourceUrl": "https://islamicurdubooks.com/",
+        "displayOrder": 1
+      },
+      "snapshot": {
+        "id": "development-5274-cd0da2c5bda28914",
+        "directory": "Sunan Abu Dawood JSON/snapshots/development-5274-cd0da2c5bda28914",
+        "datasetHash": "cd0da2c5bda28914655baa8599e72caeed1a0d2c323538a803a718e83147df1c",
+        "reportSchemaVersion": 1,
+        "verificationReport": "verification-report.json",
+        "files": {
+          "kitabs": {
+            "name": "kitabs.json",
+            "bytes": 13198,
+            "sha256": "b41315e3ef4306af68aecaef60eade3b954e33edfe02ccc990d207dc1bae9b67"
+          },
+          "hadiths": {
+            "name": "hadiths.json",
+            "bytes": 10320897,
+            "sha256": "c8135e1e7234d1dd66668261ece38c5a8950fab444c72b7482b0686156b7d348"
+          }
+        }
+      },
+      "expectedKitabCount": 52,
+      "expectedHadithCount": 5274,
+      "numbering": {
+        "primarySystem": "source_original",
+        "profile": "continuous-integer",
+        "firstHadithNumber": 1,
+        "lastHadithNumber": 5274
+      },
+      "translations": [
+        {
+          "id": "sunan_abu_dawood_iub_urdu_abdul_rahman_farewai",
+          "sourceTranslatorId": "urdu_abdul_rahman_farewai",
+          "languageCode": "ur",
+          "translatorName": "Dr. Abdul Rahman Farewai",
+          "translatorNameUrdu": "ڈاکٹر عبدالرحمٰن فریوائی",
+          "sourceProvider": "Islamic Urdu Books",
+          "sourceUrl": "https://islamicurdubooks.com/",
+          "recordField": "urduWithoutSanad",
+          "expectedHadithCount": 5274,
+          "displayOrder": 1,
+          "default": true,
+          "verification": {
+            "attributionVerified": false,
+            "contentAuditComplete": false,
+            "redistributionApproved": false,
+            "approvedForPublicRelease": false
+          }
+        }
+      ],
+      "contentOptions": {
+        "includeArabicWithSanad": true,
+        "includeUrduWithoutFullSanad": false,
+        "includeAlternativeNumberings": false,
+        "includeCommentary": true
+      },
+      "verification": {
+        "structurallyComplete": true,
+        "editionVerified": false,
+        "contentAuditComplete": false,
+        "redistributionApproved": false,
+        "approvedForPublicRelease": false
+      }
+    },
+    {
+      "id": "sunan_ibn_majah",
+      "enabled": true,
+      "developmentOnly": true,
+      "format": "normalized-hadith-snapshot-json",
+      "displayOrder": 4,
+      "name": {
+        "arabic": "سنن ابن ماجه",
+        "urdu": "سنن ابن ماجہ",
+        "english": "Sunan Ibn Majah"
+      },
+      "author": {
+        "arabic": "محمد بن يزيد القزويني",
+        "urdu": "امام محمد بن یزید قزوینی",
+        "english": "Muhammad ibn Yazid al-Qazwini"
+      },
+      "edition": {
+        "id": "sunan_ibn_majah_iub",
+        "name": "Islamic Urdu Books Digital Dataset",
+        "sourceProvider": "Islamic Urdu Books",
+        "sourceUrl": "https://islamicurdubooks.com/",
+        "displayOrder": 1
+      },
+      "snapshot": {
+        "id": "development-4341-06ac2433c8cc4ae7",
+        "directory": "Sunan Ibn Majah JSON/snapshots/development-4341-06ac2433c8cc4ae7",
+        "datasetHash": "06ac2433c8cc4ae7416d4245140815b5c416a8405942654ff1a10b1a74c31b28",
+        "reportSchemaVersion": 1,
+        "verificationReport": "verification-report.json",
+        "files": {
+          "kitabs": {
+            "name": "kitabs.json",
+            "bytes": 9785,
+            "sha256": "f243fa1f7a2691cb23bc7f75644365c94aea3e4fa5584a80a1b20e9b9726c50e"
+          },
+          "hadiths": {
+            "name": "hadiths.json",
+            "bytes": 7911842,
+            "sha256": "af570fb6dc8745e644fd319d4c8a1b748873435d85194c1236b95a2d0bba13f9"
+          }
+        }
+      },
+      "expectedKitabCount": 41,
+      "expectedHadithCount": 4341,
+      "numbering": {
+        "primarySystem": "source_original",
+        "profile": "continuous-integer",
+        "firstHadithNumber": 1,
+        "lastHadithNumber": 4341
+      },
+      "translations": [
+        {
+          "id": "sunan_ibn_majah_iub_urdu_ataullah_sajid",
+          "sourceTranslatorId": "urdu_ataullah_sajid",
+          "languageCode": "ur",
+          "translatorName": "Maulana Ataullah Sajid",
+          "translatorNameUrdu": "مولانا عطا اللہ ساجد",
+          "sourceProvider": "Islamic Urdu Books",
+          "sourceUrl": "https://islamicurdubooks.com/",
+          "recordField": "urduWithoutSanad",
+          "expectedHadithCount": 4339,
+          "displayOrder": 1,
+          "default": true,
+          "verification": {
+            "attributionVerified": false,
+            "contentAuditComplete": false,
+            "redistributionApproved": false,
+            "approvedForPublicRelease": false
+          }
+        },
+        {
+          "id": "sunan_ibn_majah_iub_urdu_abdul_rahman_farewai",
+          "sourceTranslatorId": "urdu_abdul_rahman_farewai",
+          "languageCode": "ur",
+          "translatorName": "Dr. Abdul Rahman Farewai",
+          "translatorNameUrdu": "ڈاکٹر عبدالرحمٰن فریوائی",
+          "sourceProvider": "Islamic Urdu Books",
+          "sourceUrl": "https://islamicurdubooks.com/",
+          "recordField": "urduWithoutSanad",
+          "expectedHadithCount": 2,
+          "displayOrder": 2,
+          "default": false,
+          "verification": {
+            "attributionVerified": false,
+            "contentAuditComplete": false,
+            "redistributionApproved": false,
+            "approvedForPublicRelease": false
+          }
+        }
+      ],
+      "contentOptions": {
+        "includeArabicWithSanad": true,
+        "includeUrduWithoutFullSanad": false,
+        "includeAlternativeNumberings": false,
+        "includeCommentary": true
+      },
+      "verification": {
+        "structurallyComplete": true,
+        "editionVerified": false,
+        "contentAuditComplete": false,
+        "redistributionApproved": false,
+        "approvedForPublicRelease": false
+      },
+      "translationSelectorField": "urduTranslatorId"
+    },
+    {
+      "id": "sunan_nasai",
+      "enabled": true,
+      "developmentOnly": true,
+      "format": "normalized-hadith-snapshot-json",
+      "displayOrder": 5,
+      "name": {
+        "arabic": "سنن النسائي",
+        "urdu": "سنن نسائی",
+        "english": "Sunan Nasai"
+      },
+      "author": {
+        "arabic": "أحمد بن شعيب النسائي",
+        "urdu": "امام احمد بن شعیب نسائی",
+        "english": "Ahmad ibn Shuayb al-Nasai"
+      },
+      "edition": {
+        "id": "sunan_nasai_iub",
+        "name": "Islamic Urdu Books Digital Dataset",
+        "sourceProvider": "Islamic Urdu Books",
+        "sourceUrl": "https://islamicurdubooks.com/",
+        "displayOrder": 1
+      },
+      "snapshot": {
+        "id": "development-5761-14c053d2b7699ffb",
+        "directory": "Sunan Nasai JSON/snapshots/development-5761-14c053d2b7699ffb",
+        "datasetHash": "14c053d2b7699ffb47df2c7ed895dba1aadaaef2d610b847321b28dbf2fa2e07",
+        "reportSchemaVersion": 1,
+        "verificationReport": "verification-report.json",
+        "files": {
+          "kitabs": {
+            "name": "kitabs.json",
+            "bytes": 14129,
+            "sha256": "c6b324d0180d4ae62e5320793de8ffe72c871035348fb4aa899ae00344dfe3b0"
+          },
+          "hadiths": {
+            "name": "hadiths.json",
+            "bytes": 10973740,
+            "sha256": "82f9c81144cdfac0882d645f0cd195c744df6aaa26257c326627d091baff2542"
+          }
+        }
+      },
+      "expectedKitabCount": 57,
+      "expectedHadithCount": 5761,
+      "numbering": {
+        "primarySystem": "source_original",
+        "profile": "continuous-integer",
+        "firstHadithNumber": 1,
+        "lastHadithNumber": 5761
+      },
+      "translations": [
+        {
+          "id": "sunan_nasai_iub_urdu_muhammad_ameen",
+          "sourceTranslatorId": "urdu_muhammad_ameen",
+          "languageCode": "ur",
+          "translatorName": "Hafiz Muhammad Ameen",
+          "translatorNameUrdu": "حافظ محمد امین",
+          "sourceProvider": "Islamic Urdu Books",
+          "sourceUrl": "https://islamicurdubooks.com/",
+          "recordField": "urduWithoutSanad",
+          "expectedHadithCount": 5760,
+          "displayOrder": 1,
+          "default": true,
+          "verification": {
+            "attributionVerified": false,
+            "contentAuditComplete": false,
+            "redistributionApproved": false,
+            "approvedForPublicRelease": false
+          }
+        },
+        {
+          "id": "sunan_nasai_iub_urdu_abdul_rahman_farewai",
+          "sourceTranslatorId": "urdu_abdul_rahman_farewai",
+          "languageCode": "ur",
+          "translatorName": "Dr. Abdul Rahman Farewai",
+          "translatorNameUrdu": "ڈاکٹر عبدالرحمٰن فریوائی",
+          "sourceProvider": "Islamic Urdu Books",
+          "sourceUrl": "https://islamicurdubooks.com/",
+          "recordField": "urduWithoutSanad",
+          "expectedHadithCount": 1,
+          "displayOrder": 2,
+          "default": false,
+          "verification": {
+            "attributionVerified": false,
+            "contentAuditComplete": false,
+            "redistributionApproved": false,
+            "approvedForPublicRelease": false
+          }
+        }
+      ],
+      "contentOptions": {
+        "includeArabicWithSanad": true,
+        "includeUrduWithoutFullSanad": false,
+        "includeAlternativeNumberings": false,
+        "includeCommentary": true
+      },
+      "verification": {
+        "structurallyComplete": true,
+        "editionVerified": false,
+        "contentAuditComplete": false,
+        "redistributionApproved": false,
+        "approvedForPublicRelease": false
+      },
+      "translationSelectorField": "urduTranslatorId"
+    },
+    {
+      "id": "jami_tirmidhi",
+      "enabled": true,
+      "developmentOnly": true,
+      "format": "normalized-hadith-snapshot-json",
+      "displayOrder": 6,
+      "name": {
+        "arabic": "جامع الترمذي",
+        "urdu": "جامع ترمذی",
+        "english": "Jami Tirmidhi"
+      },
+      "author": {
+        "arabic": "محمد بن عيسى الترمذي",
+        "urdu": "امام محمد بن عیسیٰ ترمذی",
+        "english": "Muhammad ibn Isa al-Tirmidhi"
+      },
+      "edition": {
+        "id": "jami_tirmidhi_iub",
+        "name": "Islamic Urdu Books Digital Dataset",
+        "sourceProvider": "Islamic Urdu Books",
+        "sourceUrl": "https://islamicurdubooks.com/",
+        "displayOrder": 1
+      },
+      "snapshot": {
+        "id": "development-3956-63a880f642dafe28",
+        "directory": "Jami Tirmidhi JSON/snapshots/development-3956-63a880f642dafe28",
+        "datasetHash": "63a880f642dafe283ee80f08613c144cb20ed3eb86a2d052d741d482517dc58b",
+        "reportSchemaVersion": 1,
+        "verificationReport": "verification-report.json",
+        "files": {
+          "kitabs": {
+            "name": "kitabs.json",
+            "bytes": 14351,
+            "sha256": "8cbefd56c598b00a7f4fbaa3c2c7ad273e2b1075017e0ae163be4d69567b5cda"
+          },
+          "hadiths": {
+            "name": "hadiths.json",
+            "bytes": 10553080,
+            "sha256": "2f7f4e2600ef1e13855f121c3ad79ecd8b67e3486f4e926bf682875f8a0f1de3"
+          }
+        }
+      },
+      "expectedKitabCount": 50,
+      "expectedHadithCount": 3956,
+      "numbering": {
+        "primarySystem": "source_original",
+        "profile": "continuous-integer",
+        "firstHadithNumber": 1,
+        "lastHadithNumber": 3956
+      },
+      "translations": [
+        {
+          "id": "jami_tirmidhi_iub_urdu_abdul_rahman_farewai",
+          "sourceTranslatorId": "urdu_abdul_rahman_farewai",
+          "languageCode": "ur",
+          "translatorName": "Dr. Abdul Rahman Farewai",
+          "translatorNameUrdu": "ڈاکٹر عبدالرحمٰن فریوائی",
+          "sourceProvider": "Islamic Urdu Books",
+          "sourceUrl": "https://islamicurdubooks.com/",
+          "recordField": "urduWithoutSanad",
+          "expectedHadithCount": 3956,
+          "displayOrder": 1,
+          "default": true,
+          "verification": {
+            "attributionVerified": false,
+            "contentAuditComplete": false,
+            "redistributionApproved": false,
+            "approvedForPublicRelease": false
+          }
+        }
+      ],
+      "contentOptions": {
+        "includeArabicWithSanad": true,
+        "includeUrduWithoutFullSanad": false,
+        "includeAlternativeNumberings": false,
+        "includeCommentary": true
+      },
+      "verification": {
+        "structurallyComplete": true,
+        "editionVerified": false,
+        "contentAuditComplete": false,
+        "redistributionApproved": false,
+        "approvedForPublicRelease": false
+      }
+    }
+  ]
+}

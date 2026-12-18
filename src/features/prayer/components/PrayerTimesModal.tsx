@@ -1,3 +1,5 @@
+import type { PrayerAlarmPreferences } from "../prayerAlarmTypes";
+
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 
 import type React from "react";
@@ -37,7 +39,10 @@ type PrayerTimesModalProps = {
   upcomingPrayer: PrayerEntry | null;
   preferences: PrayerPreferences;
   selectedPrayer: PrayerName | null;
-  onSelectPrayer: (prayer: PrayerName) => void;
+  onSelectPrayer: (prayer: PrayerName | null) => void;
+  alarmPreferences: PrayerAlarmPreferences;
+  alarmsReady: boolean;
+  onOpenAlarm: (prayer: PrayerName) => void;
 };
 
 type IconName = React.ComponentProps<typeof MaterialCommunityIcons>["name"];
@@ -91,11 +96,10 @@ export default function PrayerTimesModal({
   preferences,
   selectedPrayer,
   onSelectPrayer,
+  alarmPreferences,
+  alarmsReady,
+  onOpenAlarm,
 }: PrayerTimesModalProps) {
-  const selectedEntry = schedule?.prayers.find(
-    (prayer) => prayer.name === selectedPrayer,
-  );
-
   const isUpcomingToday =
     upcomingPrayer !== null &&
     schedule !== null &&
@@ -185,7 +189,7 @@ export default function PrayerTimesModal({
               );
 
               const isSelected = selectedPrayer === name;
-
+              const isAlarmEnabled = alarmPreferences[name].enabled;
               const isUpcoming =
                 isUpcomingToday && upcomingPrayer?.name === name;
 
@@ -194,119 +198,159 @@ export default function PrayerTimesModal({
                 : "--:--";
 
               return (
-                <TouchableOpacity
-                  key={name}
-                  style={[styles.prayerRow, isSelected && styles.selectedRow]}
-                  onPress={() => onSelectPrayer(name)}
-                  activeOpacity={0.75}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${name}, ${time}`}
-                  accessibilityState={{
-                    selected: isSelected,
-                  }}
-                >
+                <View key={name} style={styles.prayerGroup}>
                   <View
-                    style={[
-                      styles.prayerIcon,
-                      isSelected && styles.selectedPrayerIcon,
-                    ]}
+                    style={[styles.prayerRow, isSelected && styles.selectedRow]}
                   >
-                    <MaterialCommunityIcons
-                      name={PRAYER_ICONS[name]}
-                      size={25}
-                      color={isSelected ? COLORS.lightGold : COLORS.primary}
-                    />
+                    {/* PRAYER DETAILS BUTTON */}
+
+                    <TouchableOpacity
+                      style={styles.prayerRowContent}
+                      onPress={() => onSelectPrayer(isSelected ? null : name)}
+                      activeOpacity={0.75}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${name}, ${time}`}
+                      accessibilityState={{
+                        selected: isSelected,
+                        expanded: isSelected,
+                      }}
+                    >
+                      <View
+                        style={[
+                          styles.prayerIcon,
+                          isSelected && styles.selectedPrayerIcon,
+                        ]}
+                      >
+                        <MaterialCommunityIcons
+                          name={PRAYER_ICONS[name]}
+                          size={22}
+                          color={isSelected ? COLORS.lightGold : COLORS.primary}
+                        />
+                      </View>
+
+                      <View style={styles.prayerNameSection}>
+                        <Text style={styles.prayerName}>{name}</Text>
+
+                        {isUpcoming && (
+                          <Text style={styles.upcomingLabel}>
+                            Upcoming Prayer
+                          </Text>
+                        )}
+                      </View>
+
+                      <Text style={styles.prayerTime}>{time}</Text>
+
+                      <MaterialCommunityIcons
+                        name={isSelected ? "chevron-down" : "chevron-right"}
+                        size={19}
+                        color={COLORS.primary}
+                      />
+                    </TouchableOpacity>
+
+                    {/* ALARM BUTTON */}
+
+                    <TouchableOpacity
+                      style={[
+                        styles.alarmButton,
+                        isAlarmEnabled && styles.enabledAlarmButton,
+                      ]}
+                      disabled={!alarmsReady}
+                      onPress={() => onOpenAlarm(name)}
+                      activeOpacity={0.75}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${name} alarm settings`}
+                      accessibilityHint={
+                        isAlarmEnabled ? "Alarm enabled" : "Alarm disabled"
+                      }
+                      accessibilityState={{
+                        disabled: !alarmsReady,
+                      }}
+                    >
+                      <MaterialCommunityIcons
+                        name={isAlarmEnabled ? "bell-ring" : "bell-off-outline"}
+                        size={22}
+                        color={isAlarmEnabled ? COLORS.gold : COLORS.muted}
+                      />
+                    </TouchableOpacity>
                   </View>
 
-                  <View style={styles.prayerNameSection}>
-                    <Text style={styles.prayerName}>{name}</Text>
+                  {/* SELECTED PRAYER DETAILS */}
 
-                    {isUpcoming && (
-                      <Text style={styles.upcomingLabel}>Upcoming Prayer</Text>
-                    )}
-                  </View>
+                  {isSelected && (
+                    <View style={styles.detailsCard}>
+                      <View style={styles.detailsHeader}>
+                        <MaterialCommunityIcons
+                          name={PRAYER_ICONS[name]}
+                          size={22}
+                          color={COLORS.primary}
+                        />
 
-                  <Text style={styles.prayerTime}>{time}</Text>
+                        <Text style={styles.detailsTitle}>{name} Prayer</Text>
+                      </View>
 
-                  <MaterialCommunityIcons
-                    name={isSelected ? "chevron-down" : "chevron-right"}
-                    size={21}
-                    color={COLORS.primary}
-                  />
-                </TouchableOpacity>
+                      <Text style={styles.detailsDescription}>
+                        {PRAYER_DESCRIPTIONS[name]}
+                      </Text>
+
+                      <View style={styles.detailsDivider} />
+
+                      <View style={styles.detailRow}>
+                        <Text style={styles.detailLabel}>Start time</Text>
+
+                        <Text style={styles.detailValue}>
+                          {prayer ? time : "Unavailable"}
+                        </Text>
+                      </View>
+
+                      {name === "Fajr" && schedule && (
+                        <View style={styles.detailRow}>
+                          <Text style={styles.detailLabel}>Sunrise</Text>
+
+                          <Text style={styles.detailValue}>
+                            {formatPrayerTime(
+                              schedule.sunrise,
+                              location.timeZone,
+                            )}
+                          </Text>
+                        </View>
+                      )}
+
+                      <View style={styles.detailRow}>
+                        <Text style={styles.detailLabel}>
+                          Calculation method
+                        </Text>
+
+                        <Text style={styles.detailValue}>
+                          {METHOD_LABELS[preferences.calculationMethod]}
+                        </Text>
+                      </View>
+
+                      {name === "Asr" && (
+                        <View style={styles.detailRow}>
+                          <Text style={styles.detailLabel}>
+                            Asr calculation
+                          </Text>
+
+                          <Text style={styles.detailValue}>
+                            {preferences.asrCalculation === "hanafi"
+                              ? "Hanafi"
+                              : "Standard"}
+                          </Text>
+                        </View>
+                      )}
+
+                      <View style={styles.detailRow}>
+                        <Text style={styles.detailLabel}>Timezone</Text>
+
+                        <Text style={styles.detailValue}>
+                          {location.timeZone}
+                        </Text>
+                      </View>
+                    </View>
+                  )}
+                </View>
               );
             })}
-
-            {/* SELECTED PRAYER DETAILS */}
-
-            {selectedPrayer && (
-              <View style={styles.detailsCard}>
-                <View style={styles.detailsHeader}>
-                  <MaterialCommunityIcons
-                    name={PRAYER_ICONS[selectedPrayer]}
-                    size={25}
-                    color={COLORS.primary}
-                  />
-
-                  <Text style={styles.detailsTitle}>
-                    {selectedPrayer} Prayer
-                  </Text>
-                </View>
-
-                <Text style={styles.detailsDescription}>
-                  {PRAYER_DESCRIPTIONS[selectedPrayer]}
-                </Text>
-
-                <View style={styles.detailsDivider} />
-
-                <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Start time</Text>
-
-                  <Text style={styles.detailValue}>
-                    {selectedEntry
-                      ? formatPrayerTime(selectedEntry.time, location.timeZone)
-                      : "Unavailable"}
-                  </Text>
-                </View>
-
-                {selectedPrayer === "Fajr" && schedule && (
-                  <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Sunrise</Text>
-
-                    <Text style={styles.detailValue}>
-                      {formatPrayerTime(schedule.sunrise, location.timeZone)}
-                    </Text>
-                  </View>
-                )}
-
-                <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Calculation method</Text>
-
-                  <Text style={styles.detailValue}>
-                    {METHOD_LABELS[preferences.calculationMethod]}
-                  </Text>
-                </View>
-
-                {selectedPrayer === "Asr" && (
-                  <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Asr calculation</Text>
-
-                    <Text style={styles.detailValue}>
-                      {preferences.asrCalculation === "hanafi"
-                        ? "Hanafi"
-                        : "Standard"}
-                    </Text>
-                  </View>
-                )}
-
-                <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>Timezone</Text>
-
-                  <Text style={styles.detailValue}>{location.timeZone}</Text>
-                </View>
-              </View>
-            )}
-
             {/* CALCULATION STATUS */}
 
             <View style={styles.footer}>

@@ -1,0 +1,6 @@
+{
+  "name": "prayer-alarm",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Native offline prayer alarm module for Kitab-Sunnat"
+}

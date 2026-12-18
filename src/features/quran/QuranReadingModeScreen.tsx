@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import AppHeader from "../../components/AppHeader";
 import BottomNavigation from "../../components/BottomNavigation";
+import AppIntroBanner from "../../components/branding/AppIntroBanner";
 import { BrandColors as COLORS } from "../../constants/theme";
 
 import { MUSHAF_SOURCES } from "../mushaf/mushafSources";
@@ -20,16 +21,14 @@ export default function QuranReadingModeScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
+        <AppIntroBanner />
+
         <View style={styles.header}>
           <AppHeader
             title="Al Quran"
             arabicTitle="القرآن الكريم"
             onBack={() => router.replace("/")}
           />
-
-          <Text style={styles.bismillah}>
-            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
-          </Text>
         </View>
 
         <ScrollView

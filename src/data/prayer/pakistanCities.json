@@ -1,0 +1,1148 @@
+[
+  {
+    "id": "pk-karachi",
+    "geonameId": 1174872,
+    "city": "Karachi",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 24.8608,
+    "longitude": 67.0104,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Karachi City"
+    ]
+  },
+  {
+    "id": "pk-hyderabad",
+    "geonameId": 1176734,
+    "city": "Hyderabad",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 25.39689,
+    "longitude": 68.37718,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-sukkur",
+    "geonameId": 1164408,
+    "city": "Sukkur",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 27.70323,
+    "longitude": 68.85889,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-larkana",
+    "geonameId": 1172128,
+    "city": "Larkana",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 27.55898,
+    "longitude": 68.21204,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-nawabshah",
+    "geonameId": 1169116,
+    "city": "Nawabshah",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 26.23939,
+    "longitude": 68.40369,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Shaheed Benazirabad"
+    ]
+  },
+  {
+    "id": "pk-mirpur-khas",
+    "geonameId": 1170295,
+    "city": "Mirpur Khas",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 25.5276,
+    "longitude": 69.01255,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-jacobabad",
+    "geonameId": 1176515,
+    "city": "Jacobabad",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 28.28187,
+    "longitude": 68.43761,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-shikarpur",
+    "geonameId": 1165108,
+    "city": "Shikarpur",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 27.95558,
+    "longitude": 68.63823,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-dadu",
+    "geonameId": 1180809,
+    "city": "Dadu",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 26.73033,
+    "longitude": 67.7769,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-khairpur",
+    "geonameId": 1162004,
+    "city": "Khairpur",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 27.52948,
+    "longitude": 68.75915,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Khairpur Mir’s",
+      "Khairpur Mirs"
+    ]
+  },
+  {
+    "id": "pk-tando-allahyar",
+    "geonameId": 1163965,
+    "city": "Tando Allahyar",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 25.4605,
+    "longitude": 68.71745,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-tando-adam",
+    "geonameId": 1163967,
+    "city": "Tando Adam",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 25.76818,
+    "longitude": 68.66196,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-umarkot",
+    "geonameId": 1162959,
+    "city": "Umarkot",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 25.36329,
+    "longitude": 69.74184,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Umerkot"
+    ]
+  },
+  {
+    "id": "pk-moro",
+    "geonameId": 1170013,
+    "city": "Moro",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 26.66317,
+    "longitude": 68.00016,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-shahdadkot",
+    "geonameId": 1165638,
+    "city": "Shahdadkot",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 27.84726,
+    "longitude": 67.90679,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Shahdad Kot"
+    ]
+  },
+  {
+    "id": "pk-ghotki",
+    "geonameId": 1178456,
+    "city": "Ghotki",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 28.00437,
+    "longitude": 69.31569,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-tando-bago",
+    "geonameId": 1163964,
+    "city": "Tando Bago",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 24.78914,
+    "longitude": 68.96535,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-kunri",
+    "geonameId": 1172657,
+    "city": "Kunri",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 25.17874,
+    "longitude": 69.56572,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-digri",
+    "geonameId": 1179837,
+    "city": "Digri",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 25.15657,
+    "longitude": 69.11098,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-talhar",
+    "geonameId": 1164045,
+    "city": "Talhar",
+    "country": "Pakistan",
+    "region": "Sindh",
+    "latitude": 24.88454,
+    "longitude": 68.81437,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-quetta",
+    "geonameId": 1167528,
+    "city": "Quetta",
+    "country": "Pakistan",
+    "region": "Balochistan",
+    "latitude": 30.18414,
+    "longitude": 67.00141,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-khuzdar",
+    "geonameId": 1173664,
+    "city": "Khuzdar",
+    "country": "Pakistan",
+    "region": "Balochistan",
+    "latitude": 27.81193,
+    "longitude": 66.61096,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-hub",
+    "geonameId": 12524485,
+    "city": "Hub",
+    "country": "Pakistan",
+    "region": "Balochistan",
+    "latitude": 25.02555,
+    "longitude": 66.88534,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-chaman",
+    "geonameId": 1181611,
+    "city": "Chaman",
+    "country": "Pakistan",
+    "region": "Balochistan",
+    "latitude": 30.91769,
+    "longitude": 66.45259,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-dera-murad-jamali",
+    "geonameId": 1397479,
+    "city": "Dera Murad Jamali",
+    "country": "Pakistan",
+    "region": "Balochistan",
+    "latitude": 28.54657,
+    "longitude": 68.22308,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-turbat",
+    "geonameId": 1163054,
+    "city": "Turbat",
+    "country": "Pakistan",
+    "region": "Balochistan",
+    "latitude": 26.00122,
+    "longitude": 63.04849,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-gwadar",
+    "geonameId": 1177446,
+    "city": "Gwadar",
+    "country": "Pakistan",
+    "region": "Balochistan",
+    "latitude": 25.12163,
+    "longitude": 62.32541,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-sibi",
+    "geonameId": 1164896,
+    "city": "Sibi",
+    "country": "Pakistan",
+    "region": "Balochistan",
+    "latitude": 29.54299,
+    "longitude": 67.87726,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-zhob",
+    "geonameId": 1162105,
+    "city": "Zhob",
+    "country": "Pakistan",
+    "region": "Balochistan",
+    "latitude": 31.34082,
+    "longitude": 69.4493,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-nushki",
+    "geonameId": 1168749,
+    "city": "Nushki",
+    "country": "Pakistan",
+    "region": "Balochistan",
+    "latitude": 29.55218,
+    "longitude": 66.02288,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-pasni",
+    "geonameId": 1168312,
+    "city": "Pasni",
+    "country": "Pakistan",
+    "region": "Balochistan",
+    "latitude": 25.26302,
+    "longitude": 63.46921,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-loralai",
+    "geonameId": 1171868,
+    "city": "Loralai",
+    "country": "Pakistan",
+    "region": "Balochistan",
+    "latitude": 30.37051,
+    "longitude": 68.59795,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-lahore",
+    "geonameId": 1172451,
+    "city": "Lahore",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 31.558,
+    "longitude": 74.35071,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-faisalabad",
+    "geonameId": 1179400,
+    "city": "Faisalabad",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 31.41554,
+    "longitude": 73.08969,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-rawalpindi",
+    "geonameId": 1166993,
+    "city": "Rawalpindi",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 33.59733,
+    "longitude": 73.0479,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-gujranwala",
+    "geonameId": 1177662,
+    "city": "Gujranwala",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 32.15567,
+    "longitude": 74.18705,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-multan",
+    "geonameId": 1169825,
+    "city": "Multan",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 30.19679,
+    "longitude": 71.47824,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-sargodha",
+    "geonameId": 1166000,
+    "city": "Sargodha",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 32.08586,
+    "longitude": 72.67418,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-sialkot",
+    "geonameId": 1164909,
+    "city": "Sialkot",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 32.49268,
+    "longitude": 74.53134,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-bahawalpur",
+    "geonameId": 1183880,
+    "city": "Bahawalpur",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 29.39779,
+    "longitude": 71.6752,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-arifwala",
+    "geonameId": 1184370,
+    "city": "Arifwala",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 30.29058,
+    "longitude": 73.06574,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-chunian",
+    "geonameId": 1180942,
+    "city": "Chunian",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 30.96621,
+    "longitude": 73.97908,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-jhang",
+    "geonameId": 1175892,
+    "city": "Jhang",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 31.26981,
+    "longitude": 72.31687,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Jhang Sadr"
+    ]
+  },
+  {
+    "id": "pk-sheikhupura",
+    "geonameId": 1165221,
+    "city": "Sheikhupura",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 31.71287,
+    "longitude": 73.98556,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Shekhupura"
+    ]
+  },
+  {
+    "id": "pk-gujrat",
+    "geonameId": 1177654,
+    "city": "Gujrat",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 32.5742,
+    "longitude": 74.07542,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-sahiwal",
+    "geonameId": 1166548,
+    "city": "Sahiwal",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 30.66595,
+    "longitude": 73.10186,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-okara",
+    "geonameId": 1168718,
+    "city": "Okara",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 30.81029,
+    "longitude": 73.45155,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-rahim-yar-khan",
+    "geonameId": 1167460,
+    "city": "Rahim Yar Khan",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 28.41987,
+    "longitude": 70.30345,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "RYK"
+    ]
+  },
+  {
+    "id": "pk-kasur",
+    "geonameId": 1174625,
+    "city": "Kasur",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 31.11866,
+    "longitude": 74.45025,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-dera-ghazi-khan",
+    "geonameId": 1180289,
+    "city": "Dera Ghazi Khan",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 30.04587,
+    "longitude": 70.64029,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "DG Khan"
+    ]
+  },
+  {
+    "id": "pk-jalalpur-pirwala",
+    "geonameId": 1176358,
+    "city": "Jalalpur Pirwala",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 29.5051,
+    "longitude": 71.22202,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-pindi-bhattian",
+    "geonameId": 1168021,
+    "city": "Pindi Bhattian",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 31.89844,
+    "longitude": 73.27339,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-chak-jhumra",
+    "geonameId": 1175748,
+    "city": "Chak Jhumra",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 31.56808,
+    "longitude": 73.18317,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-burewala",
+    "geonameId": 1182092,
+    "city": "Burewala",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 30.16667,
+    "longitude": 72.65,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-hafizabad",
+    "geonameId": 1177384,
+    "city": "Hafizabad",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 32.07095,
+    "longitude": 73.68802,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-chiniot",
+    "geonameId": 1181096,
+    "city": "Chiniot",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 31.72091,
+    "longitude": 72.97836,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-kamoke",
+    "geonameId": 1175088,
+    "city": "Kamoke",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 31.97526,
+    "longitude": 74.22304,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-sadiqabad",
+    "geonameId": 1166652,
+    "city": "Sadiqabad",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 28.3091,
+    "longitude": 70.12652,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Saddiqabad"
+    ]
+  },
+  {
+    "id": "pk-muridke",
+    "geonameId": 1169692,
+    "city": "Muridke",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 31.80258,
+    "longitude": 74.25772,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-bahawalnagar",
+    "geonameId": 1183883,
+    "city": "Bahawalnagar",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 29.99835,
+    "longitude": 73.25272,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-muzaffargarh",
+    "geonameId": 1169605,
+    "city": "Muzaffargarh",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 30.07258,
+    "longitude": 71.19379,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-gojra",
+    "geonameId": 1178231,
+    "city": "Gojra",
+    "country": "Pakistan",
+    "region": "Punjab",
+    "latitude": 31.14926,
+    "longitude": 72.68323,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-islamabad",
+    "geonameId": 1176615,
+    "city": "Islamabad",
+    "country": "Pakistan",
+    "region": "Islamabad Capital Territory",
+    "latitude": 33.72148,
+    "longitude": 73.04329,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-peshawar",
+    "geonameId": 1168197,
+    "city": "Peshawar",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 34.008,
+    "longitude": 71.57849,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-bannu",
+    "geonameId": 1183460,
+    "city": "Bannu",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 32.98527,
+    "longitude": 70.60403,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-dera-ismail-khan",
+    "geonameId": 1180281,
+    "city": "Dera Ismail Khan",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 31.83129,
+    "longitude": 70.9017,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "DI Khan"
+    ]
+  },
+  {
+    "id": "pk-battagram",
+    "geonameId": 1183105,
+    "city": "Battagram",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 34.67719,
+    "longitude": 73.02329,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-mingora",
+    "geonameId": 1170395,
+    "city": "Mingora",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 34.7795,
+    "longitude": 72.36265,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Swat"
+    ]
+  },
+  {
+    "id": "pk-mardan",
+    "geonameId": 1170880,
+    "city": "Mardan",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 34.19794,
+    "longitude": 72.04965,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-abbottabad",
+    "geonameId": 1185056,
+    "city": "Abbottabad",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 34.1463,
+    "longitude": 73.21168,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-kohat",
+    "geonameId": 1173491,
+    "city": "Kohat",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 33.58196,
+    "longitude": 71.44929,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-charsadda",
+    "geonameId": 1181439,
+    "city": "Charsadda",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 34.14822,
+    "longitude": 71.7406,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-swabi",
+    "geonameId": 1164216,
+    "city": "Swabi",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 34.12018,
+    "longitude": 72.46982,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-nowshera",
+    "geonameId": 11124382,
+    "city": "Nowshera",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 34.0191,
+    "longitude": 71.97445,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Nowshera Kalan"
+    ]
+  },
+  {
+    "id": "pk-mansehra",
+    "geonameId": 1170951,
+    "city": "Mansehra",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 34.33023,
+    "longitude": 73.19679,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-chitral",
+    "geonameId": 1181065,
+    "city": "Chitral",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 35.8518,
+    "longitude": 71.78636,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-haripur",
+    "geonameId": 1177107,
+    "city": "Haripur",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 33.99783,
+    "longitude": 72.93493,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-batkhela",
+    "geonameId": 1183090,
+    "city": "Batkhela",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 34.6178,
+    "longitude": 71.97247,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Bat Khela"
+    ]
+  },
+  {
+    "id": "pk-kabal",
+    "geonameId": 13732115,
+    "city": "Kabal",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 34.79176,
+    "longitude": 72.28451,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-shabqadar",
+    "geonameId": 1165744,
+    "city": "Shabqadar",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 34.21599,
+    "longitude": 71.5548,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-jamrud",
+    "geonameId": 1176233,
+    "city": "Jamrud",
+    "country": "Pakistan",
+    "region": "Khyber Pakhtunkhwa",
+    "latitude": 34.00152,
+    "longitude": 71.38007,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-muzaffarabad",
+    "geonameId": 1169607,
+    "city": "Muzaffarabad",
+    "country": "Pakistan",
+    "region": "Azad Jammu and Kashmir",
+    "latitude": 34.37002,
+    "longitude": 73.47082,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-mirpur",
+    "geonameId": 1169027,
+    "city": "Mirpur",
+    "country": "Pakistan",
+    "region": "Azad Jammu and Kashmir",
+    "latitude": 33.14782,
+    "longitude": 73.75187,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "New Mirpur City"
+    ]
+  },
+  {
+    "id": "pk-rawalakot",
+    "geonameId": 1161983,
+    "city": "Rawalakot",
+    "country": "Pakistan",
+    "region": "Azad Jammu and Kashmir",
+    "latitude": 33.85782,
+    "longitude": 73.76043,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-kotli",
+    "geonameId": 1173055,
+    "city": "Kotli",
+    "country": "Pakistan",
+    "region": "Azad Jammu and Kashmir",
+    "latitude": 33.51836,
+    "longitude": 73.9022,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-bagh",
+    "geonameId": 1183992,
+    "city": "Bagh",
+    "country": "Pakistan",
+    "region": "Azad Jammu and Kashmir",
+    "latitude": 33.98111,
+    "longitude": 73.77608,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-bhimber",
+    "geonameId": 1182637,
+    "city": "Bhimber",
+    "country": "Pakistan",
+    "region": "Azad Jammu and Kashmir",
+    "latitude": 32.97465,
+    "longitude": 74.07846,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-pallandri",
+    "geonameId": 1168544,
+    "city": "Pallandri",
+    "country": "Pakistan",
+    "region": "Azad Jammu and Kashmir",
+    "latitude": 33.71527,
+    "longitude": 73.68366,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Palandri",
+      "Plandri"
+    ]
+  },
+  {
+    "id": "pk-chilas",
+    "geonameId": 1181138,
+    "city": "Chilas",
+    "country": "Pakistan",
+    "region": "Gilgit-Baltistan",
+    "latitude": 35.41287,
+    "longitude": 74.10407,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-astore",
+    "geonameId": 1184284,
+    "city": "Astore",
+    "country": "Pakistan",
+    "region": "Gilgit-Baltistan",
+    "latitude": 35.35616,
+    "longitude": 74.85983,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Astor"
+    ]
+  },
+  {
+    "id": "pk-gilgit",
+    "geonameId": 1178338,
+    "city": "Gilgit",
+    "country": "Pakistan",
+    "region": "Gilgit-Baltistan",
+    "latitude": 35.91869,
+    "longitude": 74.31245,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-gahkuch",
+    "geonameId": 1179082,
+    "city": "Gahkuch",
+    "country": "Pakistan",
+    "region": "Gilgit-Baltistan",
+    "latitude": 36.17683,
+    "longitude": 73.76383,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Ghakuch"
+    ]
+  },
+  {
+    "id": "pk-aliabad",
+    "geonameId": 1184701,
+    "city": "Aliabad",
+    "country": "Pakistan",
+    "region": "Gilgit-Baltistan",
+    "latitude": 36.30703,
+    "longitude": 74.61545,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-karimabad",
+    "geonameId": 1183614,
+    "city": "Karimabad",
+    "country": "Pakistan",
+    "region": "Gilgit-Baltistan",
+    "latitude": 36.32692,
+    "longitude": 74.66141,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Baltit"
+    ]
+  },
+  {
+    "id": "pk-gulmit",
+    "geonameId": 1177585,
+    "city": "Gulmit",
+    "country": "Pakistan",
+    "region": "Gilgit-Baltistan",
+    "latitude": 36.38764,
+    "longitude": 74.86448,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-nagar",
+    "geonameId": 1169544,
+    "city": "Nagar",
+    "country": "Pakistan",
+    "region": "Gilgit-Baltistan",
+    "latitude": 36.27542,
+    "longitude": 74.71959,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Nagir"
+    ]
+  },
+  {
+    "id": "pk-skardu",
+    "geonameId": 1164709,
+    "city": "Skardu",
+    "country": "Pakistan",
+    "region": "Gilgit-Baltistan",
+    "latitude": 35.29787,
+    "longitude": 75.63372,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-shigar",
+    "geonameId": 1165119,
+    "city": "Shigar",
+    "country": "Pakistan",
+    "region": "Gilgit-Baltistan",
+    "latitude": 35.42376,
+    "longitude": 75.73911,
+    "timeZone": "Asia/Karachi",
+    "aliases": []
+  },
+  {
+    "id": "pk-tolti",
+    "geonameId": 1163237,
+    "city": "Tolti",
+    "country": "Pakistan",
+    "region": "Gilgit-Baltistan",
+    "latitude": 35.02819,
+    "longitude": 76.09213,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Tolti Kharmang"
+    ]
+  },
+  {
+    "id": "pk-khaplu",
+    "geonameId": 1174094,
+    "city": "Khaplu",
+    "country": "Pakistan",
+    "region": "Gilgit-Baltistan",
+    "latitude": 35.16221,
+    "longitude": 76.33381,
+    "timeZone": "Asia/Karachi",
+    "aliases": [
+      "Khapalu"
+    ]
+  }
+]

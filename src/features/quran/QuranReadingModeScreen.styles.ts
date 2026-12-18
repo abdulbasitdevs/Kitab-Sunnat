@@ -28,15 +28,6 @@ export const styles = StyleSheet.create({
     borderBottomRightRadius: 18,
   },
 
-  bismillah: {
-    fontFamily: AppFonts.quran,
-    fontSize: 26,
-    lineHeight: 46,
-    color: COLORS.lightGold,
-    textAlign: "center",
-    marginTop: 8,
-  },
-
   scrollView: {
     flex: 1,
     minHeight: 0,

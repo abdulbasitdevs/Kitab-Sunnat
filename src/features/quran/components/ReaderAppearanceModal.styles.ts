@@ -208,10 +208,10 @@ export const styles = StyleSheet.create({
   },
 
   // ==========================================
-  // CHECKBOX SETTINGS
+  // TOGGLE SWITCH SETTINGS
   // ==========================================
 
-  checkboxRow: {
+  switchRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",

@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmitOnError": true,
+    "rootDir": "../src",
+    "resolveJsonModule": true,
+    "outDir": "../node_modules/.cache/kitab-sunnat/prayer-tests",
+    "types": []
+  },
+  "include": [
+    "../src/features/prayer/prayerTypes.ts",
+    "../src/features/prayer/prayerAlarmTypes.ts",
+    "../src/features/prayer/prayerAlarmScheduleTypes.ts",
+    "../src/features/prayer/prayerAlarmScheduleBuilder.ts",
+    "../src/features/prayer/prayerCalculator.ts",
+    "../src/features/prayer/prayerLocations.ts",
+    "../src/features/prayer/prayerLocationRepository.ts",
+    "../src/data/prayer/pakistanCities.json"
+  ]
+}

@@ -1,5 +1,4 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import Constants from "expo-constants";
 import { DEVELOPER_INFORMATION } from "../../about/aboutContent";
 
 import { useEffect, useRef, useState } from "react";
@@ -16,8 +15,6 @@ import {
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
-
-import AppBrandLogo from "../../../components/branding/AppBrandLogo";
 
 import { BrandColors as COLORS } from "../../../constants/theme";
 
@@ -44,8 +41,6 @@ export default function HomeMenuDrawer({
   onClose,
   onSelect,
 }: HomeMenuDrawerProps) {
-  const appVersion = Constants.expoConfig?.version ?? "Unknown";
-
   // ========================================
   // DRAWER ANIMATION STATE
   // ========================================
@@ -197,23 +192,11 @@ export default function HomeMenuDrawer({
                 >
                   <Ionicons
                     name="close-outline"
-                    size={25}
-                    color={COLORS.lightGold}
+                    size={24}
+                    color={COLORS.primary}
                   />
                 </Pressable>
-
-                <AppBrandLogo width={112} />
-
-                <Text style={styles.appName}>Kitab o Sunnat</Text>
-
-                <Text style={styles.appNameUrdu}>کتاب و سنت</Text>
-
-                <Text style={styles.tagline}>
-                  Quran, Sunnah aur Hidayat aik hi jagah
-                </Text>
               </View>
-
-              <View style={styles.goldDivider} />
 
               {/* ================================== */}
               {/* SCROLLABLE MENU */}
@@ -270,35 +253,14 @@ export default function HomeMenuDrawer({
               {/* ================================== */}
               {/* DRAWER FOOTER */}
               {/* ================================== */}
-
               <View style={styles.footer}>
-                <Text style={styles.footerAppName}>Kitab o Sunnat</Text>
+                <Text style={styles.developerCreditLabel}>
+                  {DEVELOPER_INFORMATION.credit}
+                </Text>
 
-                <Text style={styles.versionText}>Version {appVersion}</Text>
-
-                {/* DEVELOPER CREDIT */}
-
-                <View style={styles.developerCreditContainer}>
-                  <Text style={styles.developerCreditLabel}>
-                    {DEVELOPER_INFORMATION.credit}
-                  </Text>
-
-                  <Text style={styles.developerCreditName}>
-                    {DEVELOPER_INFORMATION.name}
-                  </Text>
-                </View>
-
-                <View style={styles.offlineRow}>
-                  <Ionicons
-                    name="cloud-offline-outline"
-                    size={15}
-                    color={COLORS.secondary}
-                  />
-
-                  <Text style={styles.offlineText}>
-                    Offline-first Islamic App
-                  </Text>
-                </View>
+                <Text style={styles.developerCreditName}>
+                  {DEVELOPER_INFORMATION.name}
+                </Text>
               </View>
             </SafeAreaView>
           </Animated.View>

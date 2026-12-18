@@ -8,7 +8,15 @@ export type PrayerLocation = {
   longitude: number;
   timeZone: string;
 };
+// ==========================================
+// OFFLINE PRAYER CITY
+// ==========================================
 
+export type OfflinePrayerCity = PrayerLocation & {
+  geonameId: number;
+  region: string;
+  aliases: readonly string[];
+};
 export type PrayerCalculationMethod =
   | "Karachi"
   | "MuslimWorldLeague"

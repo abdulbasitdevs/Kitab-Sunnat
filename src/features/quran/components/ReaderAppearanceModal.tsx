@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import Slider from "@react-native-community/slider";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, Switch, Text, View } from "react-native";
 
 import { useQuranSession } from "../QuranSessionContext";
 
@@ -318,38 +318,29 @@ export default function ReaderAppearanceModal({
                 View Settings
               </Text>
 
-              {/* SHOW ARABIC */}
+              {/* SHOW AYAT */}
 
-              <Pressable
-                accessibilityRole="checkbox"
-                accessibilityLabel="Show Arabic"
-                accessibilityState={{
-                  checked: displayPreferences.showArabic,
-                }}
-                onPress={() => setShowArabic(!displayPreferences.showArabic)}
-                style={({ pressed }) => [
-                  styles.checkboxRow,
-                  pressed && styles.pressedCard,
-                ]}
-              >
+              <View style={styles.switchRow}>
                 <Text style={[styles.settingLabel, { color: colors.text }]}>
-                  Show Arabic
+                  Show Ayat
                 </Text>
 
-                <Ionicons
-                  name={
-                    displayPreferences.showArabic
-                      ? "checkbox"
-                      : "square-outline"
+                <Switch
+                  value={displayPreferences.showArabic}
+                  onValueChange={setShowArabic}
+                  trackColor={{
+                    false: appearance === "dark" ? "#46544B" : "#D2D8D1",
+                    true: "#064E3B",
+                  }}
+                  thumbColor={
+                    displayPreferences.showArabic ? "#D4AF37" : "#FFFFFF"
                   }
-                  size={25}
-                  color={
-                    displayPreferences.showArabic
-                      ? colors.primary
-                      : colors.muted
+                  ios_backgroundColor={
+                    appearance === "dark" ? "#46544B" : "#D2D8D1"
                   }
+                  accessibilityLabel="Show Ayat"
                 />
-              </Pressable>
+              </View>
 
               <View
                 style={[
@@ -360,38 +351,27 @@ export default function ReaderAppearanceModal({
 
               {/* SHOW TRANSLATION */}
 
-              <Pressable
-                accessibilityRole="checkbox"
-                accessibilityLabel="Show Translation"
-                accessibilityState={{
-                  checked: displayPreferences.showTranslation,
-                }}
-                onPress={() =>
-                  setShowTranslation(!displayPreferences.showTranslation)
-                }
-                style={({ pressed }) => [
-                  styles.checkboxRow,
-                  pressed && styles.pressedCard,
-                ]}
-              >
+              <View style={styles.switchRow}>
                 <Text style={[styles.settingLabel, { color: colors.text }]}>
                   Show Translation
                 </Text>
 
-                <Ionicons
-                  name={
-                    displayPreferences.showTranslation
-                      ? "checkbox"
-                      : "square-outline"
+                <Switch
+                  value={displayPreferences.showTranslation}
+                  onValueChange={setShowTranslation}
+                  trackColor={{
+                    false: appearance === "dark" ? "#46544B" : "#D2D8D1",
+                    true: "#064E3B",
+                  }}
+                  thumbColor={
+                    displayPreferences.showTranslation ? "#D4AF37" : "#FFFFFF"
                   }
-                  size={25}
-                  color={
-                    displayPreferences.showTranslation
-                      ? colors.primary
-                      : colors.muted
+                  ios_backgroundColor={
+                    appearance === "dark" ? "#46544B" : "#D2D8D1"
                   }
+                  accessibilityLabel="Show Translation"
                 />
-              </Pressable>
+              </View>
             </View>
 
             {/* ====================================== */}

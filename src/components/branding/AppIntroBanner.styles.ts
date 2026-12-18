@@ -25,7 +25,10 @@ export const styles = StyleSheet.create({
     paddingTop: 0,
     paddingBottom: 10,
   },
-
+  compactContent: {
+    paddingTop: 0,
+    paddingBottom: 8,
+  },
   // ==========================================
   // ENGLISH TITLE
   // ==========================================
@@ -77,7 +80,10 @@ export const styles = StyleSheet.create({
     paddingVertical: 6,
     maxWidth: "100%",
   },
-
+  compactTaglineContainer: {
+    marginTop: 8,
+    paddingVertical: 5,
+  },
   tagline: {
     fontSize: 11,
     fontWeight: "600",

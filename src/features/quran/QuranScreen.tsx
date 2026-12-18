@@ -14,6 +14,7 @@ import arabicNames from "../../data/quran/surah-arabic-names.json";
 import surahData from "../../data/quran/surahs.json";
 import { styles } from "./QuranScreen.styles";
 import type { QuranBookmarkMode } from "./surahBookmarksStorage";
+import { useParahBookmarks } from "./useParahBookmarks";
 import { useSurahBookmarks } from "./useSurahBookmarks";
 const COLORS = {
   ...BrandColors,
@@ -38,7 +39,17 @@ export default function QuranScreen({
 
   const { ids, ready, error, toggle } = useSurahBookmarks(mode);
   const savedSurahs = surahData.filter((surah) => ids.includes(surah.id));
+  const {
+    ids: parahBookmarkIds,
+    ready: parahBookmarksReady,
+    error: parahBookmarksError,
+    toggle: toggleParahBookmark,
+  } = useParahBookmarks(mode);
 
+  const savedParahs = Array.from(
+    { length: 30 },
+    (_, index) => index + 1,
+  ).filter((id) => parahBookmarkIds.includes(id));
   const tabs: Tab[] = ["Surah", "Parah", "Bookmarks"];
 
   const normalize = (value: string) =>
@@ -142,13 +153,68 @@ export default function QuranScreen({
       </TouchableOpacity>
     </View>
   );
+  const renderParah = (item: number) => {
+    const isSaved = parahBookmarkIds.includes(item);
 
+    return (
+      <View style={styles.surahCard}>
+        <TouchableOpacity
+          style={styles.surahRowContent}
+          activeOpacity={0.75}
+          onPress={() =>
+            router.push({
+              pathname: readerPath,
+              params: {
+                juzId: String(item),
+              },
+            })
+          }
+        >
+          <View style={styles.numberBox}>
+            <Text style={styles.numberText}>{item}</Text>
+          </View>
+
+          <View style={styles.surahInfo}>
+            <Text style={styles.surahName}>Parah {item}</Text>
+
+            <Text style={styles.surahMeta}>Juz {item}</Text>
+          </View>
+
+          <Text style={styles.surahArabic}>
+            {parahData.find((parah) => parah.id === item)?.name}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.bookmarkButton}
+          disabled={!parahBookmarksReady}
+          onPress={() => toggleParahBookmark(item)}
+          accessibilityRole="button"
+          accessibilityLabel={
+            isSaved
+              ? `Remove bookmark for Parah ${item}`
+              : `Bookmark Parah ${item}`
+          }
+          accessibilityState={{
+            selected: isSaved,
+            disabled: !parahBookmarksReady,
+          }}
+        >
+          <MaterialCommunityIcons
+            name={isSaved ? "bookmark" : "bookmark-outline"}
+            size={24}
+            color={isSaved ? COLORS.primary : COLORS.muted}
+          />
+        </TouchableOpacity>
+      </View>
+    );
+  };
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
         {/* KITAB O SUNNAT INTRO BANNER */}
 
-        <AppIntroBanner />
+        <AppIntroBanner compact />
 
         {/* COMPACT HEADER */}
 
@@ -204,8 +270,10 @@ export default function QuranScreen({
             ))}
           </View>
 
-          {ready && error ? (
-            <Text style={styles.emptyText}>{error}</Text>
+          {error ? <Text style={styles.emptyText}>{error}</Text> : null}
+
+          {parahBookmarksError ? (
+            <Text style={styles.emptyText}>{parahBookmarksError}</Text>
           ) : null}
 
           {/* TEMPORARY NOTICE */}
@@ -247,6 +315,7 @@ export default function QuranScreen({
           )}
 
           {/* PARAH LIST */}
+
           {activeTab === "Parah" && (
             <FlatList
               style={styles.scrollableList}
@@ -255,6 +324,7 @@ export default function QuranScreen({
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.listContent}
               keyboardShouldPersistTaps="handled"
+              extraData={parahBookmarkIds}
               ListHeaderComponent={
                 <View style={styles.listHeader}>
                   <Text style={styles.sectionTitle}>All Parahs</Text>
@@ -265,74 +335,57 @@ export default function QuranScreen({
               ListEmptyComponent={
                 <Text style={styles.emptyText}>No Parah found.</Text>
               }
-              renderItem={({ item }) => (
-                <TouchableOpacity
-                  style={styles.surahCard}
-                  activeOpacity={0.75}
-                  onPress={() =>
-                    router.push({
-                      pathname: readerPath,
-                      params: {
-                        juzId: String(item),
-                      },
-                    })
-                  }
-                >
-                  <View style={styles.numberBox}>
-                    <Text style={styles.numberText}>{item}</Text>
-                  </View>
-
-                  <View style={styles.surahInfo}>
-                    <Text style={styles.surahName}>Parah {item}</Text>
-
-                    <Text style={styles.surahMeta}>Juz {item}</Text>
-                  </View>
-
-                  <Text style={styles.surahArabic}>
-                    {parahData.find((parah) => parah.id === item)?.name}
-                  </Text>
-
-                  <MaterialCommunityIcons
-                    name="chevron-right"
-                    size={22}
-                    color={COLORS.muted}
-                  />
-                </TouchableOpacity>
-              )}
+              renderItem={({ item }) => renderParah(item)}
             />
           )}
 
           {/* BOOKMARKS */}
+
           {activeTab === "Bookmarks" &&
-            (!ready ? (
+            (!ready || !parahBookmarksReady ? (
               <View style={styles.emptyState}>
                 <Text style={styles.emptyText}>
-                  {error || "Loading bookmarks..."}
+                  {error || parahBookmarksError || "Loading bookmarks..."}
                 </Text>
               </View>
-            ) : savedSurahs.length === 0 ? (
+            ) : savedSurahs.length === 0 && savedParahs.length === 0 ? (
               <EmptyState
                 icon="bookmark-outline"
                 title="No Bookmarks Yet"
-                description="Your saved Surahs will appear here."
+                description="Your saved Surahs and Parahs will appear here."
               />
             ) : (
               <FlatList
                 style={styles.scrollableList}
-                data={savedSurahs}
-                extraData={ids}
-                keyExtractor={(item) => String(item.id)}
+                data={[
+                  ...savedSurahs.map((surah) => ({
+                    type: "surah" as const,
+                    id: surah.id,
+                    surah,
+                  })),
+                  ...savedParahs.map((id) => ({
+                    type: "parah" as const,
+                    id,
+                  })),
+                ]}
+                extraData={[ids, parahBookmarkIds]}
+                keyExtractor={(item) => `${item.type}:${item.id}`}
                 contentContainerStyle={styles.listContent}
                 showsVerticalScrollIndicator={false}
                 ListHeaderComponent={
                   <View style={styles.listHeader}>
-                    <Text style={styles.sectionTitle}>Saved Surahs</Text>
+                    <Text style={styles.sectionTitle}>Saved Bookmarks</Text>
+
                     <Text style={styles.countText}>
-                      {savedSurahs.length} Surahs
+                      {savedSurahs.length + savedParahs.length} Bookmarks
                     </Text>
                   </View>
                 }
-                renderItem={({ item }) => renderSurah(item)}
+                renderItem={({ item }) =>
+                  item.type === "surah"
+                    ? renderSurah(item.surah)
+                    : renderParah(item.id)
+                }
               />
             ))}
         </View>

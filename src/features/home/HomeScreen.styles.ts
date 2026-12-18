@@ -48,38 +48,38 @@ export const styles = StyleSheet.create({
   },
 
   headerButton: {
-    width: 52,
+    flex: 1,
     height: 48,
     justifyContent: "center",
     alignItems: "flex-start",
   },
 
   headerCenter: {
-    flex: 1,
-    minWidth: 0,
+    position: "absolute",
+    left: "35%",
+    right: "35%",
     alignItems: "center",
     justifyContent: "center",
   },
-
   urduName: {
     fontFamily: AppFonts.urdu,
     color: COLORS.lightGold,
-    fontSize: 27,
+    fontSize: 24,
     lineHeight: 56,
-    textAlign: "center",
+    textAlign: "right",
     writingDirection: "rtl",
   },
 
   headerRight: {
-    width: 52,
-    height: 48,
+    flex: 1,
+    minWidth: 0,
     alignItems: "flex-end",
     justifyContent: "center",
   },
 
   homeLabel: {
-    fontSize: 15,
-    fontWeight: "600",
+    fontSize: 18,
+    fontWeight: "700",
     color: COLORS.white,
   },
 
@@ -141,12 +141,17 @@ export const styles = StyleSheet.create({
   nextPrayerCard: {
     backgroundColor: COLORS.secondary,
     borderRadius: 15,
-    padding: 17,
+
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+
     borderWidth: 1,
     borderColor: "#39745F",
+
     gap: 10,
   },
 
@@ -156,22 +161,22 @@ export const styles = StyleSheet.create({
 
   prayerLabel: {
     color: "#CDE2D8",
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "500",
   },
 
   nextPrayerTime: {
     color: COLORS.white,
-    fontSize: 25,
+    fontSize: 22,
     fontWeight: "700",
-    marginVertical: 6,
+
+    marginVertical: 4,
   },
 
   dateText: {
     color: "#CDE2D8",
-    fontSize: 12,
+    fontSize: 11,
   },
-
   // ==========================================
   // MAIN CONTENT
   // ==========================================
@@ -179,29 +184,61 @@ export const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 16,
   },
+  // ==========================================
+  // NATIVE PRAYER ALARM WARNING
+  // ==========================================
 
+  prayerAlarmWarning: {
+    backgroundColor: "#FFFBEB",
+    borderWidth: 1,
+    borderColor: "#FCD34D",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 12,
+    gap: 4,
+  },
+
+  prayerAlarmWarningTitle: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#92400E",
+  },
+
+  prayerAlarmWarningText: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: "#78350F",
+  },
   prayerRow: {
     flexDirection: "row",
     gap: 6,
-    marginTop: 14,
+    marginTop: 10,
   },
 
   prayerCard: {
     flex: 1,
+
     backgroundColor: COLORS.white,
     borderRadius: 10,
-    paddingVertical: 12,
+
+    minHeight: 44,
+    paddingVertical: 8,
     paddingHorizontal: 2,
+
     alignItems: "center",
+    justifyContent: "center",
+
     borderWidth: 1,
     borderColor: COLORS.border,
   },
 
   prayerName: {
     color: COLORS.primary,
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: "700",
-    marginBottom: 6,
+
+    marginBottom: 3,
   },
 
   prayerTime: {
@@ -210,7 +247,6 @@ export const styles = StyleSheet.create({
     fontWeight: "500",
     textAlign: "center",
   },
-
   activePrayerCard: {
     backgroundColor: COLORS.primary,
     borderColor: COLORS.primary,

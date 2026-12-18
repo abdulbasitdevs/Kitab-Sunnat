@@ -1,6 +1,14 @@
+import IslamicToolsScreen from "../islamic-tools/IslamicToolsScreen";
+import PrayerLocationModal from "../prayer/components/PrayerLocationModal";
+import { useNativePrayerAlarmSync } from "../prayer/useNativePrayerAlarmSync";
+import { usePrayerLocation } from "../prayer/usePrayerLocation";
+
+import { DEFAULT_PRAYER_PREFERENCES } from "../prayer/prayerLocations";
 import HomeMenuDrawer from "./components/HomeMenuDrawer";
 
+import PrayerAlarmModal from "../prayer/components/PrayerAlarmModal";
 import PrayerTimesModal from "../prayer/components/PrayerTimesModal";
+import { usePrayerAlarms } from "../prayer/usePrayerAlarms";
 import type { HomeMenuItem } from "./homeMenuItems";
 
 import type { PrayerName } from "../prayer/prayerTypes";
@@ -14,7 +22,7 @@ import {
   getPrayerDateKey,
 } from "../prayer/prayerCalculator";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import {
   ActivityIndicator,
@@ -137,13 +145,13 @@ const tabs: NavigationItem[] = [
     icon: "bookshelf",
   },
   {
-    id: "Saved",
-    label: "Saved",
-    icon: "bookmark-outline",
+    id: "Islamic Tools",
+    label: "Islamic Tools",
+    icon: "compass-outline",
   },
   {
     id: "More",
-    label: "More",
+    label: "Explore",
     icon: "dots-horizontal",
   },
 ];
@@ -156,13 +164,90 @@ export default function HomeScreen() {
   const router = useRouter();
 
   const [comingSoon, setComingSoon] = useState("");
-
+  const [islamicToolsVisible, setIslamicToolsVisible] = useState(false);
   const [menuDrawerVisible, setMenuDrawerVisible] = useState(false);
 
   const [prayerModalVisible, setPrayerModalVisible] = useState(false);
 
   const [selectedPrayer, setSelectedPrayer] = useState<PrayerName | null>(null);
+  // ==========================================
+  // PRAYER ALARM SETTINGS
+  // ==========================================
+
+  const [selectedAlarmPrayer, setSelectedAlarmPrayer] =
+    useState<PrayerName | null>(null);
+
+  const {
+    preferences: alarmPreferences,
+    ready: alarmsReady,
+    saving: alarmSaving,
+    error: alarmError,
+    saveAlarm,
+    resetAlarm,
+  } = usePrayerAlarms();
+
   const [currentTime, setCurrentTime] = useState(() => new Date());
+  // ==========================================
+  // OFFLINE PRAYER LOCATION
+  // ==========================================
+
+  const [locationModalVisible, setLocationModalVisible] = useState(false);
+
+  const {
+    location: savedLocation,
+    ready: locationReady,
+    loading: locationLoading,
+    saving: locationSaving,
+    error: locationError,
+    changeLocation,
+  } = usePrayerLocation();
+
+  const selectedPrayerPreferences = useMemo(
+    () => ({
+      ...DEFAULT_PRAYER_PREFERENCES,
+
+      location: savedLocation ?? DEFAULT_PRAYER_PREFERENCES.location,
+    }),
+    [savedLocation],
+  );
+
+  // ==========================================
+  // NATIVE PRAYER ALARM SYNCHRONIZATION
+  // ==========================================
+  const nativeAlarmSync = useNativePrayerAlarmSync(
+    selectedPrayerPreferences,
+    alarmPreferences,
+    locationReady && alarmsReady,
+    true,
+  );
+  // ==========================================
+  // NATIVE PRAYER ALARM WARNING
+  // ==========================================
+
+  const hasEnabledPrayerAlarms = Object.values(alarmPreferences).some(
+    (alarm) => alarm.enabled && alarm.days.length > 0,
+  );
+
+  let nativeAlarmWarning = "";
+
+  if (nativeAlarmSync.status === "error") {
+    nativeAlarmWarning =
+      "Could not synchronize prayer alarms. Reopen the app to retry.";
+  } else if (hasEnabledPrayerAlarms) {
+    if (nativeAlarmSync.status === "unavailable") {
+      nativeAlarmWarning =
+        "Prayer alarms are unavailable on this platform or app build.";
+    } else if (nativeAlarmSync.status === "permission_required") {
+      nativeAlarmWarning =
+        "Enable exact alarm permission to receive prayer alarms.";
+    } else if (
+      nativeAlarmSync.status === "synced" &&
+      nativeAlarmSync.notificationsEnabled === false
+    ) {
+      nativeAlarmWarning =
+        "Enable notifications to view and dismiss prayer alarm notifications.";
+    }
+  }
   const {
     location,
     dateKey: prayerDateKey,
@@ -171,7 +256,7 @@ export default function HomeScreen() {
     upcomingPrayer,
     isDaytime,
     error: prayerError,
-  } = usePrayerTimes(currentTime);
+  } = usePrayerTimes(currentTime, selectedPrayerPreferences, locationReady);
   // ========================================
   // DAILY GUIDANCE STATE
   // ========================================
@@ -311,7 +396,25 @@ export default function HomeScreen() {
 
     setComingSoon(item.title);
   };
+
+  // ==========================================
+  // LOCATION MODAL CONTROLS
+  // ==========================================
+
+  const openLocationModal = () => {
+    setComingSoon("");
+    setLocationModalVisible(true);
+  };
+
+  const closeLocationModal = () => {
+    setLocationModalVisible(false);
+  };
   const openPrayerModal = (prayer?: PrayerName) => {
+    if (!locationReady) {
+      openLocationModal();
+      return;
+    }
+
     setComingSoon("");
     setSelectedPrayer(prayer ?? null);
     setPrayerModalVisible(true);
@@ -320,8 +423,29 @@ export default function HomeScreen() {
   const closePrayerModal = () => {
     setPrayerModalVisible(false);
     setSelectedPrayer(null);
+    setSelectedAlarmPrayer(null);
   };
+
+  // ==========================================
+  // PRAYER ALARM MODAL CONTROLS
+  // ==========================================
+
+  const openPrayerAlarm = (prayer: PrayerName) => {
+    if (!alarmsReady) return;
+    setSelectedAlarmPrayer(prayer);
+  };
+
+  const closePrayerAlarm = () => {
+    setSelectedAlarmPrayer(null);
+  };
+
   const openFeature = (feature: string) => {
+    if (feature === "Islamic Tools") {
+      setComingSoon("");
+      setIslamicToolsVisible(true);
+      return;
+    }
+
     if (feature === "Home") return;
 
     if (
@@ -332,6 +456,14 @@ export default function HomeScreen() {
       setComingSoon("");
 
       router.push("/quran-reading-mode");
+
+      return;
+    }
+
+    if (feature === "Hadith") {
+      setComingSoon("");
+
+      router.push("/hadith");
 
       return;
     }
@@ -453,11 +585,11 @@ export default function HomeScreen() {
               </TouchableOpacity>
 
               <View style={styles.headerCenter}>
-                <Text style={styles.urduName}>کتاب و سنت</Text>
+                <Text style={styles.homeLabel}>Home</Text>
               </View>
 
               <View style={styles.headerRight}>
-                <Text style={styles.homeLabel}>Home</Text>
+                <Text style={styles.urduName}>کتاب و سنت</Text>
               </View>
             </View>
 
@@ -469,7 +601,7 @@ export default function HomeScreen() {
                 activeOpacity={0.75}
                 accessibilityRole="button"
                 accessibilityLabel="Select location"
-                onPress={() => openFeature("Location")}
+                onPress={openLocationModal}
               >
                 <MaterialCommunityIcons
                   name="map-marker-outline"
@@ -479,11 +611,24 @@ export default function HomeScreen() {
 
                 <View style={styles.locationDetails}>
                   <Text style={styles.locationName}>
-                    {location.city}, {location.country}
+                    {locationLoading
+                      ? "Loading location..."
+                      : locationReady
+                        ? `${location.city}, ${location.country}`
+                        : "Select your city"}
                   </Text>
 
-                  <Text style={styles.locationDate}>{today}</Text>
+                  <Text style={styles.locationDate}>
+                    {locationReady ? today : "Pakistan"}
+                  </Text>
                 </View>
+
+                <MaterialCommunityIcons
+                  name="chevron-down"
+                  size={24}
+                  color={COLORS.lightGold}
+                  style={{ marginLeft: 4 }}
+                />
               </TouchableOpacity>
 
               <View style={styles.localTimeSection}>
@@ -500,7 +645,9 @@ export default function HomeScreen() {
                 />
 
                 <View>
-                  <Text style={styles.localTime}>{localTime}</Text>
+                  <Text style={styles.localTime}>
+                    {locationReady ? localTime : "--:--"}
+                  </Text>
 
                   <Text style={styles.dayNightLabel}>
                     {isDaytime === null
@@ -526,13 +673,21 @@ export default function HomeScreen() {
                 <Text style={styles.prayerLabel}>Upcoming Prayer</Text>
 
                 <Text style={styles.nextPrayerTime}>
-                  {upcomingPrayer?.name ?? "Unavailable"}
+                  {locationLoading
+                    ? "Loading..."
+                    : !locationReady
+                      ? "Select Location"
+                      : (upcomingPrayer?.name ?? "Unavailable")}
                 </Text>
 
                 <Text style={styles.dateText}>
-                  {prayerError
-                    ? prayerError
-                    : `${upcomingPrayerTime}${isTomorrowPrayer ? " · Tomorrow" : ""}`}
+                  {locationLoading
+                    ? "Loading saved location..."
+                    : !locationReady
+                      ? "Choose your city for prayer times"
+                      : prayerError
+                        ? prayerError
+                        : `${upcomingPrayerTime}${isTomorrowPrayer ? " · Tomorrow" : ""}`}
                 </Text>
               </View>
 
@@ -563,6 +718,21 @@ export default function HomeScreen() {
           {/* MAIN CONTENT */}
 
           <View style={styles.content}>
+            {/* NATIVE PRAYER ALARM WARNING */}
+
+            {nativeAlarmWarning !== "" && (
+              <View
+                style={styles.prayerAlarmWarning}
+                accessibilityLiveRegion="polite"
+              >
+                <Text style={styles.prayerAlarmWarningTitle}>Prayer Alarm</Text>
+
+                <Text style={styles.prayerAlarmWarningText}>
+                  {nativeAlarmWarning}
+                </Text>
+              </View>
+            )}
+
             {/* DAILY PRAYER TIMES */}
 
             <View style={styles.prayerRow}>
@@ -755,16 +925,35 @@ export default function HomeScreen() {
           variant="home"
         />
         {/* HOME MENU DRAWER */}
+        {/* ISLAMIC TOOLS SCREEN */}
 
+        {islamicToolsVisible && (
+          <IslamicToolsScreen onClose={() => setIslamicToolsVisible(false)} />
+        )}
         <HomeMenuDrawer
           visible={menuDrawerVisible}
           onClose={closeMenuDrawer}
           onSelect={handleMenuSelection}
         />
+
+        {/* OFFLINE PRAYER LOCATION MODAL */}
+
+        {locationModalVisible && (
+          <PrayerLocationModal
+            key={savedLocation?.id ?? "unavailable"}
+            visible={true}
+            location={savedLocation}
+            loading={locationLoading}
+            saving={locationSaving}
+            error={locationError}
+            onClose={closeLocationModal}
+            onSave={changeLocation}
+          />
+        )}
         {/* PRAYER TIMES MODAL */}
 
         <PrayerTimesModal
-          visible={prayerModalVisible}
+          visible={prayerModalVisible && selectedAlarmPrayer === null}
           onClose={closePrayerModal}
           location={location}
           schedule={dailyPrayerTimes}
@@ -772,7 +961,31 @@ export default function HomeScreen() {
           preferences={prayerPreferences}
           selectedPrayer={selectedPrayer}
           onSelectPrayer={setSelectedPrayer}
+          alarmPreferences={alarmPreferences}
+          alarmsReady={alarmsReady}
+          onOpenAlarm={openPrayerAlarm}
         />
+
+        {/* PRAYER ALARM SETTINGS MODAL */}
+
+        {selectedAlarmPrayer !== null && (
+          <PrayerAlarmModal
+            key={selectedAlarmPrayer}
+            visible={true}
+            prayer={selectedAlarmPrayer}
+            prayerTime={
+              prayerTimes.find((prayer) => prayer.name === selectedAlarmPrayer)
+                ?.time ?? "--:--"
+            }
+            preference={alarmPreferences[selectedAlarmPrayer]}
+            saving={alarmSaving}
+            error={alarmError}
+            syncState={nativeAlarmSync}
+            onClose={closePrayerAlarm}
+            onSave={(preference) => saveAlarm(selectedAlarmPrayer, preference)}
+            onReset={() => resetAlarm(selectedAlarmPrayer)}
+          />
+        )}
       </View>
     </SafeAreaView>
   );

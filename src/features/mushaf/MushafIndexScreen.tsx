@@ -289,7 +289,7 @@ export default function MushafIndexScreen({ format }: Props) {
       <View style={styles.container}>
         {/* KITAB O SUNNAT INTRO BANNER */}
 
-        <AppIntroBanner />
+        <AppIntroBanner compact />
 
         {/* Header and search */}
 
