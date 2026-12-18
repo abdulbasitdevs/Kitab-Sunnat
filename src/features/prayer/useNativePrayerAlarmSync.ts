@@ -69,24 +69,35 @@ export function useNativePrayerAlarmSync(
   const [state, setState] = useState<PrayerAlarmSyncState>(INITIAL_STATE);
 
   useEffect(() => {
-    if (!ready || !activationEnabled) {
-      setState(INITIAL_STATE);
+    let active = true;
+    let revision = 0;
 
-      return;
+    if (!ready || !activationEnabled) {
+      void Promise.resolve().then(() => {
+        if (active) {
+          setState(INITIAL_STATE);
+        }
+      });
+
+      return () => {
+        active = false;
+      };
     }
 
     if (!isNativePrayerAlarmAvailable()) {
-      setState({
-        ...INITIAL_STATE,
-        status: "unavailable",
+      void Promise.resolve().then(() => {
+        if (active) {
+          setState({
+            ...INITIAL_STATE,
+            status: "unavailable",
+          });
+        }
       });
 
-      return;
+      return () => {
+        active = false;
+      };
     }
-
-    let active = true;
-
-    let revision = 0;
 
     // ========================================
     // SYNCHRONIZE CURRENT PREFERENCES
@@ -99,57 +110,61 @@ export function useNativePrayerAlarmSync(
         return active && currentRevision === revision;
       }
 
-      setState({
-        ...INITIAL_STATE,
-        status: "syncing",
-      });
-
-      void enqueueSynchronization(async () => {
+      void Promise.resolve().then(() => {
         if (!isCurrent()) return;
 
-        try {
-          const hasEnabledAlarm = Object.values(alarmPreferences).some(
-            (alarm) => alarm.enabled && alarm.days.length > 0,
-          );
+        setState({
+          ...INITIAL_STATE,
+          status: "syncing",
+        });
 
-          const scheduledCount = await applyNativePrayerAlarmPreferences(
-            prayerPreferences,
-            alarmPreferences,
-          );
-
+        void enqueueSynchronization(async () => {
           if (!isCurrent()) return;
 
-          const [exactPermission, notificationsEnabled] = await Promise.all([
-            canScheduleNativePrayerAlarms(),
-            canShowNativePrayerAlarmNotifications(),
-          ]);
+          try {
+            const hasEnabledAlarm = Object.values(alarmPreferences).some(
+              (alarm) => alarm.enabled && alarm.days.length > 0,
+            );
 
-          if (!isCurrent()) return;
+            const scheduledCount = await applyNativePrayerAlarmPreferences(
+              prayerPreferences,
+              alarmPreferences,
+            );
 
-          const status: PrayerAlarmSyncStatus = !hasEnabledAlarm
-            ? "disabled"
-            : !exactPermission
-              ? "permission_required"
-              : "synced";
+            if (!isCurrent()) return;
 
-          setState({
-            status,
-            scheduledCount,
-            notificationsEnabled,
-            error: "",
-          });
-        } catch (error) {
-          if (!isCurrent()) return;
+            const [exactPermission, notificationsEnabled] = await Promise.all([
+              canScheduleNativePrayerAlarms(),
+              canShowNativePrayerAlarmNotifications(),
+            ]);
 
-          setState({
-            ...INITIAL_STATE,
-            status: "error",
-            error:
-              error instanceof Error
-                ? error.message
-                : "Could not synchronize prayer alarms.",
-          });
-        }
+            if (!isCurrent()) return;
+
+            const status: PrayerAlarmSyncStatus = !hasEnabledAlarm
+              ? "disabled"
+              : !exactPermission
+                ? "permission_required"
+                : "synced";
+
+            setState({
+              status,
+              scheduledCount,
+              notificationsEnabled,
+              error: "",
+            });
+          } catch (error) {
+            if (!isCurrent()) return;
+
+            setState({
+              ...INITIAL_STATE,
+              status: "error",
+              error:
+                error instanceof Error
+                  ? error.message
+                  : "Could not synchronize prayer alarms.",
+            });
+          }
+        });
       });
     }
 
@@ -189,5 +204,5 @@ export function useNativePrayerAlarmSync(
     };
   }, [prayerPreferences, alarmPreferences, ready, activationEnabled]);
 
-  return state;
+  return !ready || !activationEnabled ? INITIAL_STATE : state;
 }

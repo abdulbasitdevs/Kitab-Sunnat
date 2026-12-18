@@ -15,9 +15,13 @@ export function useParahBookmarks(mode: QuranBookmarkMode = "translation") {
   const [ids, setIds] = useState<number[]>([]);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
+  const [loadedMode, setLoadedMode] = useState<QuranBookmarkMode | null>(null);
 
   const current = useRef<number[]>([]);
   const mounted = useRef(false);
+  const loadRevision = useRef(0);
+
+  const isReady = ready && loadedMode === mode;
 
   // ==========================================
   // LOAD SAVED PARAH BOOKMARKS
@@ -27,19 +31,26 @@ export function useParahBookmarks(mode: QuranBookmarkMode = "translation") {
     let active = true;
     mounted.current = true;
 
-    setReady(false);
-    setError("");
+    const revision = ++loadRevision.current;
 
-    loadParahBookmarks(mode)
-      .then((saved) => {
+    void Promise.resolve()
+      .then(async () => {
         if (!active) return;
+
+        setReady(false);
+        setError("");
+        setLoadedMode(mode);
+
+        const saved = await loadParahBookmarks(mode);
+
+        if (!active || revision !== loadRevision.current) return;
 
         current.current = saved;
         setIds(saved);
         setReady(true);
       })
       .catch(() => {
-        if (active) {
+        if (active && revision === loadRevision.current) {
           setError(
             "Could not load Parah bookmarks. Reopen the Quran screen to retry.",
           );
@@ -57,12 +68,13 @@ export function useParahBookmarks(mode: QuranBookmarkMode = "translation") {
   // ==========================================
 
   const toggle = (id: number) => {
-    if (!ready) return;
+    if (!isReady) return;
 
     if (!Number.isInteger(id) || id < 1 || id > 30) {
       return;
     }
 
+    const revision = loadRevision.current;
     const previous = current.current;
 
     const next = previous.includes(id)
@@ -74,16 +86,16 @@ export function useParahBookmarks(mode: QuranBookmarkMode = "translation") {
     setError("");
 
     void saveParahBookmarks(next, mode).catch(() => {
-      if (mounted.current) {
+      if (mounted.current && revision === loadRevision.current) {
         setError("Could not save Parah bookmarks. Toggle a bookmark to retry.");
       }
     });
   };
 
   return {
-    ids,
-    ready,
-    error,
+    ids: loadedMode === mode ? ids : [],
+    ready: isReady,
+    error: loadedMode === mode ? error : "",
     toggle,
   };
 }
