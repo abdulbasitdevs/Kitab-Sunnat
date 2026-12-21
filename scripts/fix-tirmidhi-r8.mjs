@@ -185,21 +185,24 @@ let ui = patch(
 
 // Allow long Tirmidhi judgments to wrap.
 
-for (const key of ["footerRight", "gradeText"]) {
-  const style = "styles." + key;
+const gradeView = /style=\{styles\.footerRight\}(?=>\s*\{footerStatus\s*\?)/g;
 
-  ui = patch(
-    ui,
-    "style={" + style + "}",
-    "style={" +
-      test +
-      " ? [" +
-      style +
-      ", { flexShrink: 1, minWidth: 0 }] : " +
-      style +
-      "}",
-  );
-}
+assert.equal(
+  (ui.match(gradeView) ?? []).length,
+  1,
+  "Hadith grade container mismatch",
+);
+
+ui = ui.replace(
+  gradeView,
+  `style={${test} ? [styles.footerRight, { flexShrink: 1, minWidth: 0 }] : styles.footerRight}`,
+);
+
+ui = patch(
+  ui,
+  "style={styles.gradeText}",
+  `style={${test} ? [styles.gradeText, { flexShrink: 1, minWidth: 0 }] : styles.gradeText}`,
+);
 
 const edits = new Map([
   [card, ui],

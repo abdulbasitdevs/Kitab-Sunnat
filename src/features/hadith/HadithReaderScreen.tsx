@@ -244,6 +244,14 @@ export default function HadithReaderScreen({
   const getGradeLabel = (item: HadithRecord): string | undefined => {
     // SAHIH BUKHARI
 
+    if (collection?.id === "muwatta_malik_yahya") {
+      if (!item.grade) return undefined;
+
+      return item.gradeBy
+        ? item.gradeBy + " — " + item.grade
+        : item.grade;
+    }
+
     if (collection?.id === "sahih_bukhari") {
       return "صحیح";
     }

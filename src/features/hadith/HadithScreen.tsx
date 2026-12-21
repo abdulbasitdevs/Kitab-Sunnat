@@ -59,6 +59,11 @@ const HADITH_BOOKS = [
     nameUrdu: "سنن ابن ماجہ",
     nameEnglish: "Sunan Ibn Majah",
   },
+  {
+    id: "muwatta_malik_yahya",
+    nameUrdu: "موطا امام مالک (روایت یحییٰ)",
+    nameEnglish: "Muwatta Imam Malik (Yahya)",
+  },
 ] as const;
 
 // ==========================================

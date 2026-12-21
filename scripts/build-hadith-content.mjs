@@ -17,7 +17,7 @@ import {
 
 const PROJECT_ROOT = fileURLToPath(new URL("../", import.meta.url));
 
-const DEVELOPMENT_DATABASE_PATH = "assets/database/hadith-content.dev.r7.db";
+const DEVELOPMENT_DATABASE_PATH = "assets/database/hadith-content.dev.r9.db";
 
 const OUTPUT_FILE = path.resolve(PROJECT_ROOT, DEVELOPMENT_DATABASE_PATH);
 

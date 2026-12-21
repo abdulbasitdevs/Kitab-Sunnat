@@ -137,6 +137,12 @@ const COLLECTION_HEADER_INFO = [
     authorArabic: "محمد بن يزيد ابن ماجه",
     lifespan: "209–273",
   },
+  {
+    id: "muwatta_malik_yahya",
+    bookArabic: "الموطأ برواية يحيى",
+    authorArabic: "مالك بن أنس",
+    lifespan: "93–179",
+  },
 ] as const;
 
 // ==========================================
@@ -148,6 +154,14 @@ function getGradeLabel(
   item: HadithRecord,
 ): string | undefined {
   // SAHIH BUKHARI
+
+  if (collectionId === "muwatta_malik_yahya") {
+    if (!item.grade) return undefined;
+
+    return item.gradeBy
+      ? item.gradeBy + " — " + item.grade
+      : item.grade;
+  }
 
   if (collectionId === "sahih_bukhari") {
     return "صحیح";

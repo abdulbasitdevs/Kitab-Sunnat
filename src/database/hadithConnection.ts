@@ -14,12 +14,12 @@ import { Platform } from "react-native";
 // --------------------------------------------------
 
 const SCHEMA_VERSION = 2;
-const CONTENT_REVISION = 7;
+const CONTENT_REVISION = 9;
 const REGISTRY_VERSION = 1;
 
 const DATABASE_NAME = `hadith-content.dev-r${CONTENT_REVISION}.db`;
 
-const DATABASE_ASSET: number = require("../../assets/database/hadith-content.dev.r7.db");
+const DATABASE_ASSET: number = require("../../assets/database/hadith-content.dev.r9.db");
 
 let databasePromise: Promise<SQLiteDatabase> | null = null;
 

@@ -1,3 +1,4 @@
+import { loadMuwattaSnapshot } from "./muwatta-yahya.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -32,6 +33,7 @@ const DEVELOPMENT_SOURCE_ALLOWLIST = new Set([
   "sunan_ibn_majah",
   "sunan_nasai",
   "jami_tirmidhi",
+  "muwatta_malik_yahya",
 ]);
 
 // =====================================================
@@ -171,7 +173,10 @@ export function loadHadithBuildPlan() {
       translationSourceIds.add(translation.id);
     }
 
-    const snapshot = loadHadithSnapshot(source, datasetRoot);
+    const snapshot =
+      source.id === "muwatta_malik_yahya"
+        ? loadMuwattaSnapshot(source, datasetRoot)
+        : loadHadithSnapshot(source, datasetRoot);
 
     assert.equal(snapshot.structurallyComplete, true);
 
@@ -278,6 +283,7 @@ function prepareStatements(db) {
       "source_url",
       "grade",
       "grade_by",
+      "muwatta_json",
     ]),
 
     translationSource: createInsertStatement(db, "hadith_translation_sources", [
@@ -440,7 +446,9 @@ function insertHadithRecords(statements, snapshot, statistics, onProgress) {
   for (let index = 0; index < total; index++) {
     const record = snapshot.records[index];
 
-    const arabic = compressHadithText(record.arabicWithSanad);
+    const arabic = record.arabicWithSanad == null
+      ? null
+      : compressHadithText(record.arabicWithSanad);
 
     statements.hadith.run(
       record.id,
@@ -449,9 +457,9 @@ function insertHadithRecords(statements, snapshot, statistics, onProgress) {
       record.sourceRecordKey,
       record.hadithNumber,
       record.displayOrder,
-      arabic.blob,
-      arabic.utf8Bytes,
-      arabic.sha256,
+      arabic?.blob ?? null,
+      arabic?.utf8Bytes ?? null,
+      arabic?.sha256 ?? null,
 
       // No fabricated individual source URL.
 
@@ -459,13 +467,22 @@ function insertHadithRecords(statements, snapshot, statistics, onProgress) {
 
       record.grade ?? null,
       record.gradeBy ?? null,
+
+      snapshot.collectionId === "muwatta_malik_yahya"
+        ? JSON.stringify({
+            missing: record.missing ?? false,
+            status: record.status ?? null,
+            parts: record.parts ?? [],
+            urduSource: record.urduSource ?? null,
+          })
+        : null,
     );
 
-    statistics.arabicRecords++;
+    if (arabic) statistics.arabicRecords++;
 
-    statistics.arabicOriginalBytes += arabic.utf8Bytes;
+    statistics.arabicOriginalBytes += arabic?.utf8Bytes ?? 0;
 
-    statistics.arabicCompressedBytes += arabic.blob.byteLength;
+    statistics.arabicCompressedBytes += arabic?.blob.byteLength ?? 0;
 
     for (const translation of record.translations) {
       const compressed = compressHadithText(translation.translationText);
@@ -729,7 +746,7 @@ export function verifyHadithDatabaseStructure(db, plan, statistics) {
       assert.ok(arabic);
 
       assert.equal(
-        decompressHadithText(arabic),
+        arabic.blob === null ? null : decompressHadithText(arabic),
         record.arabicWithSanad,
         `Persisted Arabic mismatch: ${record.id}`,
       );
@@ -748,7 +765,7 @@ export function verifyHadithDatabaseStructure(db, plan, statistics) {
         gradeRecords++;
       }
 
-      losslessRoundTrips++;
+      if (arabic.blob !== null) losslessRoundTrips++;
 
       for (const translation of record.translations) {
         const saved = readTranslation.get(
@@ -771,7 +788,7 @@ export function verifyHadithDatabaseStructure(db, plan, statistics) {
 
   assert.equal(
     losslessRoundTrips,
-    plan.totals.hadiths + plan.totals.translations,
+    statistics.arabicRecords + plan.totals.translations,
   );
 
   const approvedEditions = db

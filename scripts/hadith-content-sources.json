@@ -1,13 +1,13 @@
 {
   "registryVersion": 1,
   "schemaVersion": 2,
-  "contentRevision": 7,
+  "contentRevision": 9,
   "datasetRoot": {
     "defaultPath": "D:/Hadith JSON",
     "environmentVariable": "KITAB_SUNNAT_HADITH_ROOT"
   },
   "database": {
-    "developmentPath": "assets/database/hadith-content.dev.r7.db",
+    "developmentPath": "assets/database/hadith-content.dev.r9.db",
     "developmentOnly": true,
     "compression": {
       "format": "blob",
@@ -532,9 +532,9 @@
         "displayOrder": 1
       },
       "snapshot": {
-        "id": "development-3956-63a880f642dafe28",
-        "directory": "Jami Tirmidhi JSON/snapshots/development-3956-63a880f642dafe28",
-        "datasetHash": "63a880f642dafe283ee80f08613c144cb20ed3eb86a2d052d741d482517dc58b",
+        "id": "development-3956-7d062b45b7e261e5",
+        "directory": "Jami Tirmidhi JSON/snapshots/development-3956-7d062b45b7e261e5",
+        "datasetHash": "7d062b45b7e261e589ca7356a85fc03ada92ae80e9f246275372fee9e651861b",
         "reportSchemaVersion": 1,
         "verificationReport": "verification-report.json",
         "files": {
@@ -545,8 +545,8 @@
           },
           "hadiths": {
             "name": "hadiths.json",
-            "bytes": 10553080,
-            "sha256": "2f7f4e2600ef1e13855f121c3ad79ecd8b67e3486f4e926bf682875f8a0f1de3"
+            "bytes": 10553430,
+            "sha256": "edbe46848a781202dc604fc5de571d0b20b276b9170a2096616b64abe0841604"
           }
         }
       },
@@ -591,6 +591,86 @@
         "contentAuditComplete": false,
         "redistributionApproved": false,
         "approvedForPublicRelease": false
+      }
+    },
+    {
+      "id": "muwatta_malik_yahya",
+      "enabled": true,
+      "developmentOnly": true,
+      "displayOrder": 7,
+      "format": "muwatta-yahya-v1",
+      "name": {
+        "arabic": "الموطأ برواية يحيى",
+        "urdu": "موطا امام مالک (روایت یحییٰ)",
+        "english": "Muwatta Imam Malik (Yahya)"
+      },
+      "author": {
+        "arabic": "مالك بن أنس",
+        "urdu": "امام مالک بن انس",
+        "english": "Malik ibn Anas"
+      },
+      "edition": {
+        "id": "muwatta_malik_yahya_iub",
+        "name": "Riwayat Yahya",
+        "sourceProvider": "Islamic Urdu Books",
+        "sourceUrl": "https://islamicurdubooks.com/",
+        "displayOrder": 1
+      },
+      "snapshot": {
+        "id": "development-1852-69bdf622c17ffee4",
+        "directory": "Muwatta Imam Malik Yahya JSON/snapshots/development-1852-69bdf622c17ffee4",
+        "datasetHash": "69bdf622c17ffee454ee1bd96c487a874f2e1845333baccfa5a4ccdee16f3aed",
+        "verificationReport": "verification-report.json",
+        "reportSchemaVersion": 2,
+        "reportHash": "bfcc6055f653726da93c237dd88ab08cc0b7c99338b9a37bb12e5b0f08622abf",
+        "files": {
+          "kitabs": {
+            "name": "kitabs.json",
+            "bytes": 11056,
+            "sha256": "b003ffa36b73371e287afe9fee2ca9b534f355ec0b04a48d0a3cf49707ab639c"
+          },
+          "hadiths": {
+            "name": "hadiths.json",
+            "bytes": 3863004,
+            "sha256": "ace3414ef7ba2c7a4191771d2bd9d169b2c4ca1162563fbb6150f1f2cc904c76"
+          }
+        }
+      },
+      "expectedKitabCount": 46,
+      "expectedHadithCount": 1852,
+      "numbering": {
+        "primarySystem": "source_original",
+        "profile": "continuous-integer",
+        "firstHadithNumber": 1,
+        "lastHadithNumber": 1852
+      },
+      "translations": [
+        {
+          "id": "muwatta_malik_yahya_iub_urdu_wahid_uz_zaman",
+          "sourceTranslatorId": "urdu_wahid_uz_zaman",
+          "languageCode": "ur",
+          "translatorName": "Allama Wahid uz Zaman",
+          "translatorNameUrdu": "علامہ وحید الزماں",
+          "sourceProvider": "Islamic Urdu Books",
+          "sourceUrl": "https://islamicurdubooks.com/",
+          "recordField": "urduWithoutSanad",
+          "expectedHadithCount": 1848,
+          "displayOrder": 1,
+          "default": true,
+          "verification": {
+            "contentAuditComplete": false,
+            "redistributionApproved": false,
+            "approvedForPublicRelease": false,
+            "attributionVerified": false
+          }
+        }
+      ],
+      "verification": {
+        "contentAuditComplete": false,
+        "redistributionApproved": false,
+        "approvedForPublicRelease": false,
+        "structurallyComplete": true,
+        "editionVerified": false
       }
     }
   ]

@@ -151,7 +151,7 @@ export default function HadithCard({
       } else {
         // Preserve the full judgment in copy and share.
         // Never invent a simplified Hadith grade.
-        footerStatus = "تفصیلی حکم";
+        footerStatus = hadith.editionId === "jami_tirmidhi_iub" ? grade : "تفصیلی حکم";
       }
     }
   }
@@ -543,9 +543,9 @@ export default function HadithCard({
 
           {/* RIGHT SIDE — HADITH GRADE */}
 
-          <View style={styles.footerRight}>
+          <View style={hadith.editionId === "jami_tirmidhi_iub" ? [styles.footerRight, { flexShrink: 1, minWidth: 0 }] : styles.footerRight}>
             {footerStatus ? (
-              <Text style={styles.gradeText}>
+              <Text style={hadith.editionId === "jami_tirmidhi_iub" ? [styles.gradeText, { flexShrink: 1, minWidth: 0 }] : styles.gradeText}>
                 {"\u202Bدرجہ: "}
                 {footerAuthority ? footerAuthority + " — " : ""}
 

@@ -130,13 +130,13 @@ const HADITH_SCHEMA_SQL = `
     display_order INTEGER NOT NULL
       CHECK (display_order > 0),
 
-    arabic_with_sanad BLOB NOT NULL
+    arabic_with_sanad BLOB
       CHECK (length(arabic_with_sanad) > 0),
 
-    arabic_utf8_bytes INTEGER NOT NULL
+    arabic_utf8_bytes INTEGER
       CHECK (arabic_utf8_bytes > 0),
 
-    arabic_sha256 TEXT NOT NULL
+    arabic_sha256 TEXT
       CHECK (length(arabic_sha256) = 64),
 
     source_url TEXT,
@@ -144,8 +144,39 @@ const HADITH_SCHEMA_SQL = `
     grade TEXT,
     grade_by TEXT,
 
+    muwatta_json TEXT
+      CHECK (
+        muwatta_json IS NULL OR
+        (
+          edition_id = 'muwatta_malik_yahya_iub'
+          AND json_valid(muwatta_json)
+        )
+      ),
+
+    CHECK (
+      (
+        arabic_with_sanad IS NOT NULL
+        AND arabic_utf8_bytes IS NOT NULL
+        AND arabic_sha256 IS NOT NULL
+      )
+      OR (
+        edition_id = 'muwatta_malik_yahya_iub'
+        AND hadith_number IS NOT NULL
+        AND hadith_number = '1179'
+        AND arabic_with_sanad IS NULL
+        AND arabic_utf8_bytes IS NULL
+        AND arabic_sha256 IS NULL
+      )
+    ),
+
     CHECK (
       (grade IS NULL AND grade_by IS NULL)
+      OR (
+        edition_id = 'muwatta_malik_yahya_iub'
+        AND grade IS NOT NULL
+        AND length(trim(grade)) > 0
+        AND grade_by IS NULL
+      )
       OR (
         grade IS NOT NULL
         AND grade_by IS NOT NULL
