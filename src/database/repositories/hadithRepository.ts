@@ -63,6 +63,7 @@ type HadithRow = {
 
   grade: string | null;
   grade_by: string | null;
+  muwatta_json: string | null;
 
   urdu_hex: string | null;
   urdu_utf8_bytes: number | null;
@@ -130,6 +131,92 @@ function decodeHadithText(value: string, expectedBytes: number): string {
 // --------------------------------------------------
 
 function mapHadith(row: HadithRow): HadithRecord {
+  if (row.edition_id === "muwatta_malik_yahya_iub") {
+    const extra = JSON.parse(row.muwatta_json ?? "{}") as {
+      missing?: boolean;
+      status?: string | null;
+      parts?: {
+        partNumber: string;
+        arabicWithSanad?: string | null;
+        urduWithoutSanad?: string | null;
+      }[];
+    };
+
+    const missing = extra.missing === true;
+
+    const arabic: string[] = [];
+    const urdu: string[] = [];
+
+    if (missing) {
+      arabic.push(extra.status ?? "زیرِ تحقیق");
+      urdu.push(extra.status ?? "زیرِ تحقیق");
+    } else {
+      arabic.push(
+        decodeHadithText(
+          row.arabic_hex,
+          row.arabic_utf8_bytes,
+        ),
+      );
+
+      if (
+        row.urdu_hex !== null &&
+        row.urdu_utf8_bytes !== null
+      ) {
+        urdu.push(
+          decodeHadithText(
+            row.urdu_hex,
+            row.urdu_utf8_bytes,
+          ),
+        );
+      } else {
+        urdu.push("اردو ترجمہ دستیاب نہیں");
+      }
+
+      for (const part of extra.parts ?? []) {
+        const label = "[" + part.partNumber + "]";
+
+        if (part.arabicWithSanad) {
+          arabic.push(
+            label + "\n" + part.arabicWithSanad,
+          );
+        }
+
+        if (part.urduWithoutSanad) {
+          urdu.push(
+            label + "\n" + part.urduWithoutSanad,
+          );
+        }
+      }
+    }
+
+    const urduReading = urdu.join("\n\n");
+
+    return {
+      id: row.id,
+      editionId: row.edition_id,
+      kitabId: row.kitab_id,
+      hadithNumber: row.hadith_number,
+      displayOrder: row.display_order,
+
+      arabicWithSanad: arabic.join("\n\n"),
+
+      urduReading,
+      urduWithoutSanad: urduReading,
+
+      grade: row.grade,
+      gradeBy: row.grade_by,
+
+      urduTranslationSourceId:
+        row.urdu_translation_source_id ?? "",
+
+      urduTranslatorName:
+        row.urdu_translator_name ?? "",
+
+      urduTranslatorNameUrdu:
+        row.urdu_translator_name_urdu,
+    };
+  }
+
   if (row.urdu_hex === null || row.urdu_utf8_bytes === null) {
     throw new Error(`Urdu translation missing: ${row.id}`);
   }
@@ -183,6 +270,7 @@ const HADITH_SELECT = `
 
     h.grade,
     h.grade_by,
+    h.muwatta_json,
 
     HEX(h.arabic_with_sanad)
       AS arabic_hex,
